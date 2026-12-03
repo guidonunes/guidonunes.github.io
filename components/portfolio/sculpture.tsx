@@ -67,16 +67,15 @@ export function Sculpture({ lang }: { lang: Locale }) {
     }));
 
     function syncPause() {
+      const pauseLabel = reduced
+        ? text("Animations are turned off", "Animações desativadas")
+        : paused
+          ? text("Play animation", "Reproduzir animação")
+          : text("Pause animation", "Pausar animação");
       pauseButton.setAttribute("aria-pressed", String(paused));
       pauseButton.disabled = reduced;
-      pauseButton.setAttribute(
-        "aria-label",
-        reduced
-          ? text("Animations are turned off", "Animações desativadas")
-          : paused
-            ? text("Play animation", "Reproduzir animação")
-            : text("Pause animation", "Pausar animação"),
-      );
+      pauseButton.setAttribute("aria-label", pauseLabel);
+      pauseButton.setAttribute("title", pauseLabel);
       panel.querySelector<HTMLElement>("#pause-icon")!.textContent = paused
         ? "▷"
         : "Ⅱ";
@@ -349,7 +348,6 @@ export function Sculpture({ lang }: { lang: Locale }) {
           <span className="status-dot" />
           <span>{t("CODE, IN MOTION")}</span>
         </span>
-        <span className="art-index">{t("EXPERIMENT / 001")}</span>
       </div>
       <div className="art-grid" aria-hidden="true" />
       <canvas
@@ -361,21 +359,11 @@ export function Sculpture({ lang }: { lang: Locale }) {
       >
         {t("Interactive particle sculpture.")}
       </canvas>
-      <span className="art-cross cross-one" aria-hidden="true">
-        +
-      </span>
-      <span className="art-cross cross-two" aria-hidden="true">
-        +
-      </span>
-      <div className="orbit-label" aria-hidden="true">
-        <span className="tiny-line" />
-        {t("ideas → systems")}
-      </div>
       <div className="art-controls-bar">
         <div className="art-bottom">
           <div>
             <span className="art-caption">
-              {t("A little logic. A lot of possibility.")}
+              {t("Interactive systems & data flow.")}
             </span>
             <span className="art-hint" id="art-hint">
               {t("Move your pointer to explore")}
@@ -386,6 +374,7 @@ export function Sculpture({ lang }: { lang: Locale }) {
             className="pause-button"
             id="pause-art"
             aria-label={t("Pause animation")}
+            title={t("Pause animation")}
             aria-pressed="false"
           >
             <span id="pause-icon">Ⅱ</span>

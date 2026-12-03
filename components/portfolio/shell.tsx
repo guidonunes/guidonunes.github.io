@@ -98,17 +98,21 @@ function ShellContent({
 
   const other = lang === "pt" ? "en" : "pt";
   const prefix = projectKey ? homePath(lang) : "";
+  const langSwitchLabel =
+    lang === "pt"
+      ? "Idioma atual: Português. Mudar para inglês"
+      : "Current language: English. Switch to Portuguese";
   const motionLabel = deviceReduced
     ? lang === "pt"
       ? "Animações desativadas: seguindo a configuração do dispositivo"
       : "Animations off: follows your device setting"
     : reduced
       ? lang === "pt"
-        ? "Ativar animações"
-        : "Turn on animations"
+        ? "Ativar animações da página e do canvas"
+        : "Turn on page and canvas animations"
       : lang === "pt"
-        ? "Desativar animações"
-        : "Turn off animations";
+        ? "Desativar animações da página e do canvas"
+        : "Turn off page and canvas animations";
 
   return (
     <>
@@ -152,13 +156,22 @@ function ShellContent({
               className="language-toggle ctrl-btn"
               href={projectKey ? projectPath(other, projectKey) : homePath(other)}
               lang={other === "pt" ? "pt-BR" : "en"}
-              aria-label={t("Read this portfolio in Portuguese")}
+              aria-label={langSwitchLabel}
+              title={langSwitchLabel}
             >
-              <span className={lang === "en" ? "active-lang" : undefined}>
+              <span
+                className={lang === "en" ? "active-lang" : "inactive-lang"}
+                aria-current={lang === "en" ? "true" : undefined}
+              >
                 EN
               </span>
-              <span aria-hidden="true">/</span>
-              <span className={lang === "pt" ? "active-lang" : undefined}>
+              <span className="lang-sep" aria-hidden="true">
+                /
+              </span>
+              <span
+                className={lang === "pt" ? "active-lang" : "inactive-lang"}
+                aria-current={lang === "pt" ? "true" : undefined}
+              >
                 PT
               </span>
             </a>
@@ -173,7 +186,7 @@ function ShellContent({
               disabled={deviceReduced}
               onClick={toggleMotion}
             >
-              <span>FX:</span>
+              <span>MOTION:</span>
               <span className="motion-state">{reduced ? "OFF" : "ON"}</span>
             </button>
 

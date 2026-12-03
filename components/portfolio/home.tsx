@@ -48,7 +48,7 @@ export function Home({ lang }: { lang: Locale }) {
                 <div className="hero-top-row">
                   <div className="caption-box">
                     <span className="status-dot" />
-                    <span>{t("SOFTWARE ENGINEER · BACKEND")}</span>
+                    <span>{t("OPEN TO BACKEND ROLES")}</span>
                   </div>
                   <span className="issue-badge" aria-hidden="true">
                     {"NO. 01 // SP · BR"}
@@ -63,8 +63,13 @@ export function Home({ lang }: { lang: Locale }) {
 
                 <p className="hero-desc">
                   {t(
-                    "I’m Guilherme, a software engineer focused on turning business requirements into reliable backend systems. My work spans API design, business logic, data modeling, and deployment, primarily with Java and Spring Boot, alongside Kotlin and .NET.",
-                  )}
+                    "I build reliable backend systems—from API design and data modeling to deployment—with",
+                  )}{" "}
+                  <strong className="stack-emph">{"Java"}</strong>,{" "}
+                  <strong className="stack-emph">{"Spring Boot"}</strong>,{" "}
+                  <strong className="stack-emph">{"Kotlin"}</strong>
+                  {lang === "pt" ? " " : ", "}
+                  {t("and")} <strong className="stack-emph">{".NET"}</strong>.
                 </p>
 
                 <div className="hero-actions">
@@ -88,9 +93,8 @@ export function Home({ lang }: { lang: Locale }) {
 
               <div className="hero-meta">
                 <div className="hero-socials">
-                  <span>{t("São Paulo, Brazil")}</span>
                   <a
-                    className="text-link"
+                    className="social-pill"
                     href="https://github.com/guidonunes"
                     target="_blank"
                     rel="noopener noreferrer"
@@ -98,7 +102,7 @@ export function Home({ lang }: { lang: Locale }) {
                     {"GitHub ↗"}
                   </a>
                   <a
-                    className="text-link"
+                    className="social-pill"
                     href="https://www.linkedin.com/in/guilhermednunes/"
                     target="_blank"
                     rel="noopener noreferrer"
