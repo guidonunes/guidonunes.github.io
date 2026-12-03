@@ -13,11 +13,7 @@ export function Home({ lang }: { lang: Locale }) {
   return (
     <main id="main" className="hero-stage" aria-labelledby="hero-title">
       <section className="hero-inner">
-        <div className="status-pill">
-          <span className="status-dot" aria-hidden="true" />
-          <span>{t("Backend Engineer · São Paulo")}</span>
-        </div>
-
+      
         <h1 id="hero-title" className="hero-headline">
           <span className="headline-line">{headlineLine1}</span>
           <span className="headline-accent">{headlineLine2}</span>
