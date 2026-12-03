@@ -10,13 +10,9 @@ async function mount({
   lang = "en",
   reduced = false,
   userOff = false,
-  light = false,
-  native = false,
 } = {}) {
   const dom = new JSDOM(
-    '<!doctype html><html data-theme="' +
-      (light ? "light" : "dark") +
-      '"><head><meta name="theme-color"></head><body><div id="root"></div></body></html>',
+    '<!doctype html><html data-theme="dark" data-motion="on"><head><meta name="theme-color"></head><body><div id="root"></div></body></html>',
     {
       url: "https://guidonunes.github.io" + (lang === "pt" ? "/pt/" : "/"),
       pretendToBeVisual: true,
@@ -34,6 +30,7 @@ async function mount({
     "location",
     "AbortController",
     "Event",
+    "KeyboardEvent",
     "MouseEvent",
     "StorageEvent",
   ])
@@ -53,7 +50,6 @@ async function mount({
   let frames = new Map(),
     id = 0,
     clipboard = "",
-    transitions = 0,
     draws = 0;
   const media = {
     matches: reduced,
@@ -117,16 +113,6 @@ async function mount({
     queueMicrotask(end);
     return result;
   };
-  if (native)
-    win.document.startViewTransition = (commit) => {
-      transitions++;
-      commit();
-      return {
-        ready: Promise.resolve(),
-        finished: Promise.resolve(),
-        skipTransition() {},
-      };
-    };
   Object.defineProperty(win.navigator, "clipboard", {
     value: {
       writeText: async (value) => {
@@ -135,7 +121,6 @@ async function mount({
     },
   });
   if (userOff) localStorage.setItem("portfolio-motion", "off");
-  if (light) localStorage.setItem("portfolio-theme-v2", "light");
   const root = createRoot(document.getElementById("root"));
   await act(async () => {
     root.render(
@@ -169,9 +154,6 @@ async function mount({
     get clipboard() {
       return clipboard;
     },
-    get transitions() {
-      return transitions;
-    },
     get draws() {
       return draws;
     },
@@ -192,8 +174,10 @@ async function mount({
 }
 
 for (const lang of ["en", "pt"])
-  test(`${lang}: filters, four dialogs, Escape, copy links, focus, navigation and motion cleanup`, async () => {
-    const app = await mount({ lang, native: true });
+  test(`${lang}: filters, four dialogs, Escape, copy links, mobile drawer, navigation and motion cleanup`, async () => {
+    const app = await mount({ lang });
+    assert.equal(document.documentElement.dataset.theme, "dark");
+    assert.equal(document.querySelector("#theme-toggle"), null);
     assert(app.draws > 1000);
     await app.click('[data-filter="backend"]');
     assert.equal(document.querySelectorAll(".project:not([hidden])").length, 2);
@@ -224,16 +208,24 @@ for (const lang of ["en", "pt"])
     }
     await app.click('.nav-link[href="#work"]');
     assert.equal(location.hash, "#work");
-    assert.equal(app.transitions, 1);
     assert.equal(document.activeElement.id, "work");
+
+    const drawer = document.querySelector("#mobile-nav-drawer");
+    assert(drawer.hidden);
+    await app.click("#mobile-menu-toggle");
+    assert(!drawer.hidden);
+    await app.click('#mobile-nav-drawer a[href="#about"]');
+    assert(drawer.hidden);
+
     const disclosure = document.querySelectorAll(".expertise details")[1];
     await app.click(disclosure.querySelector("summary"));
     assert(disclosure.open);
     await app.click(disclosure.querySelector("summary"));
     assert(!disclosure.open);
-    await app.click("#theme-toggle");
-    assert.equal(document.documentElement.dataset.theme, "light");
-    assert.equal(localStorage.getItem("portfolio-theme-v2"), "light");
+
+    await app.click("#copy-email");
+    assert.equal(app.clipboard, "guilherme.augd@gmail.com");
+
     await app.click("#motion-toggle");
     assert.equal(document.documentElement.dataset.motion, "off");
     assert(document.querySelector("#pause-art").disabled);
@@ -255,20 +247,21 @@ for (const lang of ["en", "pt"])
     assert(document.querySelector("#pause-art").disabled);
     await app.unmount();
   });
+
 test("stored preferences initialize correctly and system reduction cannot be overridden", async () => {
-  const app = await mount({ reduced: true, userOff: true, light: true });
-  assert.equal(document.documentElement.dataset.theme, "light");
+  const app = await mount({ reduced: true, userOff: true });
+  assert.equal(document.documentElement.dataset.theme, "dark");
   assert.equal(document.documentElement.dataset.motion, "off");
   assert(document.querySelector("#motion-toggle").disabled);
   await app.click("#motion-toggle");
   assert.equal(document.documentElement.dataset.motion, "off");
   await app.unmount();
 });
+
 test("navigation fallback and interrupted disclosure clean up correctly", async () => {
   const app = await mount();
   await app.click('.nav-link[href="#about"]');
   assert.equal(location.hash, "#about");
-  assert.equal(app.transitions, 0);
   const summary = document.querySelectorAll(".expertise summary")[2];
   await act(async () => {
     summary.click();

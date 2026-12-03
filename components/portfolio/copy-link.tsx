@@ -14,6 +14,7 @@ export function CopyLink({
   const { copy } = usePreferences();
   return (
     <button
+      type="button"
       className={compact ? "text-link" : "button secondary"}
       onClick={() =>
         copy(

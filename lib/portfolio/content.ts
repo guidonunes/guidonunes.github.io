@@ -10,7 +10,7 @@ export const homePath = (lang: Locale) => (lang === "pt" ? "/pt/" : "/");
 export const projectPath = (lang: Locale, key: ProjectKey) =>
   `${homePath(lang)}projects/${key}/`;
 // Reuse the résumé that is already public. New PDFs require publication approval.
-export const resumePath = (_lang: Locale) => "/resume.pdf";
+export const resumePath = (lang: Locale) => (lang ? "/resume.pdf" : "/resume.pdf");
 export const translate = (lang: Locale, value: string) =>
   lang === "pt"
     ? ((portuguese as Record<string, string>)[value] ?? value)

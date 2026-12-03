@@ -20,16 +20,24 @@ export function CaseStudy({
   const content = project[lang];
   const label = (en: string, pt: string) => (lang === "pt" ? pt : en);
   const diagram = `/assets/${projectKey}-architecture-${lang}.svg`;
+  const issueNumber = `#0${projectKeys.indexOf(projectKey) + 1} // 2026`;
   const next =
     projectKeys[(projectKeys.indexOf(projectKey) + 1) % projectKeys.length];
   const evidence = "evidence" in content ? content.evidence : null;
+
   return (
     <main id="main" className="case-main wrap">
       <a className="case-back text-link" href={`${homePath(lang)}#work`}>
         ← {label("Back to selected work", "Voltar aos projetos")}
       </a>
-      <header className="case-heading">
-        <div className="eyebrow section-number">{content.type}</div>
+
+      <header className="comic-panel case-heading reveal">
+        <div className="hero-top-row">
+          <span className="caption-box">{content.type}</span>
+          <span className="issue-badge" aria-hidden="true">
+            {issueNumber}
+          </span>
+        </div>
         <h1>{project.title}</h1>
         <p className="case-lead">{content.lead}</p>
         <p className="case-period">{content.period}</p>
@@ -62,17 +70,19 @@ export function CaseStudy({
           <CopyLink lang={lang} path={projectPath(lang, projectKey)} />
         </div>
       </header>
+
       <div className="case-intro-grid">
-        <section className="case-block">
+        <section className="comic-panel case-block reveal">
           <h2>{label("The problem", "O problema")}</h2>
           <p>{content.problem}</p>
         </section>
-        <section className="case-block">
+        <section className="comic-panel case-block reveal">
           <h2>{label("My contribution", "Minha contribuição")}</h2>
           <p>{content.role}</p>
         </section>
       </div>
-      <section className="case-block">
+
+      <section className="comic-panel case-block reveal">
         <h2>{label("How the system connects", "Como o sistema se conecta")}</h2>
         <figure className="architecture-figure">
           <a href={diagram} target="_blank" rel="noopener noreferrer">
@@ -104,7 +114,8 @@ export function CaseStudy({
           </figcaption>
         </figure>
       </section>
-      <section className="case-block">
+
+      <section className="comic-panel case-block reveal">
         <h2>{label("Engineering decisions", "Decisões de engenharia")}</h2>
         <div className="decision-list">
           {content.decisions.map((decision, index) => (
@@ -118,7 +129,8 @@ export function CaseStudy({
           ))}
         </div>
       </section>
-      <section className="case-block delivered-block">
+
+      <section className="comic-panel case-block delivered-block reveal">
         <h2>{label("What was delivered", "O que foi entregue")}</h2>
         <ul>
           {content.outcomes.map((outcome) => (
@@ -127,11 +139,13 @@ export function CaseStudy({
         </ul>
         <p className="evidence-note">{content.note}</p>
       </section>
+
       {evidence && (
-        <section className="case-block">
+        <section className="comic-panel case-block reveal">
           <h2>{label("Evidence", "Evidências")}</h2>
           <figure className="evidence-figure">
             <a href={evidence.image} target="_blank" rel="noopener noreferrer">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={evidence.image}
                 width="1717"
@@ -145,8 +159,9 @@ export function CaseStudy({
           </figure>
         </section>
       )}
+
       {project.sources.length > 0 && (
-        <section className="case-block">
+        <section className="comic-panel case-block reveal">
           <h2>{label("Explore the sources", "Explore as fontes")}</h2>
           <div className="source-links">
             {project.sources.map((source) => (
@@ -162,7 +177,8 @@ export function CaseStudy({
           </div>
         </section>
       )}
-      <div className="case-bottom">
+
+      <div className="comic-panel case-bottom reveal">
         <a
           className="text-link resume-link"
           href={resumePath(lang)}

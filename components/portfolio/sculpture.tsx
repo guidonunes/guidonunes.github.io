@@ -4,9 +4,10 @@ import { translate, type Locale } from "@/lib/portfolio/content";
 import { usePreferences } from "./preferences";
 
 export function Sculpture({ lang }: { lang: Locale }) {
-  const panelRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const { reduced } = usePreferences();
   const t = (value: string) => translate(lang, value);
+
   useEffect(() => {
     const panel = panelRef.current!;
     const canvas = panel.querySelector("canvas")!;
@@ -14,6 +15,7 @@ export function Sculpture({ lang }: { lang: Locale }) {
     const pauseButton = panel.querySelector<HTMLButtonElement>("#pause-art")!;
     const hint = panel.querySelector<HTMLElement>("#art-hint")!;
     const text = (en: string, pt: string) => (lang === "pt" ? pt : en);
+
     if (!drawing) {
       hint.textContent = text(
         "Interactive canvas is unavailable in this browser.",
@@ -27,32 +29,34 @@ export function Sculpture({ lang }: { lang: Locale }) {
         });
       return;
     }
+
     const context = drawing;
     const controller = new AbortController();
     const { signal } = controller;
     const compact = window.innerWidth <= 900;
-    const U = compact ? 40 : 56,
-      V = compact ? 18 : 23;
-    let width = 500,
-      height = 550,
-      ratio = 1;
-    let time = 0,
-      last = 0,
-      frame = 0,
-      inView = true;
+    const U = compact ? 40 : 54;
+    const V = compact ? 18 : 22;
+    let width = 460;
+    let height = 380;
+    let ratio = 1;
+    let time = 0;
+    let last = 0;
+    let frame = 0;
+    let inView = true;
     let paused = reduced;
     const initialShape =
       panel.querySelector<HTMLButtonElement>("[data-shape].selected")?.dataset
         .shape === "flow"
         ? 1
         : 0;
-    let shape = initialShape,
-      targetShape = initialShape,
-      px = 0,
-      py = 0,
-      targetX = 0,
-      targetY = 0;
+    let shape = initialShape;
+    let targetShape = initialShape;
+    let px = 0;
+    let py = 0;
+    let targetX = 0;
+    let targetY = 0;
     let pulse = 0;
+
     const points = Array.from({ length: U * V }, (_, index) => ({
       u: (Math.floor(index / V) / U) * Math.PI * 2,
       v: ((index % V) / (V - 1)) * Math.PI - Math.PI / 2,
@@ -61,6 +65,7 @@ export function Sculpture({ lang }: { lang: Locale }) {
       z: 0,
       scale: 1,
     }));
+
     function syncPause() {
       pauseButton.setAttribute("aria-pressed", String(paused));
       pauseButton.disabled = reduced;
@@ -89,42 +94,46 @@ export function Sculpture({ lang }: { lang: Locale }) {
             )
           : text("Move your pointer to explore", "Mova o cursor para explorar");
     }
+
     function resize() {
-      const bounds = panel.getBoundingClientRect();
-      width = bounds.width;
-      height = bounds.height;
+      const bounds = canvas.getBoundingClientRect();
+      width = bounds.width || 460;
+      height = bounds.height || 380;
       ratio = Math.min(window.devicePixelRatio || 1, compact ? 1.5 : 1.75);
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
       draw();
     }
+
     function draw() {
       context.clearRect(0, 0, width, height);
-      const centerX = width * 0.5,
-        centerY = height * 0.45;
-      const size = Math.min(width * 0.29, height * 0.31);
+      const centerX = width * 0.5;
+      const centerY = height * 0.52;
+      const size = Math.min(width * 0.31, height * 0.34);
       const ay = time * 0.15 + px * 0.55;
       const ax = -0.37 + py * 0.4 + Math.sin(time * 0.18) * 0.12;
       const az = -0.29 + Math.sin(time * 0.1) * 0.12;
-      const cy = Math.cos(ay),
-        sy = Math.sin(ay),
-        cx = Math.cos(ax),
-        sx = Math.sin(ax),
-        cz = Math.cos(az),
-        sz = Math.sin(az);
+      const cy = Math.cos(ay);
+      const sy = Math.sin(ay);
+      const cx = Math.cos(ax);
+      const sx = Math.sin(ax);
+      const cz = Math.cos(az);
+      const sz = Math.sin(az);
+
       const glow = context.createRadialGradient(
         centerX,
         centerY,
-        size * 0.1,
+        size * 0.12,
         centerX,
         centerY,
-        size * 1.7,
+        size * 1.75,
       );
-      glow.addColorStop(0, "rgba(120,176,235,.12)");
-      glow.addColorStop(1, "rgba(120,176,235,0)");
+      glow.addColorStop(0, "rgba(59, 116, 196, 0.22)");
+      glow.addColorStop(1, "rgba(59, 116, 196, 0)");
       context.fillStyle = glow;
       context.fillRect(0, 0, width, height);
+
       for (const p of points) {
         const wave = Math.sin(p.u * 3 + p.v * 4 + time * 0.55) * 0.027;
         const ripple = pulse * Math.sin(p.v * 9 + time * 5) * 0.055;
@@ -151,14 +160,15 @@ export function Sculpture({ lang }: { lang: Locale }) {
         p.z = z;
         p.scale = perspective;
       }
-      // Latitudes and longitudes form a readable, architectural wire mesh.
-      context.lineWidth = 0.55;
+
+      // Cobalt-noir architectural wire mesh
+      context.lineWidth = 0.65;
       for (let i = 0; i < U; i++) {
         for (let j = 0; j < V; j++) {
           const p = points[i * V + j];
           const q = points[((i + 1) % U) * V + j];
-          const alpha = Math.max(0.025, 0.07 + (p.z + 1) * 0.075);
-          context.strokeStyle = `rgba(134,192,243,${alpha})`;
+          const alpha = Math.max(0.04, 0.08 + (p.z + 1) * 0.09);
+          context.strokeStyle = `rgba(127, 178, 240, ${alpha})`;
           context.beginPath();
           context.moveTo(p.x, p.y);
           context.lineTo(q.x, q.y);
@@ -170,34 +180,37 @@ export function Sculpture({ lang }: { lang: Locale }) {
           context.stroke();
         }
       }
-      // Layer dots back-to-front so the front surface reads clearly.
+
+      // Halftone cream ink dots with comic-yellow signal pulses
       const sorted = [...points].sort((a, b) => a.z - b.z);
       for (const p of sorted) {
-        const light = Math.max(0.06, 0.2 + (p.z + 1) * 0.31);
+        const light = Math.max(0.08, 0.22 + (p.z + 1) * 0.32);
         const signal = Math.sin(p.u * 2 - time * 0.9 + p.v * 2) > 0.975;
-        const radius = (signal ? 1.65 : 0.9) * p.scale;
+        const radius = (signal ? 1.8 : 0.95) * p.scale;
         context.fillStyle = signal
-          ? `rgba(165,242,222,${light})`
-          : `rgba(136,191,243,${light})`;
+          ? `rgba(242, 201, 76, ${Math.min(1, light + 0.25)})`
+          : `rgba(232, 223, 200, ${light * 0.8})`;
         context.beginPath();
         context.arc(p.x, p.y, radius, 0, Math.PI * 2);
         context.fill();
       }
-      // Two orbiting data points add depth without decorative UI clutter.
+
+      // Orbiting green/yellow telemetry markers
       for (let i = 0; i < 2; i++) {
         const angle = time * 0.24 + i * Math.PI + 0.5;
         const x = centerX + Math.cos(angle) * size * 1.42;
         const y = centerY + Math.sin(angle) * size * 0.65;
-        context.fillStyle = "#a3ebdb";
+        context.fillStyle = i === 0 ? "#f2c94c" : "#34d399";
         context.beginPath();
-        context.arc(x, y, 2, 0, Math.PI * 2);
+        context.arc(x, y, 2.5, 0, Math.PI * 2);
         context.fill();
-        context.strokeStyle = "#8cbcf244";
+        context.strokeStyle = "rgba(232, 223, 200, 0.4)";
         context.beginPath();
-        context.arc(x, y, 6, 0, Math.PI * 2);
+        context.arc(x, y, 6.5, 0, Math.PI * 2);
         context.stroke();
       }
     }
+
     function animate(timestamp: number) {
       frame = 0;
       const delta = last ? Math.min((timestamp - last) / 1000, 0.05) : 1 / 60;
@@ -217,19 +230,22 @@ export function Sculpture({ lang }: { lang: Locale }) {
       )
         frame = requestAnimationFrame(animate);
     }
+
     function start() {
       if (!frame && inView && !document.hidden) {
         last = 0;
         frame = requestAnimationFrame(animate);
       }
     }
+
     panel.addEventListener(
       "pointermove",
       (event) => {
         if (paused || event.pointerType === "touch") return;
-        const r = panel.getBoundingClientRect();
-        targetX = ((event.clientX - r.left) / width) * 2 - 1;
-        targetY = ((event.clientY - r.top) / height) * 2 - 1;
+        const r = canvas.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        targetX = ((event.clientX - r.left) / r.width) * 2 - 1;
+        targetY = ((event.clientY - r.top) / r.height) * 2 - 1;
       },
       { passive: true, signal },
     );
@@ -306,11 +322,13 @@ export function Sculpture({ lang }: { lang: Locale }) {
     visibility?.observe(panel);
     const sizing =
       "ResizeObserver" in window ? new ResizeObserver(resize) : null;
-    sizing?.observe(panel);
+    sizing?.observe(canvas);
     if (!sizing) window.addEventListener("resize", resize, { signal });
+
     syncPause();
     resize();
     start();
+
     return () => {
       controller.abort();
       visibility?.disconnect();
@@ -318,12 +336,18 @@ export function Sculpture({ lang }: { lang: Locale }) {
       cancelAnimationFrame(frame);
     };
   }, [reduced, lang]);
+
   return (
-    <div className="art-panel" id="art-panel" ref={panelRef}>
+    <aside
+      className="comic-panel art-panel reveal"
+      id="art-panel"
+      ref={panelRef}
+      aria-label={t("Interactive particle sculpture.")}
+    >
       <div className="art-topline">
-        <span>
-          <i />
-          {t("CODE, IN MOTION")}
+        <span className="caption-box secondary">
+          <span className="status-dot" />
+          <span>{t("CODE, IN MOTION")}</span>
         </span>
         <span className="art-index">{t("EXPERIMENT / 001")}</span>
       </div>
@@ -347,32 +371,44 @@ export function Sculpture({ lang }: { lang: Locale }) {
         <span className="tiny-line" />
         {t("ideas → systems")}
       </div>
-      <div className="art-bottom">
-        <div>
-          <span className="art-caption">
-            {t("A little logic. A lot of possibility.")}
-          </span>
-          <span className="art-hint" id="art-hint">
-            {t("Move your pointer to explore")}
-          </span>
+      <div className="art-controls-bar">
+        <div className="art-bottom">
+          <div>
+            <span className="art-caption">
+              {t("A little logic. A lot of possibility.")}
+            </span>
+            <span className="art-hint" id="art-hint">
+              {t("Move your pointer to explore")}
+            </span>
+          </div>
+          <button
+            type="button"
+            className="pause-button"
+            id="pause-art"
+            aria-label={t("Pause animation")}
+            aria-pressed="false"
+          >
+            <span id="pause-icon">Ⅱ</span>
+          </button>
         </div>
-        <button
-          className="pause-button"
-          id="pause-art"
-          aria-label={t("Pause animation")}
-          aria-pressed="false"
+        <div
+          className="art-modes"
+          role="group"
+          aria-label={t("Sculpture shape")}
         >
-          <span id="pause-icon">Ⅱ</span>
-        </button>
+          <button
+            type="button"
+            data-shape="orbit"
+            className="selected"
+            aria-pressed="true"
+          >
+            {t("01 / Orbit")}
+          </button>
+          <button type="button" data-shape="flow" aria-pressed="false">
+            {t("02 / Flow")}
+          </button>
+        </div>
       </div>
-      <div className="art-modes" role="group" aria-label={t("Sculpture shape")}>
-        <button data-shape="orbit" className="selected" aria-pressed="true">
-          {t("01 / Orbit")}
-        </button>
-        <button data-shape="flow" aria-pressed="false">
-          {t("02 / Flow")}
-        </button>
-      </div>
-    </div>
+    </aside>
   );
 }

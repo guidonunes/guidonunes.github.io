@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import {
   projects,
+  projectKeys,
   projectPath,
   type Locale,
   type ProjectKey,
@@ -25,19 +26,12 @@ export function ProjectDialog({
   const animations = useRef<Animation[]>([]);
   const closing = useRef(false);
   const { reduced } = usePreferences();
+
   const cancelAnimations = useCallback(() => {
     animations.current.forEach((a) => a.cancel());
     animations.current = [];
   }, []);
-  const transform = useCallback(() => {
-    const dialog = ref.current!;
-    const source = (
-      trigger?.closest(".project")?.querySelector(".project-visual") || trigger
-    )?.getBoundingClientRect();
-    if (!source) return "translateY(24px) scale(.94)";
-    const target = dialog.getBoundingClientRect();
-    return `translate(${source.left + source.width / 2 - target.left - target.width / 2}px, ${source.top + source.height / 2 - target.top - target.height / 2}px) scale(${Math.max(0.2, Math.min(1.2, source.width / target.width))}, ${Math.max(0.2, Math.min(1, source.height / target.height))})`;
-  }, [trigger]);
+
   useEffect(() => {
     if (!projectKey) return;
     const dialog = ref.current!;
@@ -55,20 +49,22 @@ export function ProjectDialog({
       trigger?.focus({ preventScroll: true });
     };
   }, [projectKey, trigger, cancelAnimations]);
+
   useEffect(() => {
     const dialog = ref.current!;
     if (!projectKey || reduced || !dialog.animate) return;
     animations.current.push(
       dialog.animate(
         [
-          { transform: transform(), opacity: 0.12, filter: "blur(5px)" },
-          { transform: "none", opacity: 1, filter: "blur(0)" },
+          { transform: "translateY(14px)", opacity: 0 },
+          { transform: "translateY(0)", opacity: 1 },
         ],
-        { duration: 440, easing: "cubic-bezier(.16,1,.3,1)" },
+        { duration: 240, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
       ),
     );
     return cancelAnimations;
-  }, [projectKey, reduced, transform, cancelAnimations]);
+  }, [projectKey, reduced, cancelAnimations]);
+
   const close = () => {
     const dialog = ref.current!;
     if (closing.current) return;
@@ -81,10 +77,10 @@ export function ProjectDialog({
     dialog.classList.add("dialog-closing");
     const animation = dialog.animate(
       [
-        { transform: "none", opacity: 1 },
-        { transform: transform(), opacity: 0 },
+        { transform: "translateY(0)", opacity: 1 },
+        { transform: "translateY(10px)", opacity: 0 },
       ],
-      { duration: 220, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" },
+      { duration: 160, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" },
     );
     animations.current.push(animation);
     animation.finished
@@ -93,8 +89,13 @@ export function ProjectDialog({
         if (closing.current && ref.current?.open) onClose();
       });
   };
+
   const project = projectKey ? projects[projectKey] : null;
   const content = project?.[lang];
+  const issueNumber = projectKey
+    ? `#0${projectKeys.indexOf(projectKey) + 1} // 2026`
+    : "";
+
   return (
     <dialog
       ref={ref}
@@ -119,10 +120,14 @@ export function ProjectDialog({
       {project && content && projectKey && (
         <>
           <div className="dialog-head">
-            <span className="mono">{content.type}</span>
+            <div className="dialog-head-title">
+              <span className="caption-box">{content.type}</span>
+              <h2 id="dialog-title">{project.title}</h2>
+            </div>
             <button
+              type="button"
               id="close-dialog"
-              className="icon-button"
+              className="ctrl-btn"
               aria-label={
                 lang === "pt"
                   ? "Fechar detalhes do projeto"
@@ -133,34 +138,60 @@ export function ProjectDialog({
               <Icon name="close" />
             </button>
           </div>
-          <h2 id="dialog-title">{project.title}</h2>
+
           <p className="dialog-intro">{content.lead}</p>
+
+          <div className="dialog-meta-grid">
+            <div className="dialog-meta-cell">
+              <span className="meta-label">
+                {lang === "pt" ? "Edição" : "Issue"}
+              </span>
+              <span className="meta-val mono">{issueNumber}</span>
+            </div>
+            <div className="dialog-meta-cell">
+              <span className="meta-label">
+                {lang === "pt" ? "Período" : "Period"}
+              </span>
+              <span className="meta-val">{content.period}</span>
+            </div>
+          </div>
+
           <div className="project-tags">
             {project.tags.map((tag) => (
               <span key={tag}>{tag}</span>
             ))}
           </div>
+
           <div className="dialog-divider" />
+
+          <h3>{lang === "pt" ? "O problema" : "The problem"}</h3>
+          <p>{content.problem}</p>
+
           <h3>{lang === "pt" ? "Minha contribuição" : "My contribution"}</h3>
           <p>{content.role}</p>
+
           <h3>{lang === "pt" ? "O que foi entregue" : "What was delivered"}</h3>
           <ul>
             {content.outcomes.map((point) => (
               <li key={point}>{point}</li>
             ))}
           </ul>
-          <a className="button primary" href={projectPath(lang, projectKey)}>
-            {lang === "pt"
-              ? "Ler o estudo de caso completo ↗"
-              : "Read the full case study ↗"}
-          </a>
-          <div id="dialog-share">
-            <CopyLink
-              lang={lang}
-              path={projectPath(lang, projectKey)}
-              compact
-            />
+
+          <div className="dialog-foot">
+            <a className="button primary" href={projectPath(lang, projectKey)}>
+              {lang === "pt"
+                ? "Ler o estudo de caso completo ↗"
+                : "Read the full case study ↗"}
+            </a>
+            <div id="dialog-share">
+              <CopyLink
+                lang={lang}
+                path={projectPath(lang, projectKey)}
+                compact
+              />
+            </div>
           </div>
+
           <p className="concept-note">
             {lang === "pt"
               ? "A capa do projeto é ilustrativa. As evidências estão no estudo completo."

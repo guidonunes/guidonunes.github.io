@@ -48,6 +48,9 @@ export function IconDefinitions() {
           <rect x="8" y="8" width="12" height="13" rx="2" />
           <path d="M15 8V3H3v13h5" />
         </symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </symbol>
       </defs>
     </svg>
   );

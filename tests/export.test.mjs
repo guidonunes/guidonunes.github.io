@@ -73,6 +73,10 @@ for (const [path, document] of documents)
       !document.documentElement.innerHTML.includes("chatgpt.site"),
       "prototype URL leaked into export",
     );
+    assert(
+      !document.documentElement.innerHTML.includes("ref/"),
+      "local reference directory leaked into export",
+    );
   });
 test("sitemap covers all ten routes and robots uses the production origin", () => {
   const map = readFileSync(join(output, "sitemap.xml"), "utf8");
