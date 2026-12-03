@@ -178,11 +178,11 @@ async function mount({
 }
 
 for (const lang of ["en", "pt"])
-  test(`${lang}: hero-only homepage, controls and animation cleanup`, async () => {
+  test(`${lang}: project explorer homepage, controls and animation cleanup`, async () => {
     const app = await mount({ lang, fine: true });
-    assert.equal(document.querySelectorAll("main section").length, 1);
+    assert.equal(document.querySelectorAll("main section").length, 2);
     assert.equal(document.querySelector("footer"), null);
-    assert.equal(document.querySelector("#work"), null);
+    assert(document.querySelector("#work"));
     assert.equal(document.querySelector(".data-pulse-background").getAttribute("aria-hidden"), "true");
     assert.equal(document.querySelectorAll(".data-pulse-route").length, 6);
     const before = document.querySelector(".data-pulse-trail").getAttribute("d");
@@ -191,10 +191,18 @@ for (const lang of ["en", "pt"])
     assert.equal(document.documentElement.dataset.theme, "light");
     await app.click("#theme-toggle");
     assert.equal(document.documentElement.dataset.theme, "dark");
-    await app.click(".btn-primary");
-    assert(document.querySelector('[role="status"]').textContent.length > 0);
+    assert.equal(document.querySelector(".btn-primary").getAttribute("href"), "#work");
+    await app.click("#project-index-carbon");
+    assert.equal(document.querySelector("#project-index-carbon").getAttribute("aria-expanded"), "true");
+    assert.equal(document.querySelectorAll(".explorer-preview.is-selected").length, 1);
+    assert.equal(document.querySelector("#project-preview-carbon a").getAttribute("href"), `${lang === "pt" ? "/pt" : ""}/projects/carbon/`);
+    await act(async () => document.querySelector("#project-index-carbon").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })));
+    assert.equal(document.activeElement.id, "project-index-aguia");
+    assert.equal(document.querySelector("#project-index-aguia").getAttribute("aria-expanded"), "true");
+    await act(async () => document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true })));
+    assert.equal(document.activeElement.id, "project-index-p1grid");
     assert.equal(document.querySelector(".language-toggle").getAttribute("href"), lang === "pt" ? "/" : "/pt/");
-    assert.equal(document.querySelectorAll('.nav-pill-item[aria-disabled="true"]').length, 6);
+    assert.equal(document.querySelectorAll('.nav-pill-item[aria-disabled="true"]').length, 4);
     assert.equal(document.querySelector(".resume-link").getAttribute("href"), "/resume.pdf");
     assert.equal(document.querySelectorAll(".hero-links a").length, 3);
     const drawer = document.querySelector("#mobile-nav-drawer");

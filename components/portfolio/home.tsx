@@ -1,21 +1,21 @@
 "use client";
 import Image from "next/image";
 import { translate, resumePath, type Locale } from "@/lib/portfolio/content";
-import { usePreferences } from "./preferences";
+import { ProjectExplorer } from "./project-explorer";
 
 // Local, unmodified brand assets from brand.github.com/foundations/logo,
 // brand.linkedin.com/downloads, and workspace.google.com/products/gmail/.
 export function Home({ lang }: { lang: Locale }) {
   const t = (value: string) => translate(lang, value);
-  const { notify } = usePreferences();
 
   const headlineLine1 =
     lang === "pt" ? "Engenharia de Software." : "Engineering Software.";
   const headlineLine2 = lang === "pt" ? "Além do Código." : "Beyond Code.";
 
   return (
-    <main id="main" className="hero-stage" aria-labelledby="hero-title">
-      <section className="hero-inner">
+    <main id="main">
+      <section className="hero-stage" aria-labelledby="hero-title">
+      <div className="hero-inner">
         <h1 id="hero-title" className="hero-headline">
           <span className="headline-mask">
             <span className="headline-line">{headlineLine1}</span>
@@ -32,13 +32,9 @@ export function Home({ lang }: { lang: Locale }) {
         </p>
 
         <div className="hero-actions">
-          <button
-            type="button"
-            className="btn-primary"
-            onClick={() => notify(t("Selected work section coming soon."))}
-          >
+          <a className="btn-primary" href="#work">
             <span>{t("View Work")}</span>
-          </button>
+          </a>
 
           <a
             className="btn-secondary resume-link"
@@ -87,7 +83,9 @@ export function Home({ lang }: { lang: Locale }) {
             {"Email"}
           </a>
         </div>
+      </div>
       </section>
+      <ProjectExplorer lang={lang} />
     </main>
   );
 }

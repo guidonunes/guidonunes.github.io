@@ -46,7 +46,7 @@ for (const [path, document] of documents)
     assert.equal(Boolean(document.querySelector(".data-pulse-background")), homepage);
     if (homepage) {
       assert.equal(document.querySelector("footer"), null);
-      assert.equal(document.querySelectorAll("main section").length, 1);
+      assert.equal(document.querySelectorAll("main section").length, 2);
     }
     const resume = document.querySelector(".resume-link");
     assert.equal(resume.getAttribute("href"), "/resume.pdf");

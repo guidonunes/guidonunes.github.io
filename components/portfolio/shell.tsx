@@ -113,7 +113,9 @@ function ShellContent({
           </a>
 
           <nav className="nav-pill" aria-label={t("Main navigation")}>
-            {NAV_ITEMS.map(({ id, label }) => (
+            {NAV_ITEMS.map(({ id, label }) => id === "work" ? (
+              <a key={id} className="nav-pill-item nav-work" href={`${homePath(lang)}#work`} onClick={() => setMenuOpen(false)}>{t(label)}</a>
+            ) : (
               <span
                 key={id}
                 className="nav-pill-item"
@@ -184,7 +186,9 @@ function ShellContent({
               className="mobile-drawer-nav"
               aria-label={t("Main navigation")}
             >
-              {NAV_ITEMS.map(({ id, label }) => (
+              {NAV_ITEMS.map(({ id, label }) => id === "work" ? (
+              <a key={id} className="nav-pill-item nav-work" href={`${homePath(lang)}#work`} onClick={() => setMenuOpen(false)}>{t(label)}</a>
+            ) : (
                 <span
                   key={id}
                   className="nav-pill-item"
