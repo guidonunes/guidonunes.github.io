@@ -5,11 +5,11 @@ import { usePreferences } from "./preferences";
 
 // Grid size/origin are shared with .atmosphere-grid in globals.css.
 export const DATA_PULSE_CONFIG = {
-  trailLength: 48,
-  trailSteps: 12,
-  headSize: 2.4,
+  trailLength: 70,
+  trailSteps: 15,
+  headSize: 4.8,
   speed: 1,
-  intensity: 0.7,
+  intensity: 0.9,
   interactionRadius: 90,
   // Coordinates are viewport fractions, snapped to grid intersections.
   // Each route has one right-angle turn; adding/removing entries changes density.
