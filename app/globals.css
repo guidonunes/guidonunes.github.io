@@ -638,6 +638,9 @@ html[lang="pt-BR"] .hero-headline {
 }
 
 .hero-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   color: var(--text-secondary);
   padding: 4px 2px;
   transition: color 160ms var(--ease);
@@ -645,6 +648,36 @@ html[lang="pt-BR"] .hero-headline {
 
 .hero-links a:hover {
   color: var(--accent-1);
+}
+
+.social-brand-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.themed-brand-icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.brand-mark-light,
+html[data-theme="light"] .brand-mark-dark {
+  display: none;
+}
+
+html[data-theme="light"] .brand-mark-light {
+  display: block;
+}
+
+.gmail-brand-icon {
+  filter: brightness(0) invert(1);
+}
+
+html[data-theme="light"] .gmail-brand-icon {
+  filter: brightness(0);
 }
 
 .link-sep {

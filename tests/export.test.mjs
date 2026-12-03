@@ -70,7 +70,7 @@ for (const [path, document] of documents)
           `missing fragment ${raw}`,
         );
       if (node.tagName === "IMG") {
-        assert(node.alt);
+        assert(node.alt || node.closest('[aria-hidden="true"]'), "images need alternative text unless decorative");
         assert(node.width > 0);
         assert(node.height > 0);
       }

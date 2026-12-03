@@ -1,7 +1,10 @@
 "use client";
+import Image from "next/image";
 import { translate, resumePath, type Locale } from "@/lib/portfolio/content";
 import { usePreferences } from "./preferences";
 
+// Local, unmodified brand assets from brand.github.com/foundations/logo,
+// brand.linkedin.com/downloads, and workspace.google.com/products/gmail/.
 export function Home({ lang }: { lang: Locale }) {
   const t = (value: string) => translate(lang, value);
   const { notify } = usePreferences();
@@ -54,6 +57,10 @@ export function Home({ lang }: { lang: Locale }) {
             target="_blank"
             rel="noopener noreferrer"
           >
+            <span className="social-brand-icon themed-brand-icon" aria-hidden="true">
+              <Image className="brand-mark-dark" src="/assets/brands/github-white.svg" alt="" width={18} height={18} unoptimized />
+              <Image className="brand-mark-light" src="/assets/brands/github-black.svg" alt="" width={18} height={18} unoptimized />
+            </span>
             {"GitHub ↗"}
           </a>
           <span className="link-sep" aria-hidden="true">
@@ -64,12 +71,19 @@ export function Home({ lang }: { lang: Locale }) {
             target="_blank"
             rel="noopener noreferrer"
           >
+            <span className="social-brand-icon themed-brand-icon" aria-hidden="true">
+              <Image className="brand-mark-dark" src="/assets/brands/linkedin-white.png" alt="" width={18} height={18} unoptimized />
+              <Image className="brand-mark-light" src="/assets/brands/linkedin-black.png" alt="" width={18} height={18} unoptimized />
+            </span>
             {"LinkedIn ↗"}
           </a>
           <span className="link-sep" aria-hidden="true">
             ·
           </span>
-          <a href="mailto:guilherme.augd@gmail.com">{"Email ↗"}</a>
+          <a href="mailto:guilherme.augd@gmail.com">
+            <Image className="social-brand-icon gmail-brand-icon" src="/assets/brands/gmail.svg" alt="" aria-hidden="true" width={18} height={18} unoptimized />
+            {"Email ↗"}
+          </a>
         </div>
       </section>
     </main>
