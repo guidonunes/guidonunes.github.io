@@ -552,6 +552,71 @@ html[lang="pt-BR"] .hero-headline {
   display: block;
 }
 
+/* Inset breathing room protects accents and descenders without changing layout. */
+.headline-mask {
+  display: block;
+  overflow: hidden;
+  padding: 0.14em 0.04em;
+  margin: -0.14em -0.04em;
+}
+
+.stage-home {
+  --reveal-duration: 650ms;
+  --reveal-stagger: 140ms;
+  --entrance-duration: 500ms;
+  --description-delay: 280ms;
+  --actions-delay: 380ms;
+  --social-delay: 480ms;
+}
+
+/* Visible by default: CSS-only, one entrance per mount, no hydration state. */
+@media (prefers-reduced-motion: no-preference) {
+  .stage-home .headline-mask > span {
+    animation: headline-reveal var(--reveal-duration) var(--ease) backwards;
+  }
+
+  .stage-home .headline-mask:nth-child(2) > span {
+    animation-delay: var(--reveal-stagger);
+  }
+
+  .stage-home .hero-desc,
+  .stage-home .hero-actions,
+  .stage-home .hero-links {
+    animation: hero-enter var(--entrance-duration) var(--ease) backwards;
+  }
+
+  .stage-home .hero-desc { animation-delay: var(--description-delay); }
+  .stage-home .hero-actions { animation-delay: var(--actions-delay); }
+  .stage-home .hero-links { animation-delay: var(--social-delay); }
+
+  .stage-home .header-inner {
+    animation: header-enter var(--entrance-duration) var(--ease) backwards;
+  }
+
+  /* Keyboard navigation immediately reveals focused controls. */
+  .stage-home .hero-actions:focus-within,
+  .stage-home .hero-links:focus-within,
+  .stage-home .header-inner:focus-within {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@keyframes headline-reveal {
+  from { transform: translateY(110%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes hero-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes header-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
 .headline-accent {
   display: block;
   background: var(--accent-gradient);

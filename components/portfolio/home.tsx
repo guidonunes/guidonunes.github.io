@@ -10,21 +10,24 @@ export function Home({ lang }: { lang: Locale }) {
   const { notify } = usePreferences();
 
   const headlineLine1 =
-    lang === "pt" ? "Código bem pensado." : "Thoughtful code.";
-  const headlineLine2 = lang === "pt" ? "Impacto real." : "Real-world impact.";
+    lang === "pt" ? "Engenharia de Software." : "Engineering Software.";
+  const headlineLine2 = lang === "pt" ? "Além do Código." : "Beyond Code.";
 
   return (
     <main id="main" className="hero-stage" aria-labelledby="hero-title">
       <section className="hero-inner">
-      
         <h1 id="hero-title" className="hero-headline">
-          <span className="headline-line">{headlineLine1}</span>
-          <span className="headline-accent">{headlineLine2}</span>
+          <span className="headline-mask">
+            <span className="headline-line">{headlineLine1}</span>
+          </span>
+          <span className="headline-mask">
+            <span className="headline-accent">{headlineLine2}</span>
+          </span>
         </h1>
 
         <p className="hero-desc">
           {t(
-            "Building reliable backend systems and APIs with Java, Spring Boot, Kotlin, and .NET.",
+            "Building backend systems and APIs with a focus on reliability, maintainability, and clean architecture.",
           )}
         </p>
 
@@ -35,7 +38,6 @@ export function Home({ lang }: { lang: Locale }) {
             onClick={() => notify(t("Selected work section coming soon."))}
           >
             <span>{t("View Work")}</span>
-            <span aria-hidden="true">→</span>
           </button>
 
           <a
@@ -61,7 +63,7 @@ export function Home({ lang }: { lang: Locale }) {
               <Image className="brand-mark-dark" src="/assets/brands/github-white.svg" alt="" width={18} height={18} unoptimized />
               <Image className="brand-mark-light" src="/assets/brands/github-black.svg" alt="" width={18} height={18} unoptimized />
             </span>
-            {"GitHub ↗"}
+            {"GitHub"}
           </a>
           <span className="link-sep" aria-hidden="true">
             ·
@@ -75,14 +77,14 @@ export function Home({ lang }: { lang: Locale }) {
               <Image className="brand-mark-dark" src="/assets/brands/linkedin-white.png" alt="" width={18} height={18} unoptimized />
               <Image className="brand-mark-light" src="/assets/brands/linkedin-black.png" alt="" width={18} height={18} unoptimized />
             </span>
-            {"LinkedIn ↗"}
+            {"LinkedIn"}
           </a>
           <span className="link-sep" aria-hidden="true">
             ·
           </span>
           <a href="mailto:guilherme.augd@gmail.com">
             <Image className="social-brand-icon gmail-brand-icon" src="/assets/brands/gmail.svg" alt="" aria-hidden="true" width={18} height={18} unoptimized />
-            {"Email ↗"}
+            {"Email"}
           </a>
         </div>
       </section>

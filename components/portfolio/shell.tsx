@@ -86,7 +86,7 @@ function ShellContent({
   const soonLabel = t("Coming soon");
 
   return (
-    <div className="stage">
+    <div className={`stage${projectKey ? "" : " stage-home"}`}>
       <IconDefinitions />
       <div className="stage-atmosphere" aria-hidden="true">
         <div className="atmosphere-glow" />
