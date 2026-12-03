@@ -7,13 +7,10 @@ import {
   type Locale,
   type ProjectKey,
 } from "@/lib/portfolio/content";
-import { installPageMotion } from "@/lib/portfolio/page-motion";
 import { PreferencesProvider, usePreferences } from "./preferences";
-import { Footer } from "./footer";
 import { Icon, IconDefinitions } from "./icons";
 
 const NAV_ITEMS = [
-  { id: "home", label: "Home" },
   { id: "work", label: "Work" },
   { id: "about", label: "About" },
   { id: "contact", label: "Contact" },
@@ -28,44 +25,11 @@ function ShellContent({
   lang: Locale;
   projectKey?: ProjectKey;
 }) {
-  const { reduced, deviceReduced, toggleMotion } = usePreferences();
-  const [active, setActive] = useState(projectKey ? "work" : "home");
+  const { dark, toggleTheme } = usePreferences();
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const t = (value: string) => translate(lang, value);
-
-  useEffect(() => installPageMotion(reduced), [reduced]);
-
-  useEffect(() => {
-    if (projectKey) return;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const threshold = Math.min(innerHeight * 0.35, 200);
-      let current = "home";
-      for (const id of ["home", "work", "about", "contact"])
-        if (
-          (document.getElementById(id)?.getBoundingClientRect().top ??
-            Infinity) <= threshold
-        )
-          current = id;
-      if (innerHeight + scrollY >= document.documentElement.scrollHeight - 16)
-        current = "contact";
-      setActive(current);
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    addEventListener("scroll", schedule, { passive: true });
-    addEventListener("resize", schedule);
-    return () => {
-      removeEventListener("scroll", schedule);
-      removeEventListener("resize", schedule);
-      cancelAnimationFrame(frame);
-    };
-  }, [projectKey]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -84,7 +48,7 @@ function ShellContent({
       }
     };
     const onResize = () => {
-      if (window.innerWidth > 900) setMenuOpen(false);
+      if (window.innerWidth > 820) setMenuOpen(false);
     };
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("mousedown", onPointerDown);
@@ -97,79 +61,83 @@ function ShellContent({
   }, [menuOpen]);
 
   const other = lang === "pt" ? "en" : "pt";
-  const prefix = projectKey ? homePath(lang) : "";
+  const otherHref = projectKey
+    ? projectPath(other, projectKey)
+    : homePath(other);
   const langSwitchLabel =
     lang === "pt"
       ? "Idioma atual: Português. Mudar para inglês"
       : "Current language: English. Switch to Portuguese";
-  const motionLabel = deviceReduced
+  const themeLabel = dark
     ? lang === "pt"
-      ? "Animações desativadas: seguindo a configuração do dispositivo"
-      : "Animations off: follows your device setting"
-    : reduced
-      ? lang === "pt"
-        ? "Ativar animações da página e do canvas"
-        : "Turn on page and canvas animations"
-      : lang === "pt"
-        ? "Desativar animações da página e do canvas"
-        : "Turn off page and canvas animations";
+      ? "Ativar tema claro"
+      : "Switch to light theme"
+    : lang === "pt"
+      ? "Ativar tema escuro"
+      : "Switch to dark theme";
+  const themeShortLabel = dark
+    ? lang === "pt"
+      ? "Tema claro"
+      : "Light mode"
+    : lang === "pt"
+      ? "Tema escuro"
+      : "Dark mode";
+  const soonLabel = t("Coming soon");
 
   return (
-    <>
+    <div className="stage">
       <IconDefinitions />
+      <div className="stage-atmosphere" aria-hidden="true">
+        <div className="atmosphere-glow" />
+        <div className="atmosphere-grid" />
+      </div>
+
       <a href="#main" className="skip-link">
         {t("Skip to content")}
       </a>
+
       <header className="site-header" ref={headerRef}>
-        <div className="wrap masthead">
+        <div className="header-inner">
           <a
             className="brand"
-            href={`${prefix}#home`}
+            href={homePath(lang)}
             aria-label={t("Guilherme Nunes, home")}
           >
             <span className="brand-monogram" aria-hidden="true">
               GN
             </span>
-            <span className="brand-text">
-              <span className="masthead-title">Guilherme Nunes</span>
-              <span className="brand-sub">
-                {t("Software Engineer · Backend")}
-              </span>
-            </span>
+            <span className="brand-name">Guilherme Nunes</span>
           </a>
 
-          <nav className="navigation" aria-label={t("Main navigation")}>
+          <nav className="nav-pill" aria-label={t("Main navigation")}>
             {NAV_ITEMS.map(({ id, label }) => (
-              <a
+              <span
                 key={id}
-                href={`${prefix}#${id}`}
-                className={`nav-link${active === id ? " active" : ""}`}
-                aria-current={active === id ? "location" : undefined}
+                className="nav-pill-item"
+                aria-disabled="true"
+                title={soonLabel}
               >
-                <span>{t(label)}</span>
-              </a>
+                {t(label)}
+              </span>
             ))}
           </nav>
 
-          <div className="header-actions">
+          <div className="header-controls">
             <a
-              className="language-toggle ctrl-btn"
-              href={projectKey ? projectPath(other, projectKey) : homePath(other)}
+              className="language-toggle"
+              href={otherHref}
               lang={other === "pt" ? "pt-BR" : "en"}
               aria-label={langSwitchLabel}
               title={langSwitchLabel}
             >
               <span
-                className={lang === "en" ? "active-lang" : "inactive-lang"}
+                className={`lang-opt${lang === "en" ? " active" : ""}`}
                 aria-current={lang === "en" ? "true" : undefined}
               >
                 EN
               </span>
-              <span className="lang-sep" aria-hidden="true">
-                /
-              </span>
               <span
-                className={lang === "pt" ? "active-lang" : "inactive-lang"}
+                className={`lang-opt${lang === "pt" ? " active" : ""}`}
                 aria-current={lang === "pt" ? "true" : undefined}
               >
                 PT
@@ -177,74 +145,94 @@ function ShellContent({
             </a>
 
             <button
-              id="motion-toggle"
+              id="theme-toggle"
               type="button"
-              className="ctrl-btn motion-toggle"
-              aria-label={motionLabel}
-              title={motionLabel}
-              aria-pressed={!reduced}
-              disabled={deviceReduced}
-              onClick={toggleMotion}
+              className="theme-toggle"
+              aria-label={themeLabel}
+              title={themeLabel}
+              aria-pressed={!dark}
+              onClick={toggleTheme}
             >
-              <span>MOTION:</span>
-              <span className="motion-state">{reduced ? "OFF" : "ON"}</span>
-            </button>
-
-            <a className="header-cta" href={`${prefix}#contact`}>
-              <span>{t("Let’s talk")}</span>
-              <Icon name="arrow" />
-            </a>
-
-            <button
-              ref={menuButtonRef}
-              id="mobile-menu-toggle"
-              type="button"
-              className="ctrl-btn mobile-menu-btn"
-              aria-expanded={menuOpen}
-              aria-controls="mobile-nav-drawer"
-              aria-label={menuOpen ? t("Close menu") : t("Open menu")}
-              onClick={() => setMenuOpen((open) => !open)}
-            >
-              <Icon name={menuOpen ? "close" : "menu"} />
+              <Icon name={dark ? "sun" : "theme"} />
             </button>
           </div>
+
+          <button
+            ref={menuButtonRef}
+            id="mobile-menu-toggle"
+            type="button"
+            className="mobile-menu-btn"
+            aria-expanded={menuOpen}
+            aria-controls="mobile-nav-drawer"
+            aria-label={menuOpen ? t("Close menu") : t("Open menu")}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            <Icon name={menuOpen ? "close" : "menu"} />
+          </button>
         </div>
 
         <div className="mobile-drawer-wrap">
-          <nav
+          <div
             id="mobile-nav-drawer"
             className="mobile-drawer"
             hidden={!menuOpen}
-            aria-label={t("Main navigation")}
           >
-            {NAV_ITEMS.map(({ id, label }) => (
+            <nav
+              className="mobile-drawer-nav"
+              aria-label={t("Main navigation")}
+            >
+              {NAV_ITEMS.map(({ id, label }) => (
+                <span
+                  key={id}
+                  className="nav-pill-item"
+                  aria-disabled="true"
+                  title={soonLabel}
+                >
+                  <span>{t(label)}</span>
+                  <span className="mobile-soon-tag">{soonLabel}</span>
+                </span>
+              ))}
+            </nav>
+
+            <div className="mobile-drawer-controls">
               <a
-                key={id}
-                href={`${prefix}#${id}`}
-                className={`nav-link${active === id ? " active" : ""}`}
-                aria-current={active === id ? "location" : undefined}
+                className="language-toggle"
+                href={otherHref}
+                lang={other === "pt" ? "pt-BR" : "en"}
+                aria-label={langSwitchLabel}
                 onClick={() => setMenuOpen(false)}
               >
-                <span>{t(label)}</span>
-                <span className="mono" aria-hidden="true">
-                  ↗
+                <span
+                  className={`lang-opt${lang === "en" ? " active" : ""}`}
+                  aria-current={lang === "en" ? "true" : undefined}
+                >
+                  EN
+                </span>
+                <span
+                  className={`lang-opt${lang === "pt" ? " active" : ""}`}
+                  aria-current={lang === "pt" ? "true" : undefined}
+                >
+                  PT
                 </span>
               </a>
-            ))}
-            <a
-              className="button primary mobile-drawer-cta"
-              href={`${prefix}#contact`}
-              onClick={() => setMenuOpen(false)}
-            >
-              <span>{t("Let’s talk")}</span>
-              <Icon name="arrow" />
-            </a>
-          </nav>
+
+              <button
+                type="button"
+                className="theme-toggle mobile-theme-btn"
+                aria-label={themeLabel}
+                aria-pressed={!dark}
+                onClick={toggleTheme}
+              >
+                <Icon name={dark ? "sun" : "theme"} />
+                <span>{themeShortLabel}</span>
+              </button>
+            </div>
+          </div>
         </div>
       </header>
+
       {children}
-      <Footer lang={lang} />
-    </>
+    </div>
   );
 }
 

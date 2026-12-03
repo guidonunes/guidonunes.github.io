@@ -125,5 +125,13 @@
   "Open menu": "Abrir menu",
   "Close menu": "Fechar menu",
   "COPY": "COPIAR",
-  "AREAS OF EXPERTISE": "ÁREAS DE ATUAÇÃO"
+  "AREAS OF EXPERTISE": "ÁREAS DE ATUAÇÃO",
+  "Backend Engineer · São Paulo": "Engenheiro Backend · São Paulo",
+  "Código bem pensado.": "Código bem pensado.",
+  "Real-world impact.": "Impacto real.",
+  "Building reliable backend systems and APIs with Java, Spring Boot, Kotlin, and .NET.": "Criando sistemas backend e APIs confiáveis com Java, Spring Boot, Kotlin e .NET.",
+  "View Work": "Ver Projetos",
+  "Résumé": "Currículo",
+  "Coming soon": "Em breve",
+  "Selected work section coming soon.": "Seção de projetos em breve."
 }
