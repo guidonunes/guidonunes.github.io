@@ -10,6 +10,7 @@ async function mount({
   lang = "en",
   reduced = false,
   userOff = false,
+  fine = false,
 } = {}) {
   const dom = new JSDOM(
     '<!doctype html><html data-theme="dark" data-motion="on"><head><meta name="theme-color"></head><body><div id="root"></div></body></html>',
@@ -61,8 +62,11 @@ async function mount({
       this.listeners.delete(fn);
     },
   };
-  win.matchMedia = () => media;
+  win.matchMedia = (query) => query.includes("prefers-reduced-motion") ? media : { matches: fine, addEventListener() {}, removeEventListener() {} };
   globalThis.matchMedia = win.matchMedia;
+  globalThis.getComputedStyle = win.getComputedStyle.bind(win);
+  globalThis.ResizeObserver = class { observe() {} disconnect() {} };
+  win.HTMLElement.prototype.getBoundingClientRect = () => ({ width: 1440, height: 900, left: 0, top: 0 });
   win.requestAnimationFrame = (fn) => {
     frames.set(++id, fn);
     return id;
@@ -174,101 +178,50 @@ async function mount({
 }
 
 for (const lang of ["en", "pt"])
-  test(`${lang}: filters, four dialogs, Escape, copy links, mobile drawer, navigation and motion cleanup`, async () => {
-    const app = await mount({ lang });
+  test(`${lang}: hero-only homepage, controls and animation cleanup`, async () => {
+    const app = await mount({ lang, fine: true });
+    assert.equal(document.querySelectorAll("main section").length, 1);
+    assert.equal(document.querySelector("footer"), null);
+    assert.equal(document.querySelector("#work"), null);
+    assert.equal(document.querySelector(".data-pulse-background").getAttribute("aria-hidden"), "true");
+    assert.equal(document.querySelectorAll(".data-pulse-route").length, 6);
+    const before = document.querySelector(".data-pulse-trail").getAttribute("d");
+    assert(before.startsWith("M"));
+    await app.click("#theme-toggle");
+    assert.equal(document.documentElement.dataset.theme, "light");
+    await app.click("#theme-toggle");
     assert.equal(document.documentElement.dataset.theme, "dark");
-    assert.equal(document.querySelector("#theme-toggle"), null);
-    assert(app.draws > 1000);
-    await app.click('[data-filter="backend"]');
-    assert.equal(document.querySelectorAll(".project:not([hidden])").length, 2);
-    await app.click('[data-filter="all"]');
-    assert.equal(document.querySelectorAll(".project:not([hidden])").length, 4);
-    for (const key of ["p1grid", "carbon", "aguia", "dca"]) {
-      const trigger = await app.click(`[data-project="${key}"]`);
-      const dialog = document.querySelector("dialog");
-      assert(dialog.open);
-      assert(document.body.classList.contains("modal-open"));
-      assert.equal(
-        dialog.querySelector("a.button").getAttribute("href"),
-        `${lang === "pt" ? "/pt" : ""}/projects/${key}/`,
-      );
-      await app.click("#dialog-share button");
-      assert.equal(
-        app.clipboard,
-        `https://guidonunes.github.io${lang === "pt" ? "/pt" : ""}/projects/${key}/`,
-      );
-      await act(async () =>
-        dialog.dispatchEvent(
-          new window.Event("cancel", { bubbles: true, cancelable: true }),
-        ),
-      );
-      assert(!dialog.open);
-      assert(!document.body.classList.contains("modal-open"));
-      assert.equal(document.activeElement, trigger);
-    }
-    await app.click('.nav-link[href="#work"]');
-    assert.equal(location.hash, "#work");
-    assert.equal(document.activeElement.id, "work");
-
+    await app.click(".btn-primary");
+    assert(document.querySelector('[role="status"]').textContent.length > 0);
+    assert.equal(document.querySelector(".language-toggle").getAttribute("href"), lang === "pt" ? "/" : "/pt/");
+    assert.equal(document.querySelectorAll('.nav-pill-item[aria-disabled="true"]').length, 6);
+    assert.equal(document.querySelector(".resume-link").getAttribute("href"), "/resume.pdf");
+    assert.equal(document.querySelectorAll(".hero-links a").length, 3);
     const drawer = document.querySelector("#mobile-nav-drawer");
-    assert(drawer.hidden);
     await app.click("#mobile-menu-toggle");
     assert(!drawer.hidden);
-    await app.click('#mobile-nav-drawer a[href="#about"]');
+    await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
     assert(drawer.hidden);
-
-    const disclosure = document.querySelectorAll(".expertise details")[1];
-    await app.click(disclosure.querySelector("summary"));
-    assert(disclosure.open);
-    await app.click(disclosure.querySelector("summary"));
-    assert(!disclosure.open);
-
-    await app.click("#copy-email");
-    assert.equal(app.clipboard, "guilherme.augd@gmail.com");
-
-    await app.click("#motion-toggle");
-    assert.equal(document.documentElement.dataset.motion, "off");
-    assert(document.querySelector("#pause-art").disabled);
-    assert.equal(localStorage.getItem("portfolio-motion"), "off");
-    await app.click('[data-shape="flow"]');
-    assert.equal(
-      document
-        .querySelector('[data-shape="flow"]')
-        .getAttribute("aria-pressed"),
-      "true",
-    );
-    await app.click("#motion-toggle");
-    assert(!document.querySelector("#pause-art").disabled);
+    assert.equal(document.activeElement.id, "mobile-menu-toggle");
+    await app.click("#mobile-menu-toggle");
+    await act(async () => document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })));
+    assert(drawer.hidden);
+    document.dispatchEvent(new MouseEvent("pointermove", { clientX: 100, clientY: 200 }));
+    assert.equal(app.frames, 1, "pointer events coalesce into one frame");
+    document.dispatchEvent(new MouseEvent("pointermove", { clientX: 110, clientY: 210 }));
+    assert.equal(app.frames, 1);
     await act(async () => {
       app.media.matches = true;
       app.media.listeners.forEach((fn) => fn());
     });
-    assert(document.querySelector("#motion-toggle").disabled);
-    assert(document.querySelector("#pause-art").disabled);
+    assert.equal(app.frames, 0, "reduced motion cancels pending interaction");
     await app.unmount();
   });
 
-test("stored preferences initialize correctly and system reduction cannot be overridden", async () => {
-  const app = await mount({ reduced: true, userOff: true });
-  assert.equal(document.documentElement.dataset.theme, "dark");
-  assert.equal(document.documentElement.dataset.motion, "off");
-  assert(document.querySelector("#motion-toggle").disabled);
-  await app.click("#motion-toggle");
-  assert.equal(document.documentElement.dataset.motion, "off");
-  await app.unmount();
-});
-
-test("navigation fallback and interrupted disclosure clean up correctly", async () => {
-  const app = await mount();
-  await app.click('.nav-link[href="#about"]');
-  assert.equal(location.hash, "#about");
-  const summary = document.querySelectorAll(".expertise summary")[2];
-  await act(async () => {
-    summary.click();
-    summary.click();
-    summary.click();
-  });
-  assert(summary.parentElement.open);
-  assert.equal(summary.parentElement.style.overflow, "");
+test("reduced motion never initializes pulse geometry or pointer work", async () => {
+  const app = await mount({ reduced: true, fine: true });
+  assert.equal(document.querySelector(".data-pulse-trail").getAttribute("d"), null);
+  document.dispatchEvent(new MouseEvent("pointermove", { clientX: 100, clientY: 200 }));
+  assert.equal(app.frames, 0);
   await app.unmount();
 });

@@ -191,12 +191,13 @@ svg {
 }
 
 .atmosphere-grid {
+  --atmosphere-grid-size: 60px;
   position: absolute;
   inset: 0;
   background-image:
     linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
     linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
-  background-size: 60px 60px;
+  background-size: var(--atmosphere-grid-size) var(--atmosphere-grid-size);
   background-position: center top;
   mask-image: radial-gradient(
     ellipse 76% 68% at 50% 42%,
@@ -210,6 +211,85 @@ svg {
     rgba(0, 0, 0, 0.45) 56%,
     transparent 84%
   );
+}
+
+/* Quiet network: theme accents follow the existing orange / blue palette. */
+@property --pointer-x {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: -200px;
+}
+
+@property --pointer-y {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: -200px;
+}
+
+.data-pulse-background,
+.data-pulse-grid-highlight,
+.data-pulse-network {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.data-pulse-background {
+  color: var(--accent-1);
+  opacity: var(--pulse-intensity);
+  mask-image: radial-gradient(ellipse 34% 24% at 50% 53%, transparent 45%, #000 100%);
+  transition: --pointer-x 220ms ease-out, --pointer-y 220ms ease-out;
+}
+
+html[data-theme="light"] .data-pulse-background {
+  opacity: calc(var(--pulse-intensity) * 0.72);
+}
+
+.data-pulse-grid-highlight {
+  background-image:
+    linear-gradient(to right, currentColor 1px, transparent 1px),
+    linear-gradient(to bottom, currentColor 1px, transparent 1px);
+  background-size: var(--atmosphere-grid-size) var(--atmosphere-grid-size);
+  background-position: center top;
+  mask-image: radial-gradient(circle var(--interaction-radius) at var(--pointer-x, -200px) var(--pointer-y, -200px), #000, transparent);
+  opacity: calc(var(--network-hover, 0) * 0.26);
+  transition: opacity 650ms ease;
+}
+
+.data-pulse-route {
+  opacity: calc(0.72 * var(--pulse-boost, 1));
+  transition: opacity 650ms ease;
+}
+
+.data-pulse-packet {
+  animation: data-pulse-fade var(--pulse-duration) linear var(--pulse-delay) infinite;
+  animation-play-state: var(--pulse-play-state, running);
+}
+
+.data-pulse-trail {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: var(--segment-length) var(--travel, 1000px);
+  filter: drop-shadow(0 0 2px var(--accent-soft));
+  animation: data-pulse-travel var(--pulse-duration) linear var(--pulse-delay) infinite;
+  animation-play-state: var(--pulse-play-state, running);
+}
+
+@keyframes data-pulse-travel {
+  from { stroke-dashoffset: var(--segment-length); }
+  to { stroke-dashoffset: calc(var(--segment-length) - var(--travel, 1000px)); }
+}
+
+@keyframes data-pulse-fade {
+  0%, 100% { opacity: 0; }
+  18%, 68% { opacity: 1; }
+  90% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .data-pulse-background { display: none; }
 }
 
 /* ============================================================

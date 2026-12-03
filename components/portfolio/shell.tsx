@@ -9,6 +9,7 @@ import {
 } from "@/lib/portfolio/content";
 import { PreferencesProvider, usePreferences } from "./preferences";
 import { Icon, IconDefinitions } from "./icons";
+import { DataPulseBackground } from "./data-pulse-background";
 
 const NAV_ITEMS = [
   { id: "work", label: "Work" },
@@ -89,7 +90,9 @@ function ShellContent({
       <IconDefinitions />
       <div className="stage-atmosphere" aria-hidden="true">
         <div className="atmosphere-glow" />
-        <div className="atmosphere-grid" />
+        <div className="atmosphere-grid">
+          {!projectKey && <DataPulseBackground />}
+        </div>
       </div>
 
       <a href="#main" className="skip-link">

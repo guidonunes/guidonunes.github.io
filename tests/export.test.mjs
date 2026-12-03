@@ -42,9 +42,15 @@ for (const [path, document] of documents)
     );
     const ids = [...document.querySelectorAll("[id]")].map((node) => node.id);
     assert.equal(new Set(ids).size, ids.length, "duplicate IDs");
+    const homepage = path === "/" || path === "/pt/";
+    assert.equal(Boolean(document.querySelector(".data-pulse-background")), homepage);
+    if (homepage) {
+      assert.equal(document.querySelector("footer"), null);
+      assert.equal(document.querySelectorAll("main section").length, 1);
+    }
     const resume = document.querySelector(".resume-link");
     assert.equal(resume.getAttribute("href"), "/resume.pdf");
-    if (pt) assert(resume.textContent.includes("EN"), "identify the existing English résumé");
+    if (pt) assert(`${resume.textContent} ${resume.getAttribute("aria-label")}`.includes("EN"), "identify the existing English résumé");
     for (const node of document.querySelectorAll(
       "a[href],img[src],script[src],link[href],source[srcset]",
     )) {

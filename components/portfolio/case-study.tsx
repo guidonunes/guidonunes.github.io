@@ -27,8 +27,8 @@ export function CaseStudy({
 
   return (
     <main id="main" className="case-main wrap">
-      <a className="case-back text-link" href={`${homePath(lang)}#work`}>
-        ← {label("Back to selected work", "Voltar aos projetos")}
+      <a className="case-back text-link" href={homePath(lang)}>
+        ← {label("Back to home", "Voltar ao início")}
       </a>
 
       <header className="comic-panel case-heading reveal">
