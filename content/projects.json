@@ -45,7 +45,7 @@
     "pt": {
       "type": "PRODUÇÃO · EQUIPE FREELANCE",
       "period": "Dezembro de 2025 — setembro de 2026",
-      "lead": "Uma plataforma de palpites de Fórmula 1 desenvolvida e entregue com uma equipe freelance.",
+      "lead": "Plataforma de palpites de Fórmula 1 desenvolvida e entregue em parceria com uma equipe de freelancers.",
       "problem": "Um jogo de palpites por fim de semana de corrida vai além de um formulário: os participantes precisam salvar e revisar escolhas antes do prazo, consultar rankings e receber comunicações no momento certo. Essas regras precisam permanecer consistentes em toda a aplicação.",
       "role": "Como Desenvolvedor Full Stack na I.Tech, contribuí com regras de negócio no backend e interfaces responsivas usando Rails, PostgreSQL e Tailwind. Minha atuação incluiu prazos para palpites, rankings e e-mails programados, com entregas coordenadas pelo fluxo de Git e GitHub da equipe.",
       "decisions": [
@@ -82,7 +82,7 @@
   },
   "aguia": {
     "title": "AguiaX",
-    "category": "backend",
+    "category": "fullstack",
     "tags": [
       "Java 21",
       "Spring Boot",
@@ -107,7 +107,7 @@
     "en": {
       "type": "ACADEMIC · FIAP / GRUPO ÁGUIA BRANCA",
       "period": "FIAP Challenge · 2026",
-      "lead": "Turning an idea into a project through an authorized, traceable backend workflow.",
+      "lead": "An app for turning ideas into projects, with role-based access and AI-assisted evaluation.",
       "problem": "An innovation platform needs to distinguish who can contribute, assess, approve, and manage an idea. The difficult part is keeping permissions, lifecycle transitions, and the conversion into a project consistent across a mobile client and multiple data stores.",
       "role": "My work on this academic challenge covers the Java/Spring Boot backend, business rules, data relationships, Flyway migrations, and REST integration with the Kotlin/Jetpack Compose Android application.",
       "decisions": [
@@ -144,7 +144,7 @@
     "pt": {
       "type": "ACADÊMICO · FIAP / GRUPO ÁGUIA BRANCA",
       "period": "Challenge FIAP · 2026",
-      "lead": "Da ideia ao projeto por meio de um fluxo de backend autorizado e rastreável.",
+      "lead": "Aplicativo para transformar ideias em projetos, com permissões por perfil e apoio de IA na avaliação.",
       "problem": "Uma plataforma de inovação precisa distinguir quem pode contribuir, avaliar, aprovar e gerenciar uma ideia. O desafio é manter permissões, transições e conversão em projeto consistentes entre o aplicativo mobile e diferentes bancos de dados.",
       "role": "Minha atuação neste challenge acadêmico abrange o backend Java/Spring Boot, regras de negócio, relacionamentos de dados, migrações Flyway e integração REST com o aplicativo Android em Kotlin e Jetpack Compose.",
       "decisions": [
@@ -254,7 +254,7 @@
     "pt": {
       "type": "ACADÊMICO · BACKEND E ENTREGA",
       "period": "FIAP · 2026",
-      "lead": "API de emissões de carbono com migração MongoDB documentada e entrega por ambientes.",
+      "lead": "API de emissões de carbono com migração documentada para MongoDB e implantação em etapas.",
       "problem": "O cálculo de emissões na cadeia de suprimentos exige unidades consistentes, referências válidas e registro do fator utilizado. O projeto também precisava de uma entrega reproduzível que interrompesse releases com falha antes da produção.",
       "role": "Desenvolvi a API de gestão de emissões e suas regras de negócio, trabalhei na migração Oracle–MongoDB e implementei a containerização e o CI/CD como parte do projeto acadêmico da FIAP.",
       "decisions": [
@@ -353,7 +353,7 @@
     "pt": {
       "type": "PESSOAL · FULL-STACK",
       "period": "Projeto de portfólio",
-      "lead": "Comparação entre aportes recorrentes e investimento único com um modelo explícito de simulação.",
+      "lead": "Comparação entre aportes recorrentes e um aporte único com um modelo explícito de simulação.",
       "problem": "As estratégias DCA e aporte único investem em momentos diferentes. A comparação exige entradas e cálculos monetários consistentes, além de uma apresentação clara do capital investido e do valor da carteira ao longo do tempo.",
       "role": "Desenvolvi o backend de simulação em Java/Spring Boot e a interface Next.js/TypeScript, conectando cálculos das estratégias, persistência e resultados em gráficos.",
       "decisions": [

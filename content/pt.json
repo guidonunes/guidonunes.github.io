@@ -30,7 +30,7 @@
   "01 / Orbit": "01 / Órbita",
   "02 / Flow": "02 / Fluxo",
   "THE TOOLKIT": "FERRAMENTAS",
-  "SELECTED WORK": "PROJETOS SELECIONADOS",
+  "SELECTED WORK": "Projetos em destaque",
   "From idea to": "Da ideia à",
   "implementation.": "implementação.",
   "Real products. Practical problems.": "Produtos reais. Problemas concretos.",
@@ -136,7 +136,10 @@
   "Coming soon": "Em breve",
   "Selected work section coming soon.": "Seção de projetos em breve.",
   "Systems in practice.": "Sistemas na prática.",
-  "A selection of projects and the engineering decisions behind them.": "Uma seleção de projetos e das decisões de engenharia por trás deles.",
-  "Explore case study": "Explorar estudo de caso",
+  "A selection of projects and the engineering decisions behind them.": "Projetos e as decisões técnicas por trás de cada solução.",
+  "Explore case study": "Ver estudo de caso",
+  "Simplified architecture": "Arquitetura simplificada",
+  "Simplified architecture · Application components": "Arquitetura simplificada · Componentes da aplicação",
+  "Simplified architecture · Application and delivery overview": "Arquitetura simplificada · Aplicação e entrega",
   "Technology stack": "Tecnologias"
 }
