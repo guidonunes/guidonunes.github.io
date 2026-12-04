@@ -2,6 +2,7 @@
 import Image from "next/image";
 import { translate, resumePath, type Locale } from "@/lib/portfolio/content";
 import { ProjectExplorer } from "./project-explorer";
+import { AboutSection } from "./about-section";
 
 // Local, unmodified brand assets from brand.github.com/foundations/logo,
 // brand.linkedin.com/downloads, and workspace.google.com/products/gmail/.
@@ -86,6 +87,7 @@ export function Home({ lang }: { lang: Locale }) {
       </div>
       </section>
       <ProjectExplorer lang={lang} />
+      <AboutSection lang={lang} />
     </main>
   );
 }

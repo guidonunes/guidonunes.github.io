@@ -86,7 +86,7 @@ function ShellContent({
   const soonLabel = t("Coming soon");
 
   return (
-    <div className={`stage${projectKey ? "" : " stage-home"}`}>
+    <div className={`stage ${projectKey ? "stage-case" : "stage-home"}`}>
       <IconDefinitions />
       <div className="stage-atmosphere" aria-hidden="true">
         <div className="atmosphere-glow" />
@@ -113,8 +113,8 @@ function ShellContent({
           </a>
 
           <nav className="nav-pill" aria-label={t("Main navigation")}>
-            {NAV_ITEMS.map(({ id, label }) => id === "work" ? (
-              <a key={id} className="nav-pill-item nav-work" href={`${homePath(lang)}#work`} onClick={() => setMenuOpen(false)}>{t(label)}</a>
+            {NAV_ITEMS.map(({ id, label }) => id !== "contact" ? (
+              <a key={id} className={`nav-pill-item nav-${id}`} href={`${homePath(lang)}#${id}`} onClick={() => setMenuOpen(false)}>{t(label)}</a>
             ) : (
               <span
                 key={id}
@@ -186,9 +186,9 @@ function ShellContent({
               className="mobile-drawer-nav"
               aria-label={t("Main navigation")}
             >
-              {NAV_ITEMS.map(({ id, label }) => id === "work" ? (
-              <a key={id} className="nav-pill-item nav-work" href={`${homePath(lang)}#work`} onClick={() => setMenuOpen(false)}>{t(label)}</a>
-            ) : (
+              {NAV_ITEMS.map(({ id, label }) => id !== "contact" ? (
+                <a key={id} className={`nav-pill-item nav-${id}`} href={`${homePath(lang)}#${id}`} onClick={() => setMenuOpen(false)}>{t(label)}</a>
+              ) : (
                 <span
                   key={id}
                   className="nav-pill-item"

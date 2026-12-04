@@ -1,197 +1,261 @@
+import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import {
   projects,
   projectKeys,
   homePath,
   projectPath,
   resumePath,
+  translate,
   type Locale,
   type ProjectKey,
 } from "@/lib/portfolio/content";
+import { ArchitectureBlueprint, diagramNodes } from "./architecture-blueprint";
+import { CaseChapters, type CaseChapter } from "./case-chapters";
+import { CaseFigureViewer } from "./case-figure-viewer";
 import { CopyLink } from "./copy-link";
+import type { ReactNode } from "react";
 
-export function CaseStudy({
-  lang,
-  projectKey,
-}: {
+const number = (index: number) => String(index + 1).padStart(2, "0");
+const sectionLabels = {
+  overview: "Overview",
+  architecture: "Architecture",
+  decisions: "Engineering decisions",
+  delivery: "Delivery",
+  evidence: "Evidence",
+  sources: "Sources",
+};
+
+function Chapter({ chapter, index, children }: { chapter: CaseChapter; index: number; children: ReactNode }) {
+  return (
+    <section id={chapter.id} className="case-section" aria-labelledby={`${chapter.id}-title`} tabIndex={-1}>
+      <header className="case-section-heading">
+        <span className="case-section-number" aria-hidden="true">{number(index)} /</span>
+        <h2 id={`${chapter.id}-title`}>{chapter.label}</h2>
+      </header>
+      {children}
+    </section>
+  );
+}
+
+function BlueprintFigure({ id, title, nodes, lang, linear, caption, original }: {
+  id: string;
+  title: string;
+  nodes: string[][];
   lang: Locale;
-  projectKey: ProjectKey;
+  linear?: boolean;
+  caption?: string;
+  original?: string;
 }) {
+  const t = (key: string) => translate(lang, key);
+  return (
+    <figure className="case-figure">
+      <div className="case-visual case-blueprint">
+        <CaseFigureViewer title={title} expand={t("Expand")} closeLabel={t("Close viewer")}>
+          <div className="case-blueprint case-blueprint-expanded">
+            <ArchitectureBlueprint id={`${id}-expanded`} nodes={nodes} linear={linear} />
+          </div>
+          {caption && <p className="case-viewer-caption">{caption}</p>}
+          {original && <a className="case-viewer-caption case-resource" href={original} target="_blank" rel="noopener noreferrer">
+            {t("Open original diagram")} <ArrowUpRight size={15} aria-hidden="true" />
+          </a>}
+        </CaseFigureViewer>
+        <div className="case-blueprint-label">{title}</div>
+        <ArchitectureBlueprint id={id} nodes={nodes} linear={linear} />
+      </div>
+      {caption && <figcaption>{caption}</figcaption>}
+    </figure>
+  );
+}
+
+export function CaseStudy({ lang, projectKey }: { lang: Locale; projectKey: ProjectKey }) {
   const project = projects[projectKey];
   const content = project[lang];
-  const label = (en: string, pt: string) => (lang === "pt" ? pt : en);
-  const diagram = `/assets/${projectKey}-architecture-${lang}.svg`;
-  const issueNumber = `#0${projectKeys.indexOf(projectKey) + 1} // 2026`;
-  const next =
-    projectKeys[(projectKeys.indexOf(projectKey) + 1) % projectKeys.length];
+  const t = (key: string) => translate(lang, key);
+  const order = projectKeys.indexOf(projectKey);
+  const previous = projectKeys[order - 1];
+  const next = projectKeys[order + 1];
+  const work = `${homePath(lang)}#work`;
   const evidence = "evidence" in content ? content.evidence : null;
+  const evidenceSource = evidence ? project.sources[evidence.sourceIndex] : undefined;
+  const details = "caseStudy" in project ? project.caseStudy : null;
+  const nodes = diagramNodes(content.diagram);
+  const runtime = details ? [nodes[0], nodes[1], nodes[2 + details.runtimeDependency]] : nodes;
+  const chapters = Object.entries(sectionLabels)
+    .filter(([id]) => (id !== "evidence" || evidence) && (id !== "sources" || project.sources.length))
+    .map(([id, label]) => ({ id, label: t(label) }));
+
+  function chapter(id: keyof typeof sectionLabels, children: ReactNode) {
+    const index = chapters.findIndex((entry) => entry.id === id);
+    return <Chapter chapter={chapters[index]} index={index}>{children}</Chapter>;
+  }
 
   return (
-    <main id="main" className="case-main wrap">
-      <a className="case-back text-link" href={homePath(lang)}>
-        ← {label("Back to home", "Voltar ao início")}
-      </a>
-
-      <header className="comic-panel case-heading reveal">
-        <div className="hero-top-row">
-          <span className="caption-box">{content.type}</span>
-          <span className="issue-badge" aria-hidden="true">
-            {issueNumber}
-          </span>
-        </div>
+    <main id="main" className="case-main" tabIndex={-1}>
+      <header className="case-heading">
+        <a className="case-back" href={work}><ArrowLeft size={16} aria-hidden="true" />{t("Back to selected work")}</a>
+        <p className="case-eyebrow">{t("Case study")} <span aria-hidden="true">/</span> {number(order)}</p>
         <h1>{project.title}</h1>
         <p className="case-lead">{content.lead}</p>
-        <p className="case-period">{content.period}</p>
-        <div className="project-tags">
-          {project.tags.map((tag) => (
-            <span key={tag}>{tag}</span>
-          ))}
+        <div className="case-details">
+          <dl className="case-metadata">
+            <div><dt>{t("Context")}</dt><dd>{content.type}</dd></div>
+            <div><dt>{t(/\d{4}/.test(content.period) ? "Project period" : "Format")}</dt><dd>{content.period}</dd></div>
+          </dl>
+          <div className="case-stack">
+            <p id="case-stack-label">{t("Technology stack")}</p>
+            <ul className="explorer-tags" aria-labelledby="case-stack-label">
+              {project.tags.map((tag) => <li key={tag}>{tag}</li>)}
+            </ul>
+          </div>
         </div>
         <div className="case-actions">
-          {project.repository ? (
-            <a
-              className="button primary"
-              href={project.repository}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              {label("Explore repository ↗", "Ver repositório ↗")}
-            </a>
-          ) : (
-            <a
-              className="button primary"
-              href={`mailto:guilherme.augd@gmail.com?subject=${encodeURIComponent(project.title)}`}
-            >
-              {label(
-                "Ask me about the project ↗",
-                "Converse comigo sobre o projeto ↗",
-              )}
-            </a>
-          )}
+          <a
+            className="case-repository"
+            href={project.repository ?? `mailto:guilherme.augd@gmail.com?subject=${encodeURIComponent(project.title)}`}
+            target={project.repository ? "_blank" : undefined}
+            rel={project.repository ? "noopener noreferrer" : undefined}
+          >
+            {t(project.repository ? "Explore repository" : "Ask me about the project")} <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
           <CopyLink lang={lang} path={projectPath(lang, projectKey)} />
         </div>
       </header>
 
-      <div className="case-intro-grid">
-        <section className="comic-panel case-block reveal">
-          <h2>{label("The problem", "O problema")}</h2>
-          <p>{content.problem}</p>
-        </section>
-        <section className="comic-panel case-block reveal">
-          <h2>{label("My contribution", "Minha contribuição")}</h2>
-          <p>{content.role}</p>
-        </section>
-      </div>
-
-      <section className="comic-panel case-block reveal">
-        <h2>{label("How the system connects", "Como o sistema se conecta")}</h2>
-        <figure className="architecture-figure">
-          <a href={diagram} target="_blank" rel="noopener noreferrer">
-            <picture>
-              <source
-                media="(max-width:600px)"
-                srcSet={diagram.replace(".svg", "-mobile.svg")}
-                width="400"
-                height="622"
-              />
-              <img
-                src={diagram}
-                width="920"
-                height="390"
-                alt={`${content.diagram[0][0]} → ${content.diagram[1][0]} → ${(content.diagram[2] as string[][]).map((node) => node[0]).join(", ")}`}
-                loading="lazy"
-                decoding="async"
-              />
-            </picture>
-          </a>
-          <figcaption>
-            {content.diagramNote}
-            <a href={diagram} target="_blank" rel="noopener noreferrer">
-              {label(
-                "Open full-size diagram ↗",
-                "Abrir diagrama em tamanho completo ↗",
-              )}
-            </a>
-          </figcaption>
-        </figure>
-      </section>
-
-      <section className="comic-panel case-block reveal">
-        <h2>{label("Engineering decisions", "Decisões de engenharia")}</h2>
-        <div className="decision-list">
-          {content.decisions.map((decision, index) => (
-            <article className="decision" key={decision.title}>
-              <span className="decision-index">0{index + 1}</span>
+      <div className="case-reading">
+        <CaseChapters chapters={chapters} label={t("On this page")} />
+        <article className="case-article" aria-label={project.title}>
+          {chapter("overview", (
+            <div className="case-overview">
               <div>
-                <h3>{decision.title}</h3>
-                <p>{decision.body}</p>
+                <p className="case-eyebrow" aria-hidden="true">01.1</p>
+                <h3>{t("The problem")}</h3>
+                <p>{content.problem}</p>
               </div>
-            </article>
+              <div>
+                <p className="case-eyebrow" aria-hidden="true">01.2</p>
+                <h3>{t("My contribution")}</h3>
+                <p>{content.role}</p>
+              </div>
+            </div>
           ))}
-        </div>
-      </section>
 
-      <section className="comic-panel case-block delivered-block reveal">
-        <h2>{label("What was delivered", "O que foi entregue")}</h2>
-        <ul>
-          {content.outcomes.map((outcome) => (
-            <li key={outcome}>{outcome}</li>
+          {chapter("architecture", (
+            <>
+              <div className={details ? "case-blueprint-pair" : undefined}>
+                <BlueprintFigure
+                  id={`case-${projectKey}-architecture`}
+                  title={t(details ? "Runtime architecture" : "System components")}
+                  nodes={runtime}
+                  lang={lang}
+                  linear={Boolean(details)}
+                  caption={details ? t("Application request path and active persistence.") : content.diagramNote}
+                  original={details ? undefined : `/assets/${projectKey}-architecture-${lang}.svg`}
+                />
+                {details && (
+                  <BlueprintFigure
+                    id={`case-${projectKey}-delivery`}
+                    title={t("Delivery workflow")}
+                    nodes={details.deliverySteps[lang]}
+                    lang={lang}
+                    linear
+                    caption={t("A failed staging verification blocks production. Each environment uses separate data resources.")}
+                  />
+                )}
+              </div>
+              {details && (
+                <p className="case-technical-note">
+                  <strong>{t("Integration testing")}</strong>
+                  {t("Testcontainers runs a disposable MongoDB container for integration tests.")}
+                </p>
+              )}
+            </>
           ))}
-        </ul>
-        <p className="evidence-note">{content.note}</p>
-      </section>
 
-      {evidence && (
-        <section className="comic-panel case-block reveal">
-          <h2>{label("Evidence", "Evidências")}</h2>
-          <figure className="evidence-figure">
-            <a href={evidence.image} target="_blank" rel="noopener noreferrer">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={evidence.image}
-                width="1717"
-                height="927"
-                alt={evidence.alt}
-                loading="lazy"
-                decoding="async"
-              />
-            </a>
-            <figcaption>{evidence.caption}</figcaption>
-          </figure>
-        </section>
-      )}
+          {chapter("decisions", (
+            <ol className="case-decisions">
+              {content.decisions.map((decision, index) => (
+                <li className="case-decision" key={decision.title} style={{ animationDelay: `${index * 45}ms` }}>
+                  <span aria-hidden="true">{number(index)}</span>
+                  <div><h3>{decision.title}</h3><p>{decision.body}</p></div>
+                </li>
+              ))}
+            </ol>
+          ))}
 
-      {project.sources.length > 0 && (
-        <section className="comic-panel case-block reveal">
-          <h2>{label("Explore the sources", "Explore as fontes")}</h2>
-          <div className="source-links">
-            {project.sources.map((source) => (
-              <a
-                key={source.url}
-                href={source.url}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {source[lang]} ↗
-              </a>
-            ))}
-          </div>
-        </section>
-      )}
+          {chapter("delivery", (
+            <>
+              {details && (
+                <dl className="case-metrics">
+                  {details.outcomeMetrics.map(({ value, label, detail }) => (
+                    <div key={label}>
+                      <dt>{t(label)}</dt>
+                      <dd><strong>{value}</strong><span>{t(detail)}</span></dd>
+                    </div>
+                  ))}
+                </dl>
+              )}
+              <ul className="case-outcomes">
+                {content.outcomes.map((outcome) => <li key={outcome}>{outcome}</li>)}
+              </ul>
+              <p className="case-technical-note">{content.note}</p>
+            </>
+          ))}
 
-      <div className="comic-panel case-bottom reveal">
-        <a
-          className="text-link resume-link"
-          href={resumePath(lang)}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {label("View résumé", "Ver currículo (EN)")} · PDF ↗
-        </a>
-        <a className="next-case" href={projectPath(lang, next)}>
-          <span>{label("Next project", "Próximo projeto")}</span>
-          <strong>{projects[next].title} ↗</strong>
-        </a>
+          {evidence && chapter("evidence", (
+            <figure className="case-figure case-evidence">
+              <div className="case-visual">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={evidence.image} width="1717" height="927" alt={evidence.alt} loading="lazy" decoding="async" />
+                <CaseFigureViewer title={t("Recorded pipeline run")} expand={t("Expand")} closeLabel={t("Close viewer")}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={evidence.image} width="1717" height="927" alt={evidence.alt} loading="lazy" decoding="async" />
+                  <a className="case-viewer-caption case-resource" href={evidence.image} target="_blank" rel="noopener noreferrer">
+                    {t("Open original image")} <ArrowUpRight size={15} aria-hidden="true" />
+                  </a>
+                </CaseFigureViewer>
+              </div>
+              <figcaption>
+                <div className="case-figure-details">
+                  <time dateTime={evidence.date}>
+                    {new Intl.DateTimeFormat(lang === "pt" ? "pt-BR" : "en", { dateStyle: "long", timeZone: "UTC" }).format(new Date(evidence.date))}
+                  </time>
+                  {evidenceSource && <a className="case-resource" href={evidenceSource.url} target="_blank" rel="noopener noreferrer">
+                    {t("View original pipeline run")} <ArrowUpRight size={14} aria-hidden="true" />
+                  </a>}
+                </div>
+                {evidence.caption}
+              </figcaption>
+            </figure>
+          ))}
+
+          {project.sources.length > 0 && chapter("sources", (
+            <ul className="case-sources">
+              {project.sources.map((source) => (
+                <li key={source.url}>
+                  <a className="case-resource" href={source.url} target="_blank" rel="noopener noreferrer">{source[lang]} <ArrowUpRight size={16} aria-hidden="true" /></a>
+                </li>
+              ))}
+            </ul>
+          ))}
+        </article>
       </div>
+
+      <nav className="case-bottom" aria-label={t("Project navigation")}>
+        <div className="case-siblings">
+          {previous && <a className="case-previous" href={projectPath(lang, previous)}>
+            <span>{t("Previous project")}</span><strong><ArrowLeft size={18} aria-hidden="true" />{projects[previous].title}</strong>
+          </a>}
+          {next && <a className="case-next" href={projectPath(lang, next)}>
+            <span>{t("Next project")}</span><strong>{projects[next].title}<ArrowRight size={18} aria-hidden="true" /></strong>
+          </a>}
+        </div>
+        <div className="case-bottom-links">
+          <a href={work}>{t("Back to selected work")} <ArrowDownRight size={15} aria-hidden="true" /></a>
+          <a className="resume-link" href={resumePath(lang)} target="_blank" rel="noopener noreferrer">
+            {lang === "pt" ? "Ver currículo (EN)" : "View résumé"} · PDF <ArrowUpRight size={15} aria-hidden="true" />
+          </a>
+        </div>
+      </nav>
     </main>
   );
 }

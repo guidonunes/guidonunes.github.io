@@ -1,49 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
-import { ArrowRight } from "lucide-react";
 import { projects, projectKeys, projectPath, translate, type Locale, type ProjectKey } from "@/lib/portfolio/content";
+import { ArchitectureBlueprint, diagramNodes } from "./architecture-blueprint";
 import { usePreferences } from "./preferences";
-
-const diagramRoutes = {
-  trunk: [{ path: "M300 0V24", to: 1 }],
-  branches: [
-    { path: "M300 0V24", to: 3 },
-    { path: "M300 0V12H100V24", to: 2 },
-    { path: "M300 0V12H500V24", to: 4 },
-  ],
-};
 
 const previewCaptions: Partial<Record<ProjectKey, string>> = {
   p1grid: "Simplified architecture · Application components",
   carbon: "Simplified architecture",
 };
-
-function DiagramConnectors({ project, level }: { project: ProjectKey; level: keyof typeof diagramRoutes }) {
-  const routes = diagramRoutes[level];
-  const routeIds = routes.map((_, index) => `#diagram-${project}-${level}-${index}`);
-
-  return (
-    <svg className={`diagram-${level}`} viewBox="0 0 600 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-      <defs>
-        {routes.map(({ path }, index) => (
-          <path key={path} id={routeIds[index].slice(1)} d={path} pathLength="100" />
-        ))}
-      </defs>
-      {routeIds.map((route, index) => <use key={route} className="diagram-connector" href={route} data-to={routes[index].to} />)}
-      <use className="diagram-pulse" href={routeIds[level === "trunk" ? 0 : 1]} />
-      <g className="diagram-hover-pulses">
-        {routeIds.map((route, index) => (
-          <g key={route} className="diagram-hover-pulse" style={{ "--diagram-pulse-slot": level === "trunk" ? 0 : index + 1 } as CSSProperties}>
-            <use className="diagram-hover-trail" href={route} />
-            <use className="diagram-hover-trail-core" href={route} />
-            <use className="diagram-hover-head" href={route} />
-          </g>
-        ))}
-      </g>
-    </svg>
-  );
-}
 
 export function ProjectExplorer({ lang }: { lang: Locale }) {
   const [selection, setSelection] = useState({ index: 0, changed: false });
@@ -133,7 +98,7 @@ export function ProjectExplorer({ lang }: { lang: Locale }) {
       <header className="explorer-heading">
         <p className="explorer-eyebrow">{t("SELECTED WORK")}<span aria-hidden="true" /></p>
         <h2 id="work-title">{t("Systems in practice.")}</h2>
-         
+
       </header>
       <div
         className="explorer-layout"
@@ -147,8 +112,6 @@ export function ProjectExplorer({ lang }: { lang: Locale }) {
           const content = project[lang];
           const active = selected === index;
           const category = project.category === "fullstack" ? "FULL STACK" : "BACKEND";
-          const diagram = content.diagram;
-          const nodes = [diagram[0], diagram[1], ...(diagram[2] as string[][])] as string[][];
           return (
             <div key={key} className="explorer-item">
               <h3 className="explorer-index-heading" style={{ "--row": index + 1 } as CSSProperties}>
@@ -156,16 +119,11 @@ export function ProjectExplorer({ lang }: { lang: Locale }) {
                   aria-expanded={active} aria-controls={`project-preview-${key}`} onClick={() => select(index)} onKeyDown={(event) => navigate(event, index)}>
                   <span className="explorer-number">{String(index + 1).padStart(2, "0")}</span>
                   <span><strong>{project.title}</strong><small>{category}</small></span>
-                  <ArrowRight className="explorer-index-arrow" size={13} strokeWidth={1.5} aria-hidden="true" focusable="false" />
                 </button>
               </h3>
               <div id={`project-preview-${key}`} className={`explorer-preview${active ? " is-selected" : ""}`} role="region" aria-labelledby={`project-index-${key}`} inert={!active} aria-hidden={!active}>
                 <figure className="explorer-diagram">
-                  <div className="explorer-diagram-flow">
-                    <DiagramConnectors project={key} level="trunk" />
-                    <DiagramConnectors project={key} level="branches" />
-                    {nodes.map((node, i) => <div key={i} className={`diagram-node diagram-node-${i}`}><strong>{node[0]}</strong><span>{node[1]}</span></div>)}
-                  </div>
+                  <ArchitectureBlueprint id={key} nodes={diagramNodes(content.diagram)} />
                   <figcaption>{t(previewCaptions[key] ?? "Simplified architecture")}</figcaption>
                 </figure>
                 <div className="explorer-copy">

@@ -44,9 +44,62 @@ for (const [path, document] of documents)
     assert.equal(new Set(ids).size, ids.length, "duplicate IDs");
     const homepage = path === "/" || path === "/pt/";
     assert.equal(Boolean(document.querySelector(".data-pulse-background")), homepage);
+    for (const link of document.querySelectorAll(".nav-about")) {
+      assert.equal(link.getAttribute("href"), pt ? "/pt/#about" : "/#about");
+    }
+    assert.equal(document.querySelectorAll(".nav-about").length, 2);
     if (homepage) {
       assert.equal(document.querySelector("footer"), null);
-      assert.equal(document.querySelectorAll("main section").length, 2);
+      assert.equal(document.querySelectorAll("main > section").length, 3);
+      assert.equal(document.querySelector("#work").nextElementSibling.id, "about");
+      assert.equal(document.querySelector("#about-title").textContent.trim(), pt
+        ? "Um caminho diferente até a engenharia de software."
+        : "A different path to engineering.");
+      assert.equal(document.querySelector(".about-opening").textContent, pt
+        ? "Minha trajetória reúne Direito e engenharia de software."
+        : "My background brings together law and software engineering.");
+      assert.deepEqual(
+        [...document.querySelectorAll(".about-journey-steps > li")].map((item) => item.textContent),
+        pt ? ["Direito", "Desenvolvimento de Software", "Engenharia de Software"]
+          : ["Law", "Software Development", "Software Engineering"],
+      );
+      assert.deepEqual(
+        [...document.querySelector(".about-narrative").children].map((child) => child.classList[0]),
+        ["about-copy", "about-journey", "about-resume"],
+      );
+      const portrait = document.querySelector("#about img");
+      assert.equal(portrait.getAttribute("src"), "/about-photo.png");
+      assert.equal(portrait.getAttribute("loading"), "lazy");
+      const png = readFileSync(join(output, "about-photo.png"));
+      assert.equal(portrait.width, png.readUInt32BE(16));
+      assert.equal(portrait.height, png.readUInt32BE(20));
+      assert.equal(document.querySelector("#about .resume-link").getAttribute("href"), "/resume.pdf");
+      assert.equal(document.querySelectorAll(".about-principles > li").length, 3);
+      assert.equal(document.querySelector(".about-principles > li:last-child h4").textContent,
+        pt ? "Compreender os trade-offs." : "Understand the trade-offs.");
+    } else {
+      const project = path.split("/").at(-2);
+      const index = keys.indexOf(project);
+      const projectPrefix = pt ? "/pt/projects/" : "/projects/";
+      const chapters = ["overview", "architecture", "decisions", "delivery"];
+      if (project === "carbon") chapters.push("evidence");
+      if (project !== "p1grid") chapters.push("sources");
+      for (const selector of [".case-chapters-desktop", ".case-chapters-mobile"]) {
+        const links = [...document.querySelectorAll(`${selector} a`)];
+        assert.deepEqual(links.map((link) => link.hash), chapters.map((id) => `#${id}`));
+        assert(chapters.every((id) => document.getElementById(id)?.tagName === "SECTION"));
+      }
+      assert.equal(document.querySelector(".case-back").getAttribute("href"), pt ? "/pt/#work" : "/#work");
+      assert.equal(document.querySelector(".case-previous")?.getAttribute("href"), index > 0 ? `${projectPrefix}${keys[index - 1]}/` : undefined);
+      assert.equal(document.querySelector(".case-next")?.getAttribute("href"), index < keys.length - 1 ? `${projectPrefix}${keys[index + 1]}/` : undefined);
+      if (project === "carbon") {
+        const [runtime, delivery] = document.querySelectorAll("#architecture .case-blueprint-pair > figure");
+        const nodes = (figure) => [...figure.querySelectorAll(".case-visual > .explorer-diagram-flow .diagram-node strong")].map((node) => node.textContent);
+        assert.deepEqual(nodes(runtime), [pt ? "Cliente HTTP" : "HTTP client", "ASP.NET Core 8", "MongoDB"]);
+        assert.deepEqual(nodes(delivery).slice(0, 2), ["GitHub Actions", "Docker Hub"]);
+        assert.equal(document.querySelector("#evidence time").dateTime, "2026-10-12");
+        assert.equal(document.querySelector("#evidence dialog img").getAttribute("src"), "/assets/carbon-pipeline.png");
+      }
     }
     const resume = document.querySelector(".resume-link");
     assert.equal(resume.getAttribute("href"), "/resume.pdf");

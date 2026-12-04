@@ -209,6 +209,28 @@
         "url": "https://github.com/guidonunes/Web.Fiap.Carbono/actions/runs/38304927773/attempts/1"
       }
     ],
+    "caseStudy": {
+      "runtimeDependency": 0,
+      "deliverySteps": {
+        "en": [
+          ["GitHub Actions", "Build and integration tests"],
+          ["Docker Hub", "Publish the image"],
+          ["Staging · AWS EC2", "Verify the published digest"],
+          ["Production · AWS EC2", "Promote the same digest after staging passes"]
+        ],
+        "pt": [
+          ["GitHub Actions", "Build e testes de integração"],
+          ["Docker Hub", "Publicação da imagem"],
+          ["Staging · AWS EC2", "Verificação do digest publicado"],
+          ["Produção · AWS EC2", "Promoção do mesmo digest após aprovação em staging"]
+        ]
+      },
+      "outcomeMetrics": [
+        { "value": 107, "label": "Passing tests", "detail": "Recorded CI recovery" },
+        { "value": 5, "label": "ESG collections", "detail": "Active MongoDB model" },
+        { "value": 2, "label": "Delivery environments", "detail": "Staging and production" }
+      ]
+    },
     "en": {
       "type": "ACADEMIC · BACKEND & DELIVERY",
       "period": "FIAP · 2026",
@@ -247,8 +269,10 @@
       "diagramNote": "Simplified application and delivery view, based on the repository documentation.",
       "evidence": {
         "image": "/assets/carbon-pipeline.png",
+        "date": "2026-10-12",
+        "sourceIndex": 2,
         "alt": "GitHub Actions screenshot showing successful build, image publication, staging deployment and production deployment.",
-        "caption": "Actual repository evidence: the successful master pipeline recorded on October 12, 2026. Open the linked workflow for context."
+        "caption": "Successful build, image publication, and staging and production deployments from the master pipeline."
       }
     },
     "pt": {
@@ -289,8 +313,10 @@
       "diagramNote": "Visão simplificada da aplicação e da entrega, baseada na documentação do repositório.",
       "evidence": {
         "image": "/assets/carbon-pipeline.png",
+        "date": "2026-10-12",
+        "sourceIndex": 2,
         "alt": "Captura do GitHub Actions com build, publicação da imagem e deploys de staging e produção aprovados.",
-        "caption": "Evidência real do repositório: pipeline da master aprovado em 12/10/2026. Consulte a execução vinculada para ver o contexto."
+        "caption": "Build, publicação da imagem e implantações em staging e produção na execução aprovada do pipeline da master."
       }
     }
   },
