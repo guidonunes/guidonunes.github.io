@@ -253,7 +253,7 @@ export function TechnicalToolkit({ lang }: { lang: Locale }) {
       <header className="toolkit-heading" data-toolkit-reveal>
         <p className="toolkit-eyebrow">{t("TECHNICAL TOOLKIT")}<span aria-hidden="true" /></p>
         <h2 id="toolkit-title">
-          <span>{t("Tools with")}</span>{" "}<span className="toolkit-heading-accent">{t("purpose.")}</span>
+          <span>{t("Tools with")}</span>{" "}<span className="toolkit-heading-accent">{t("purpose")}</span>
         </h2>
       </header>
       <EngineeringDomain domain={backend} lang={lang} panelRef={panel} />

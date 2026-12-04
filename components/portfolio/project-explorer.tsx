@@ -98,7 +98,7 @@ export function ProjectExplorer({ lang }: { lang: Locale }) {
       <header className="explorer-heading">
         <p className="explorer-eyebrow">{t("SELECTED WORK")}<span aria-hidden="true" /></p>
         <h2 id="work-title">
-          <span>{t("Systems in")}</span>{" "}<span className="explorer-heading-accent">{t("practice.")}</span>
+          <span>{t("Systems in")}</span>{" "}<span className="explorer-heading-accent">{t("practice")}</span>
         </h2>
       </header>
       <div

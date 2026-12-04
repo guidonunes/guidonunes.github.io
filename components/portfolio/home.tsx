@@ -11,8 +11,8 @@ export function Home({ lang }: { lang: Locale }) {
   const t = (value: string) => translate(lang, value);
 
   const headlineLine1 =
-    lang === "pt" ? "Engenharia de Software." : "Engineering Software.";
-  const headlineLine2 = lang === "pt" ? "Além do Código." : "Beyond Code.";
+    lang === "pt" ? "Engenharia de Software" : "Engineering Software";
+  const headlineLine2 = lang === "pt" ? "Além do Código" : "Beyond Code";
 
   return (
     <main id="main">

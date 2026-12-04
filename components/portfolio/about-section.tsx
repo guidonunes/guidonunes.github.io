@@ -15,15 +15,15 @@ const journey = ["Law", "Software Development", "Software Engineering"];
 
 const principles = [
   {
-    title: "Understand before building.",
+    title: "Understand before building",
     description: "Technology is a means of solving a problem, not the starting point.",
   },
   {
-    title: "Make complexity manageable.",
+    title: "Make complexity manageable",
     description: "Good abstractions should make systems easier to understand, change and maintain.",
   },
   {
-    title: "Understand the trade-offs.",
+    title: "Understand the trade-offs",
     description: "Every technical decision comes with compromises. Good engineering is about understanding them and making deliberate choices based on context.",
   },
 ];
@@ -67,7 +67,7 @@ export function AboutSection({ lang }: { lang: Locale }) {
         <p className="about-eyebrow">{t("ABOUT")}<span aria-hidden="true" /></p>
         <h2 id="about-title">
           <span>{t("A different path to")}</span>{" "}
-          <span className="about-heading-accent">{t("engineering.")}</span>
+          <span className="about-heading-accent">{t("engineering")}</span>
         </h2>
       </header>
 
@@ -89,7 +89,7 @@ export function AboutSection({ lang }: { lang: Locale }) {
 
         <div className="about-narrative">
           <div className="about-copy" data-about-reveal>
-            <p className="about-opening"><strong>{t("My background brings together law and software engineering.")}</strong></p>
+            <p className="about-opening"><strong>{t("My background brings together law and software engineering")}</strong></p>
             {narrative.map((paragraph) => <p key={paragraph}>{t(paragraph)}</p>)}
           </div>
 
