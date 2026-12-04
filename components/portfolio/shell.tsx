@@ -7,7 +7,7 @@ import {
   type Locale,
   type ProjectKey,
 } from "@/lib/portfolio/content";
-import { PreferencesProvider, usePreferences } from "./preferences";
+import { PreferencesProvider } from "./preferences";
 import { Icon, IconDefinitions } from "./icons";
 import { DataPulseBackground } from "./data-pulse-background";
 
@@ -26,7 +26,6 @@ function ShellContent({
   lang: Locale;
   projectKey?: ProjectKey;
 }) {
-  const { dark, toggleTheme } = usePreferences();
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -69,20 +68,6 @@ function ShellContent({
     lang === "pt"
       ? "Idioma atual: Português. Mudar para inglês"
       : "Current language: English. Switch to Portuguese";
-  const themeLabel = dark
-    ? lang === "pt"
-      ? "Ativar tema claro"
-      : "Switch to light theme"
-    : lang === "pt"
-      ? "Ativar tema escuro"
-      : "Switch to dark theme";
-  const themeShortLabel = dark
-    ? lang === "pt"
-      ? "Tema claro"
-      : "Light mode"
-    : lang === "pt"
-      ? "Tema escuro"
-      : "Dark mode";
   const soonLabel = t("Coming soon");
 
   return (
@@ -148,18 +133,6 @@ function ShellContent({
                 PT
               </span>
             </a>
-
-            <button
-              id="theme-toggle"
-              type="button"
-              className="theme-toggle"
-              aria-label={themeLabel}
-              title={themeLabel}
-              aria-pressed={!dark}
-              onClick={toggleTheme}
-            >
-              <Icon name={dark ? "sun" : "theme"} />
-            </button>
           </div>
 
           <button
@@ -222,17 +195,6 @@ function ShellContent({
                   PT
                 </span>
               </a>
-
-              <button
-                type="button"
-                className="theme-toggle mobile-theme-btn"
-                aria-label={themeLabel}
-                aria-pressed={!dark}
-                onClick={toggleTheme}
-              >
-                <Icon name={dark ? "sun" : "theme"} />
-                <span>{themeShortLabel}</span>
-              </button>
             </div>
           </div>
         </div>

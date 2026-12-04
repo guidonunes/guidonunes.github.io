@@ -34,13 +34,6 @@ export function IconDefinitions() {
           <rect x="3" y="5" width="18" height="14" rx="3" />
           <path d="m3 7 9 7 9-7" />
         </symbol>
-        <symbol id="i-theme" viewBox="0 0 24 24">
-          <path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z" />
-        </symbol>
-        <symbol id="i-sun" viewBox="0 0 24 24">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5" />
-        </symbol>
         <symbol id="i-close" viewBox="0 0 24 24">
           <path d="m6 6 12 12M6 18 18 6" />
         </symbol>

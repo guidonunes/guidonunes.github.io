@@ -22,6 +22,8 @@ for (const [path, document] of documents)
   test(`static export ${path}`, () => {
     const pt = path.startsWith("/pt/");
     assert.equal(document.documentElement.lang, pt ? "pt-BR" : "en");
+    assert.equal(document.querySelector('meta[name="theme-color"]').content, "#090a0e");
+    assert.equal(document.querySelector(".theme-toggle"), null);
     assert.equal(document.querySelectorAll("h1").length, 1);
     assert.equal(
       document.querySelector("link[rel=canonical]").href,
@@ -50,8 +52,26 @@ for (const [path, document] of documents)
     assert.equal(document.querySelectorAll(".nav-about").length, 2);
     if (homepage) {
       assert.equal(document.querySelector("footer"), null);
-      assert.equal(document.querySelectorAll("main > section").length, 3);
+      assert.equal(document.querySelectorAll("main > section").length, 4);
       assert.equal(document.querySelector("#work").nextElementSibling.id, "about");
+      const workTitle = document.querySelector("#work-title");
+      assert.equal(workTitle.textContent, pt ? "Sistemas na prática." : "Systems in practice.");
+      assert.equal(workTitle.querySelector(".explorer-heading-accent").textContent, pt ? "prática." : "practice.");
+      const toolkit = document.querySelector("#about").nextElementSibling;
+      assert.equal(toolkit.id, "toolkit");
+      assert.equal(toolkit.querySelector("h2").textContent, pt ? "Tecnologia com propósito." : "Tools with purpose.");
+      assert.equal(toolkit.querySelector("#toolkit-backend").textContent, pt ? "Engenharia Backend" : "Backend Engineering");
+      assert.equal(toolkit.querySelector(".toolkit-intro, .toolkit-domain-description"), null);
+      assert.deepEqual(
+        [...toolkit.querySelectorAll('[data-emphasis="specialization"] summary')].map((summary) => summary.textContent),
+        ["Java", "Spring Boot"],
+      );
+      const spring = [...toolkit.querySelectorAll("details")].find((details) => details.querySelector("summary").textContent === "Spring Boot");
+      assert.equal(spring.querySelector("p").textContent, pt ? "Aplicado em" : "Applied in");
+      assert.deepEqual(
+        [...spring.querySelectorAll("a")].map((link) => link.getAttribute("href")),
+        ["aguia", "dca"].map((key) => `${pt ? "/pt" : ""}/projects/${key}/`),
+      );
       assert.equal(document.querySelector("#about-title").textContent.trim(), pt
         ? "Um caminho diferente até a engenharia de software."
         : "A different path to engineering.");

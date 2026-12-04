@@ -2,8 +2,6 @@ import type { ReactNode } from "react";
 import type { Locale } from "@/lib/portfolio/content";
 import "@/app/globals.css";
 
-const initialTheme = `(function(){var r=document.documentElement;try{var t=localStorage.getItem('portfolio-theme');r.dataset.theme=t==='light'?'light':'dark'}catch(e){r.dataset.theme='dark'}})()`;
-
 export function RootDocument({
   children,
   lang,
@@ -12,14 +10,9 @@ export function RootDocument({
   lang: Locale;
 }) {
   return (
-    <html
-      lang={lang === "pt" ? "pt-BR" : "en"}
-      data-theme="dark"
-      suppressHydrationWarning
-    >
+    <html lang={lang === "pt" ? "pt-BR" : "en"}>
       {/* eslint-disable-next-line @next/next/no-head-element */}
       <head>
-        <script dangerouslySetInnerHTML={{ __html: initialTheme }} />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"

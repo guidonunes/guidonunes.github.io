@@ -85,10 +85,6 @@ export function AboutSection({ lang }: { lang: Locale }) {
               onError={(event) => { event.currentTarget.hidden = true; }}
             />
           </div>
-          <figcaption>
-            <strong>Guilherme Nunes</strong>
-            <span>{t("São Paulo, Brazil")}</span>
-          </figcaption>
         </figure>
 
         <div className="about-narrative">

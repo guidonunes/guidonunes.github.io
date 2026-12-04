@@ -97,8 +97,9 @@ export function ProjectExplorer({ lang }: { lang: Locale }) {
     <section id="work" className="project-explorer" ref={section} aria-labelledby="work-title" tabIndex={-1}>
       <header className="explorer-heading">
         <p className="explorer-eyebrow">{t("SELECTED WORK")}<span aria-hidden="true" /></p>
-        <h2 id="work-title">{t("Systems in practice.")}</h2>
-
+        <h2 id="work-title">
+          <span>{t("Systems in")}</span>{" "}<span className="explorer-heading-accent">{t("practice.")}</span>
+        </h2>
       </header>
       <div
         className="explorer-layout"

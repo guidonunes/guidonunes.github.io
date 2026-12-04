@@ -3,6 +3,7 @@ import Image from "next/image";
 import { translate, resumePath, type Locale } from "@/lib/portfolio/content";
 import { ProjectExplorer } from "./project-explorer";
 import { AboutSection } from "./about-section";
+import { TechnicalToolkit } from "./technical-toolkit";
 
 // Local, unmodified brand assets from brand.github.com/foundations/logo,
 // brand.linkedin.com/downloads, and workspace.google.com/products/gmail/.
@@ -56,10 +57,7 @@ export function Home({ lang }: { lang: Locale }) {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <span className="social-brand-icon themed-brand-icon" aria-hidden="true">
-              <Image className="brand-mark-dark" src="/assets/brands/github-white.svg" alt="" width={18} height={18} unoptimized />
-              <Image className="brand-mark-light" src="/assets/brands/github-black.svg" alt="" width={18} height={18} unoptimized />
-            </span>
+            <Image className="social-brand-icon" src="/assets/brands/github-white.svg" alt="" aria-hidden="true" width={18} height={18} unoptimized />
             {"GitHub"}
           </a>
           <span className="link-sep" aria-hidden="true">
@@ -70,10 +68,7 @@ export function Home({ lang }: { lang: Locale }) {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <span className="social-brand-icon themed-brand-icon" aria-hidden="true">
-              <Image className="brand-mark-dark" src="/assets/brands/linkedin-white.png" alt="" width={18} height={18} unoptimized />
-              <Image className="brand-mark-light" src="/assets/brands/linkedin-black.png" alt="" width={18} height={18} unoptimized />
-            </span>
+            <Image className="social-brand-icon" src="/assets/brands/linkedin-white.png" alt="" aria-hidden="true" width={18} height={18} unoptimized />
             {"LinkedIn"}
           </a>
           <span className="link-sep" aria-hidden="true">
@@ -88,6 +83,7 @@ export function Home({ lang }: { lang: Locale }) {
       </section>
       <ProjectExplorer lang={lang} />
       <AboutSection lang={lang} />
+      <TechnicalToolkit lang={lang} />
     </main>
   );
 }

@@ -13,7 +13,7 @@ async function mount({
   fine = false,
 } = {}) {
   const dom = new JSDOM(
-    '<!doctype html><html data-theme="dark" data-motion="on"><head><meta name="theme-color"></head><body><div id="root"></div></body></html>',
+    '<!doctype html><html data-motion="on"><head></head><body><div id="root"></div></body></html>',
     {
       url: "https://guidonunes.github.io" + (lang === "pt" ? "/pt/" : "/"),
       pretendToBeVisual: true,
@@ -180,17 +180,13 @@ async function mount({
 for (const lang of ["en", "pt"])
   test(`${lang}: project explorer homepage, controls and animation cleanup`, async () => {
     const app = await mount({ lang, fine: true });
-    assert.equal(document.querySelectorAll("main > section").length, 3);
+    assert.equal(document.querySelectorAll("main > section").length, 4);
     assert.equal(document.querySelector("footer"), null);
     assert(document.querySelector("#work"));
     assert.equal(document.querySelector(".data-pulse-background").getAttribute("aria-hidden"), "true");
     assert.equal(document.querySelectorAll(".data-pulse-route").length, 6);
     const before = document.querySelector(".data-pulse-trail").getAttribute("d");
     assert(before.startsWith("M"));
-    await app.click("#theme-toggle");
-    assert.equal(document.documentElement.dataset.theme, "light");
-    await app.click("#theme-toggle");
-    assert.equal(document.documentElement.dataset.theme, "dark");
     assert.equal(document.querySelector(".btn-primary").getAttribute("href"), "#work");
     await app.click("#project-index-carbon");
     assert.equal(document.querySelector("#project-index-carbon").getAttribute("aria-expanded"), "true");
@@ -228,6 +224,28 @@ for (const lang of ["en", "pt"])
     assert.equal(app.frames, 0, "reduced motion cancels pending interaction");
     await app.unmount();
   });
+
+test("toolkit project disclosures dismiss and restore keyboard focus", async () => {
+  const app = await mount();
+  const evidence = document.querySelector(".toolkit-evidence");
+  const summary = evidence.querySelector("summary");
+  await app.click(summary);
+  assert(evidence.open);
+  await act(async () => {
+    const link = evidence.querySelector("a");
+    link.focus();
+    link.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+  });
+  assert(!evidence.open);
+  assert.equal(document.activeElement, summary);
+  await app.click(summary);
+  assert(evidence.open);
+  await act(async () => {
+    document.body.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+  });
+  assert(!evidence.open);
+  await app.unmount();
+});
 
 test("reduced motion never initializes pulse geometry or pointer work", async () => {
   const app = await mount({ reduced: true, fine: true });
