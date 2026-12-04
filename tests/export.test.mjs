@@ -50,9 +50,19 @@ for (const [path, document] of documents)
       assert.equal(link.getAttribute("href"), pt ? "/pt/#about" : "/#about");
     }
     assert.equal(document.querySelectorAll(".nav-about").length, 2);
+    const contactNav = [...document.querySelectorAll("a.nav-contact")];
+    assert.equal(contactNav.length, 2);
+    for (const link of contactNav) {
+      assert.equal(link.getAttribute("href"), pt ? "/pt/#contact" : "/#contact");
+      assert.equal(link.textContent, pt ? "Contato" : "Contact");
+    }
+    const [footer] = document.querySelectorAll("footer");
+    assert.equal(document.querySelectorAll("footer").length, 1);
+    assert.match(footer.querySelector("small").textContent, /^© \d{4} Guilherme Nunes$/);
+    assert.equal(footer.querySelector("a").getAttribute("href"), "#top");
+    assert.equal(footer.querySelector("a").textContent, pt ? "Voltar ao topo" : "Back to top");
     if (homepage) {
-      assert.equal(document.querySelector("footer"), null);
-      assert.equal(document.querySelectorAll("main > section").length, 5);
+      assert.equal(document.querySelectorAll("main > section").length, 6);
       assert.equal(document.querySelector("#work").nextElementSibling.id, "about");
       const workTitle = document.querySelector("#work-title");
       assert.equal(workTitle.textContent, pt ? "Sistemas na prática" : "Systems in practice");
@@ -74,21 +84,46 @@ for (const [path, document] of documents)
       );
       const education = toolkit.nextElementSibling;
       assert.equal(education.id, "education");
-      assert.equal(education.querySelector("h2").textContent, pt ? "Aprendizado contínuo" : "Continuous learning");
+      const contact = education.nextElementSibling;
+      assert.equal(contact.id, "contact");
+      assert.equal(contact.nextElementSibling, null);
+      assert.equal(contact.querySelector("h2").textContent, pt ? "Aberto a novos desafios." : "Open to new challenges.");
+      assert.equal(contact.querySelector(".contact-heading-accent").textContent, pt ? "desafios." : "challenges.");
+      assert.equal(contact.querySelector(".contact-primary").textContent, pt ? "Entre em contato" : "Get in touch");
+      assert.equal(contact.querySelector(".contact-primary").getAttribute("href"), document.querySelector('.hero-links a[href^="mailto:"]').getAttribute("href"));
+      assert.equal(contact.querySelector(".contact-resume").getAttribute("href"), "/resume.pdf");
       assert.deepEqual(
-        [...education.querySelectorAll(".education-milestone-name")].map((item) => item.textContent),
-        ["Le Wagon", "FIAP", "USP/Esalq"],
+        [...contact.querySelectorAll(".contact-links a")].map((link) => link.getAttribute("href")),
+        [...document.querySelectorAll(".hero-links a")].map((link) => link.getAttribute("href")),
       );
-      assert.equal(education.querySelector(".education-status").textContent, pt ? "EM ANDAMENTO" : "IN PROGRESS");
-      assert.equal(education.querySelector(".education-primary time, .education-supporting time"), null);
-      const [fiap, wagon] = education.querySelectorAll(".education-academic-row");
-      assert.equal(fiap.querySelector(".education-record-meta > span").textContent, pt ? "Tecnólogo" : "Undergraduate degree");
+      assert.equal(education.querySelector("h2").textContent, pt ? "Aprendizado contínuo" : "Continuous learning");
+      assert.equal(education.querySelector(".education-progression, .education-primary"), null);
+      const [mba, fiap, wagon] = education.querySelectorAll(".education-records > li");
+      assert.deepEqual(
+        [...education.querySelectorAll(".education-record h3")].map((item) => item.textContent),
+        pt
+          ? ["MBA em Engenharia de Software", "Análise e Desenvolvimento de Sistemas", "Bootcamp de Desenvolvimento Web Full Stack"]
+          : ["MBA in Software Engineering", "Systems Analysis and Development", "Full Stack Web Development Bootcamp"],
+      );
+      assert.equal(mba.getAttribute("aria-current"), "step");
+      assert.equal(mba.querySelector(".education-status").textContent, pt ? "EM ANDAMENTO" : "IN PROGRESS");
+      assert.equal(education.querySelector('[aria-current="step"] time, .education-supporting time'), null);
       assert.equal(fiap.querySelector(".education-period").textContent, "2025 – 2026");
       assert.equal(fiap.querySelector("img").getAttribute("src"), "/assets/education/fiap.svg");
       assert.equal(wagon.querySelector(".education-period").textContent, "2024");
       assert.equal(education.querySelectorAll(".education-record img").length, 3);
       assert.equal(education.querySelectorAll('details[name="education-professional"]').length, 2);
-      assert.equal(education.querySelectorAll(".education-international-row").length, 3);
+      for (const [area, courses] of [
+        ["professional", pt
+          ? ["Criação de APIs REST com Spring e Java", "Programação em Java I e II", "Fundamentos de Java"]
+          : ["Create REST APIs with Spring and Java", "Java Programming I and II", "Java Fundamentals"]],
+        ["international", pt
+          ? ["Ciência de Dados Aplicada", "Estudos de Língua Inglesa", "Estudos de Língua Alemã"]
+          : ["Applied Data Science", "English Language Studies", "German Language Studies"]],
+      ]) {
+        const index = education.querySelector(`#education-${area}-title + ul`);
+        assert.deepEqual([...index.querySelectorAll(".education-course-title")].map((item) => item.textContent), courses);
+      }
       assert.equal(document.querySelector("#about-title").textContent.trim(), pt
         ? "Um caminho diferente até a engenharia de software"
         : "A different path to engineering");

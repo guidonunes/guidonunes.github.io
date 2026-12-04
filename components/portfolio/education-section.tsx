@@ -25,16 +25,13 @@ function EducationPeriod({ entry, lang }: { entry: EducationEntry; lang: Locale 
   );
 }
 
-function AcademicRecord({ entry, lang, order }: { entry: EducationEntry; lang: Locale; order: number }) {
+function AcademicRecord({ entry, lang }: { entry: EducationEntry; lang: Locale }) {
   const current = entry.status === "in-progress";
   const { logo } = entry;
 
   return (
-    <li
-      className={`education-record ${current ? "education-primary" : "education-academic-row"}`}
-      data-education-reveal
-      style={{ "--education-order": order } as CSSProperties}
-    >
+    <li className="education-record" data-institution={entry.id} aria-current={current ? "step" : undefined}>
+      <span className="education-node" aria-hidden="true" />
       {logo && (
         <Image
           className="education-logo"
@@ -48,29 +45,33 @@ function AcademicRecord({ entry, lang, order }: { entry: EducationEntry; lang: L
       )}
       <div className="education-record-heading">
         <p className="education-institution">{entry.institution}{entry.location && ` · ${translate(lang, entry.location)}`}</p>
-        <h4>{translate(lang, entry.programme)}</h4>
+        <h3>{translate(lang, entry.programme)}</h3>
       </div>
       <div className="education-record-meta">
-        {current && <span className="education-status">{translate(lang, "IN PROGRESS")}</span>}
-        {entry.qualification && <span>{translate(lang, entry.qualification)}</span>}
-        {!current && <EducationPeriod entry={entry} lang={lang} />}
+        {current
+          ? <span className="education-status">{translate(lang, "IN PROGRESS")}</span>
+          : <EducationPeriod entry={entry} lang={lang} />}
       </div>
     </li>
+  );
+}
+
+function CourseLabel({ programme, institution }: { programme: string; institution: string }) {
+  return (
+    <span className="education-course">
+      <span className="education-course-title">{programme}</span>
+      <span className="education-institution">{institution}</span>
+    </span>
   );
 }
 
 function ProfessionalRecord({ entry, lang }: { entry: EducationEntry; lang: Locale }) {
   const { institution, programme, topics, additionalCourses, credentialUrl } = entry;
   const expandable = topics || additionalCourses?.length || credentialUrl;
-  const label = (
-    <span className="education-course">
-      <span className="education-institution">{institution}</span>
-      <span className="education-course-title">{translate(lang, programme)}</span>
-    </span>
-  );
+  const label = <CourseLabel programme={translate(lang, programme)} institution={institution} />;
 
   return (
-    <li className="education-index-row">
+    <li>
       {expandable ? (
         <details className="education-disclosure" name="education-professional">
           <summary className="education-index-label">
@@ -145,45 +146,36 @@ export function EducationSection({ lang }: { lang: Locale }) {
       </header>
 
       <section className="education-technical" aria-label={t("Technical Education")}>
-        <div className="education-progression" data-education-reveal>
-          <div className="education-connector" aria-hidden="true"><span className="education-pulse" /></div>
-          <ol className="education-milestones" role="list" aria-label={t("Educational progression")}>
-            {education.technical.map((entry, index) => {
-              const current = entry.status === "in-progress";
-              const date = entry.completionDate ?? entry.startDate;
-              return (
-                <li key={entry.id} aria-current={current ? "step" : undefined} style={{ "--education-order": index } as CSSProperties}>
-                  <span className="education-milestone-date">{current ? t("CURRENT") : date?.year}</span>
-                  <span className="education-node" aria-hidden="true" />
-                  <span className="education-milestone-name">{entry.institution}</span>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
-        <ul className="education-records" role="list">
-          {[...education.technical].reverse().map((entry, order) => <AcademicRecord key={entry.id} entry={entry} lang={lang} order={order} />)}
-        </ul>
+        <ol
+          className="education-records"
+          role="list"
+          data-education-reveal
+          style={{ "--education-record-count": education.technical.length } as CSSProperties}
+        >
+          {[...education.technical].reverse().map((entry) => <AcademicRecord key={entry.id} entry={entry} lang={lang} />)}
+        </ol>
       </section>
 
       <div className="education-supporting">
-        <section aria-labelledby="education-professional-title" data-education-reveal>
+        <section aria-labelledby="education-professional-title">
           <h3 id="education-professional-title" className="education-area-heading">{t("Professional Development")}</h3>
           <ul className="education-index" role="list">
             {education.professional.map((entry) => <ProfessionalRecord key={entry.id} entry={entry} lang={lang} />)}
           </ul>
         </section>
 
-        <section aria-labelledby="education-international-title" data-education-reveal>
+        <section aria-labelledby="education-international-title">
           <h3 id="education-international-title" className="education-area-heading">{t("International Education")}</h3>
           <ul className="education-index" role="list">
-            {education.international.map((entry) => (
-              <li key={entry.id} className="education-index-row education-international-row">
-                {entry.location && <p className="education-location">{t(entry.location)}</p>}
-                <p className="education-international-institution">{entry.institution}</p>
-                <p className="education-international-course">{t(entry.programme)}</p>
-              </li>
-            ))}
+            {education.international.map((entry) => {
+              const institution = entry.displayInstitution ?? entry.institution;
+              const metadata = entry.location ? `${institution} · ${t(entry.location)}` : institution;
+              return (
+                <li key={entry.id} className="education-index-label">
+                  <CourseLabel programme={t(entry.programme)} institution={metadata} />
+                </li>
+              );
+            })}
           </ul>
         </section>
       </div>

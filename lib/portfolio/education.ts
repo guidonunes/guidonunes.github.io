@@ -8,6 +8,7 @@ type EducationCategory = "technical" | "professional" | "international";
 export type EducationEntry = {
   id: string;
   institution: string;
+  displayInstitution?: string;
   programme: string;
   qualification?: string;
   status: "in-progress" | "completion-unconfirmed" | "completed" | "recorded";
@@ -96,17 +97,19 @@ export const education: Record<EducationCategory, readonly EducationEntry[]> = {
     {
       id: "bayswater",
       institution: "Bayswater London",
+      displayInstitution: "Bayswater",
       programme: "Applied Data Science",
       status: "recorded",
-      location: "London, United Kingdom",
+      location: "London, UK",
       recordedDate: { year: 2026 },
     },
     {
       id: "kaplan",
       institution: "Kaplan International Languages",
+      displayInstitution: "Kaplan",
       programme: "English Language Studies",
       status: "recorded",
-      location: "Liverpool, United Kingdom",
+      location: "Liverpool, UK",
     },
     {
       id: "did",

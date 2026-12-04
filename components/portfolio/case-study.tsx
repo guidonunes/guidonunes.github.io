@@ -1,5 +1,6 @@
 import { ArrowDownRight, ArrowLeft, ArrowRight, ArrowUpRight } from "lucide-react";
 import {
+  contactLinks,
   projects,
   projectKeys,
   homePath,
@@ -111,7 +112,7 @@ export function CaseStudy({ lang, projectKey }: { lang: Locale; projectKey: Proj
         <div className="case-actions">
           <a
             className="case-repository"
-            href={project.repository ?? `mailto:guilherme.augd@gmail.com?subject=${encodeURIComponent(project.title)}`}
+            href={project.repository ?? `${contactLinks.email}?subject=${encodeURIComponent(project.title)}`}
             target={project.repository ? "_blank" : undefined}
             rel={project.repository ? "noopener noreferrer" : undefined}
           >

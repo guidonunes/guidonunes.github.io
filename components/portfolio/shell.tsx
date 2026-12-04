@@ -68,7 +68,6 @@ function ShellContent({
     lang === "pt"
       ? "Idioma atual: Português. Mudar para inglês"
       : "Current language: English. Switch to Portuguese";
-  const soonLabel = t("Coming soon");
 
   return (
     <div className={`stage ${projectKey ? "stage-case" : "stage-home"}`}>
@@ -98,17 +97,15 @@ function ShellContent({
           </a>
 
           <nav className="nav-pill" aria-label={t("Main navigation")}>
-            {NAV_ITEMS.map(({ id, label }) => id !== "contact" ? (
-              <a key={id} className={`nav-pill-item nav-${id}`} href={`${homePath(lang)}#${id}`} onClick={() => setMenuOpen(false)}>{t(label)}</a>
-            ) : (
-              <span
+            {NAV_ITEMS.map(({ id, label }) => (
+              <a
                 key={id}
-                className="nav-pill-item"
-                aria-disabled="true"
-                title={soonLabel}
+                className={`nav-pill-item nav-${id}`}
+                href={`${homePath(lang)}#${id}`}
+                onClick={() => setMenuOpen(false)}
               >
                 {t(label)}
-              </span>
+              </a>
             ))}
           </nav>
 
@@ -159,18 +156,15 @@ function ShellContent({
               className="mobile-drawer-nav"
               aria-label={t("Main navigation")}
             >
-              {NAV_ITEMS.map(({ id, label }) => id !== "contact" ? (
-                <a key={id} className={`nav-pill-item nav-${id}`} href={`${homePath(lang)}#${id}`} onClick={() => setMenuOpen(false)}>{t(label)}</a>
-              ) : (
-                <span
+              {NAV_ITEMS.map(({ id, label }) => (
+                <a
                   key={id}
-                  className="nav-pill-item"
-                  aria-disabled="true"
-                  title={soonLabel}
+                  className={`nav-pill-item nav-${id}`}
+                  href={`${homePath(lang)}#${id}`}
+                  onClick={() => setMenuOpen(false)}
                 >
-                  <span>{t(label)}</span>
-                  <span className="mobile-soon-tag">{soonLabel}</span>
-                </span>
+                  {t(label)}
+                </a>
               ))}
             </nav>
 

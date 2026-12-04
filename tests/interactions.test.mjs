@@ -180,8 +180,7 @@ async function mount({
 for (const lang of ["en", "pt"])
   test(`${lang}: project explorer homepage, controls and animation cleanup`, async () => {
     const app = await mount({ lang, fine: true });
-    assert.equal(document.querySelectorAll("main > section").length, 5);
-    assert.equal(document.querySelector("footer"), null);
+    assert.equal(document.querySelectorAll("main > section").length, 6);
     assert(document.querySelector("#work"));
     assert.equal(document.querySelector(".data-pulse-background").getAttribute("aria-hidden"), "true");
     assert.equal(document.querySelectorAll(".data-pulse-route").length, 6);
@@ -198,7 +197,7 @@ for (const lang of ["en", "pt"])
     await act(async () => document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true })));
     assert.equal(document.activeElement.id, "project-index-p1grid");
     assert.equal(document.querySelector(".language-toggle").getAttribute("href"), lang === "pt" ? "/" : "/pt/");
-    assert.equal(document.querySelectorAll('.nav-pill-item[aria-disabled="true"]').length, 2);
+    assert.equal(document.querySelectorAll("a.nav-contact").length, 2);
     assert.equal(document.querySelector(".resume-link").getAttribute("href"), "/resume.pdf");
     assert.equal(document.querySelectorAll(".hero-links a").length, 3);
     const drawer = document.querySelector("#mobile-nav-drawer");
@@ -208,7 +207,7 @@ for (const lang of ["en", "pt"])
     assert(drawer.hidden);
     assert.equal(document.activeElement.id, "mobile-menu-toggle");
     await app.click("#mobile-menu-toggle");
-    await app.click(".mobile-drawer .nav-about");
+    await app.click(".mobile-drawer .nav-contact");
     assert(drawer.hidden);
     await app.click("#mobile-menu-toggle");
     await act(async () => document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })));

@@ -6,6 +6,11 @@ export const projectKeys = ["p1grid", "carbon", "aguia", "dca"] as const;
 export type ProjectKey = (typeof projectKeys)[number];
 export const projects = data;
 export const siteOrigin = "https://guidonunes.github.io";
+export const contactLinks = {
+  email: "mailto:guilherme.augd@gmail.com",
+  github: "https://github.com/guidonunes",
+  linkedin: "https://www.linkedin.com/in/guilhermednunes/",
+} as const;
 export const homePath = (lang: Locale) => (lang === "pt" ? "/pt/" : "/");
 export const projectPath = (lang: Locale, key: ProjectKey) =>
   `${homePath(lang)}projects/${key}/`;

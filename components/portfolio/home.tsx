@@ -1,10 +1,11 @@
 "use client";
 import Image from "next/image";
-import { translate, resumePath, type Locale } from "@/lib/portfolio/content";
+import { contactLinks, translate, resumePath, type Locale } from "@/lib/portfolio/content";
 import { ProjectExplorer } from "./project-explorer";
 import { AboutSection } from "./about-section";
 import { TechnicalToolkit } from "./technical-toolkit";
 import { EducationSection } from "./education-section";
+import { ContactSection } from "./contact-section";
 
 // Local, unmodified brand assets from brand.github.com/foundations/logo,
 // brand.linkedin.com/downloads, and workspace.google.com/products/gmail/.
@@ -54,7 +55,7 @@ export function Home({ lang }: { lang: Locale }) {
 
         <div className="hero-links" aria-label="Social links">
           <a
-            href="https://github.com/guidonunes"
+            href={contactLinks.github}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -65,7 +66,7 @@ export function Home({ lang }: { lang: Locale }) {
             ·
           </span>
           <a
-            href="https://www.linkedin.com/in/guilhermednunes/"
+            href={contactLinks.linkedin}
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -75,7 +76,7 @@ export function Home({ lang }: { lang: Locale }) {
           <span className="link-sep" aria-hidden="true">
             ·
           </span>
-          <a href="mailto:guilherme.augd@gmail.com">
+          <a href={contactLinks.email}>
             <Image className="social-brand-icon gmail-brand-icon" src="/assets/brands/gmail.svg" alt="" aria-hidden="true" width={18} height={18} unoptimized />
             {"Email"}
           </a>
@@ -86,6 +87,7 @@ export function Home({ lang }: { lang: Locale }) {
       <AboutSection lang={lang} />
       <TechnicalToolkit lang={lang} />
       <EducationSection lang={lang} />
+      <ContactSection lang={lang} />
     </main>
   );
 }
