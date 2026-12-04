@@ -4,6 +4,7 @@ import { translate, resumePath, type Locale } from "@/lib/portfolio/content";
 import { ProjectExplorer } from "./project-explorer";
 import { AboutSection } from "./about-section";
 import { TechnicalToolkit } from "./technical-toolkit";
+import { EducationSection } from "./education-section";
 
 // Local, unmodified brand assets from brand.github.com/foundations/logo,
 // brand.linkedin.com/downloads, and workspace.google.com/products/gmail/.
@@ -84,6 +85,7 @@ export function Home({ lang }: { lang: Locale }) {
       <ProjectExplorer lang={lang} />
       <AboutSection lang={lang} />
       <TechnicalToolkit lang={lang} />
+      <EducationSection lang={lang} />
     </main>
   );
 }

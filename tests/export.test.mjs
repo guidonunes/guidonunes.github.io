@@ -52,14 +52,14 @@ for (const [path, document] of documents)
     assert.equal(document.querySelectorAll(".nav-about").length, 2);
     if (homepage) {
       assert.equal(document.querySelector("footer"), null);
-      assert.equal(document.querySelectorAll("main > section").length, 4);
+      assert.equal(document.querySelectorAll("main > section").length, 5);
       assert.equal(document.querySelector("#work").nextElementSibling.id, "about");
       const workTitle = document.querySelector("#work-title");
-      assert.equal(workTitle.textContent, pt ? "Sistemas na prática." : "Systems in practice.");
-      assert.equal(workTitle.querySelector(".explorer-heading-accent").textContent, pt ? "prática." : "practice.");
+      assert.equal(workTitle.textContent, pt ? "Sistemas na prática" : "Systems in practice");
+      assert.equal(workTitle.querySelector(".explorer-heading-accent").textContent, pt ? "prática" : "practice");
       const toolkit = document.querySelector("#about").nextElementSibling;
       assert.equal(toolkit.id, "toolkit");
-      assert.equal(toolkit.querySelector("h2").textContent, pt ? "Tecnologia com propósito." : "Tools with purpose.");
+      assert.equal(toolkit.querySelector("h2").textContent, pt ? "Tecnologia com propósito" : "Tools with purpose");
       assert.equal(toolkit.querySelector("#toolkit-backend").textContent, pt ? "Engenharia Backend" : "Backend Engineering");
       assert.equal(toolkit.querySelector(".toolkit-intro, .toolkit-domain-description"), null);
       assert.deepEqual(
@@ -72,12 +72,29 @@ for (const [path, document] of documents)
         [...spring.querySelectorAll("a")].map((link) => link.getAttribute("href")),
         ["aguia", "dca"].map((key) => `${pt ? "/pt" : ""}/projects/${key}/`),
       );
+      const education = toolkit.nextElementSibling;
+      assert.equal(education.id, "education");
+      assert.equal(education.querySelector("h2").textContent, pt ? "Aprendizado contínuo" : "Continuous learning");
+      assert.deepEqual(
+        [...education.querySelectorAll(".education-milestone-name")].map((item) => item.textContent),
+        ["Le Wagon", "FIAP", "USP/Esalq"],
+      );
+      assert.equal(education.querySelector(".education-status").textContent, pt ? "EM ANDAMENTO" : "IN PROGRESS");
+      assert.equal(education.querySelector(".education-primary time, .education-supporting time"), null);
+      const [fiap, wagon] = education.querySelectorAll(".education-academic-row");
+      assert.equal(fiap.querySelector(".education-record-meta > span").textContent, pt ? "Tecnólogo" : "Undergraduate degree");
+      assert.equal(fiap.querySelector(".education-period").textContent, "2025 – 2026");
+      assert.equal(fiap.querySelector("img").getAttribute("src"), "/assets/education/fiap.svg");
+      assert.equal(wagon.querySelector(".education-period").textContent, "2024");
+      assert.equal(education.querySelectorAll(".education-record img").length, 3);
+      assert.equal(education.querySelectorAll('details[name="education-professional"]').length, 2);
+      assert.equal(education.querySelectorAll(".education-international-row").length, 3);
       assert.equal(document.querySelector("#about-title").textContent.trim(), pt
-        ? "Um caminho diferente até a engenharia de software."
-        : "A different path to engineering.");
+        ? "Um caminho diferente até a engenharia de software"
+        : "A different path to engineering");
       assert.equal(document.querySelector(".about-opening").textContent, pt
-        ? "Minha trajetória reúne Direito e engenharia de software."
-        : "My background brings together law and software engineering.");
+        ? "Minha trajetória reúne Direito e engenharia de software"
+        : "My background brings together law and software engineering");
       assert.deepEqual(
         [...document.querySelectorAll(".about-journey-steps > li")].map((item) => item.textContent),
         pt ? ["Direito", "Desenvolvimento de Software", "Engenharia de Software"]
@@ -96,7 +113,7 @@ for (const [path, document] of documents)
       assert.equal(document.querySelector("#about .resume-link").getAttribute("href"), "/resume.pdf");
       assert.equal(document.querySelectorAll(".about-principles > li").length, 3);
       assert.equal(document.querySelector(".about-principles > li:last-child h4").textContent,
-        pt ? "Compreender os trade-offs." : "Understand the trade-offs.");
+        pt ? "Compreender os trade-offs" : "Understand the trade-offs");
     } else {
       const project = path.split("/").at(-2);
       const index = keys.indexOf(project);

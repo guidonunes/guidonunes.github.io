@@ -180,7 +180,7 @@ async function mount({
 for (const lang of ["en", "pt"])
   test(`${lang}: project explorer homepage, controls and animation cleanup`, async () => {
     const app = await mount({ lang, fine: true });
-    assert.equal(document.querySelectorAll("main > section").length, 4);
+    assert.equal(document.querySelectorAll("main > section").length, 5);
     assert.equal(document.querySelector("footer"), null);
     assert(document.querySelector("#work"));
     assert.equal(document.querySelector(".data-pulse-background").getAttribute("aria-hidden"), "true");

@@ -1329,7 +1329,8 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 }
 
 .explorer-eyebrow,
-.toolkit-eyebrow {
+.toolkit-eyebrow,
+.education-eyebrow {
   display: flex;
   align-items: center;
   gap: 24px;
@@ -1339,16 +1340,17 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   text-transform: uppercase;
 }
 
-:is(.explorer-eyebrow, .toolkit-eyebrow) span { flex: 1; height: 1px; background: var(--border); }
-:is(.explorer-heading, .toolkit-heading) h2 {
+:is(.explorer-eyebrow, .toolkit-eyebrow, .education-eyebrow) span { flex: 1; height: 1px; background: var(--border); }
+:is(.explorer-heading, .toolkit-heading, .education-heading) h2 {
   margin-top: 20px;
   font: 700 clamp(32px, 4.7vw, 57px)/1.1 var(--font-display);
   letter-spacing: -.045em;
   text-wrap: balance;
 }
-:is(.explorer-heading, .toolkit-heading) h2 span { display: inline-block; max-width: 100%; }
+:is(.explorer-heading, .toolkit-heading, .education-heading) h2 span { display: inline-block; max-width: 100%; }
 .explorer-heading-accent,
-.toolkit-heading-accent { color: var(--accent-1); }
+.toolkit-heading-accent,
+.education-heading-accent { color: var(--accent-1); }
 
 .explorer-layout {
   --copy-row: calc(var(--project-count) + 2);
@@ -2349,4 +2351,277 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 @media (max-width: 640px) {
   .toolkit-domains { grid-template-columns: minmax(0, 1fr); }
   .toolkit-technology-label, .toolkit-evidence-surface a { min-height: 34px; }
+}
+
+/* Education and continuous learning */
+.education-section {
+  position: relative;
+  z-index: 1;
+  width: min(1124px, calc(100% - 48px));
+  margin-inline: auto;
+  padding: clamp(20px, 3vw, 36px) 0 clamp(68px, 9vw, 112px);
+  scroll-margin-top: 82px;
+}
+
+.education-technical { margin-top: clamp(29px, 4vw, 48px); }
+.education-area-heading {
+  font: 700 clamp(20px, 2.3vw, 25px)/1.25 var(--font-display);
+  letter-spacing: -.025em;
+}
+
+.education-progression {
+  --education-date-height: 18px;
+  --education-node-size: 9px;
+  --education-node-gap: 9px;
+  position: relative;
+  width: min(100%, 740px);
+  margin: clamp(20px, 3vw, 32px) auto clamp(23px, 3.5vw, 36px);
+}
+
+.education-milestones,
+.education-records,
+.education-index,
+.education-additional-courses { margin: 0; padding: 0; list-style: none; }
+.education-milestones { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.education-milestones > li {
+  display: grid;
+  justify-items: center;
+  grid-template-rows: var(--education-date-height) var(--education-node-size) auto;
+  row-gap: var(--education-node-gap);
+  min-width: 0;
+  padding-inline: 3px;
+  text-align: center;
+}
+
+.education-milestone-date,
+.education-location,
+.education-status { font: 500 .75rem/1.5 var(--font-mono); letter-spacing: .075em; }
+.education-milestone-date { color: var(--text-muted); }
+.education-milestone-name { color: var(--text-secondary); font-size: .875rem; font-weight: 600; }
+.education-milestones [aria-current="step"] :is(.education-milestone-date, .education-milestone-name) { color: var(--accent-1); }
+
+.education-node {
+  position: relative;
+  width: var(--education-node-size);
+  height: var(--education-node-size);
+  border: 1px solid var(--text-muted);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.education-milestones [aria-current="step"] .education-node {
+  border-color: var(--accent-1);
+  background: var(--accent-1);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-1) 13%, transparent);
+}
+
+.education-connector {
+  position: absolute;
+  z-index: 0;
+  inset-inline: 16.667%;
+  inset-block-start: calc(var(--education-date-height) + var(--education-node-gap) + (var(--education-node-size) - 1px) / 2);
+  height: 1px;
+  pointer-events: none;
+}
+.education-connector::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--text-muted) 48%, transparent);
+  transform-origin: left center;
+}
+.education-pulse {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  width: 22px;
+  height: 1px;
+  opacity: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, var(--accent-2));
+}
+.education-pulse::after {
+  content: "";
+  position: absolute;
+  inset: -1px -1px auto auto;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--accent-2);
+  box-shadow: 0 0 6px var(--accent-1);
+}
+
+.education-record {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px clamp(12px, 2.4vw, 28px);
+}
+.education-record:has(.education-logo) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.education-primary {
+  padding: clamp(17px, 2.6vw, 31px) clamp(20px, 3.5vw, 40px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background:
+    radial-gradient(ellipse 56% 145% at 3% 0%, color-mix(in srgb, var(--accent-1) 5%, transparent), transparent 76%),
+    var(--surface-strong);
+}
+
+.education-academic-row { padding: clamp(16px, 2.5vw, 25px) 0; }
+.education-primary + .education-academic-row { margin-top: 6px; }
+.education-record h4 {
+  margin: 4px 0 0;
+  font: 650 clamp(17px, 1.9vw, 21px)/1.3 var(--font-display);
+  letter-spacing: -.02em;
+}
+.education-primary h4 { font-size: clamp(22px, 3.1vw, 33px); letter-spacing: -.035em; }
+.education-institution { color: var(--text-secondary); font-size: .875rem; font-weight: 600; line-height: 1.45; }
+.education-record-meta {
+  display: grid;
+  gap: 3px;
+  justify-items: end;
+  color: var(--text-secondary);
+  font-size: .875rem;
+  line-height: 1.45;
+  text-align: end;
+}
+.education-period { color: var(--text-muted); font: .8125rem/1.5 var(--font-mono); white-space: nowrap; }
+.education-status { color: var(--accent-1); }
+.education-logo {
+  --education-logo-column: clamp(55px, 6.5vw, 76px);
+  --education-logo-size: clamp(27px, 4vw, 40px);
+  display: block;
+  width: var(--education-logo-column);
+  height: var(--education-logo-size);
+  object-fit: contain;
+  filter: grayscale(1) contrast(.55) brightness(1.1);
+  opacity: .86;
+}
+.education-academic-row .education-logo {
+  padding-inline: calc((var(--education-logo-column) - var(--education-logo-size)) / 2);
+}
+.education-primary .education-logo { width: clamp(56px, 8vw, 91px); }
+
+.education-supporting {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(28px, 5vw, 64px);
+  margin-top: clamp(38px, 5.5vw, 65px);
+}
+.education-index { margin-top: 12px; }
+
+:is(.education-academic-row, .education-index-row) {
+  position: relative;
+  background: linear-gradient(90deg, var(--border), transparent) left bottom / 100% 1px no-repeat;
+}
+:is(.education-academic-row, .education-index-row)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--accent-1) 33%, transparent), transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+.education-index-row:focus-within::after,
+.education-index-row:has(details[open])::after { opacity: 1; }
+
+.education-index-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px 15px;
+  padding-block: 13px;
+}
+.education-course { display: grid; gap: 2px; min-width: 0; }
+.education-course-title { font-size: 1rem; font-weight: 500; line-height: 1.4; }
+.education-disclosure summary { border-radius: 3px; cursor: pointer; list-style: none; touch-action: manipulation; }
+.education-disclosure summary::-webkit-details-marker { display: none; }
+.education-disclosure summary:focus-visible { outline: 2px solid var(--accent-1); outline-offset: 3px; }
+.education-disclosure-icon { flex: none; color: var(--text-muted); }
+.education-disclosure[open] .education-disclosure-icon { color: var(--accent-1); transform: rotate(45deg); }
+.education-disclosure-body { padding: 0 23px 15px 0; }
+.education-disclosure-body p { color: var(--text-secondary); font-size: .875rem; line-height: 1.5; }
+.education-disclosure-body p:first-of-type { margin-top: 3px; }
+.education-additional-courses { margin-top: 11px; }
+.education-additional-courses strong { font-size: .875rem; }
+.education-credential {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 10px;
+  color: var(--accent-1);
+  font-size: .875rem;
+}
+
+.education-location { color: var(--text-muted); text-transform: uppercase; }
+.education-international-row { padding-block: 13px; }
+.education-international-row .education-location { padding-bottom: 4px; }
+.education-international-institution { font-weight: 600; line-height: 1.45; }
+.education-international-course { color: var(--text-secondary); font-size: .9375rem; line-height: 1.5; }
+
+@media (any-hover: hover) and (any-pointer: fine) {
+  .education-record:hover .education-logo { filter: grayscale(0) contrast(1) brightness(1); opacity: 1; }
+  :is(.education-academic-row, .education-index-row):hover::after { opacity: 1; }
+  .education-disclosure summary:hover .education-disclosure-icon { color: var(--accent-1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .education-logo { transition: filter 400ms var(--ease), opacity 400ms var(--ease); }
+  :is(.education-academic-row, .education-index-row)::after { transition: opacity 350ms var(--ease); }
+  .education-disclosure-icon { transition: transform 220ms var(--ease), color 220ms var(--ease); }
+  .education-credential svg { transition: transform 230ms var(--ease); }
+  .education-credential:is(:hover, :focus-visible) svg { transform: translate(2px, -2px); }
+  .education-heading[data-entered="motion"] .education-eyebrow { animation: about-fade 300ms var(--ease) backwards; }
+  .education-heading[data-entered="motion"] h2 span { animation: about-heading-reveal 640ms var(--ease) 45ms backwards; }
+  .education-heading[data-entered="motion"] .education-heading-accent { animation-delay: 115ms; }
+  .education-progression[data-entered="motion"] .education-connector::before { animation: about-connector 650ms var(--ease) backwards; }
+  .education-progression[data-entered="motion"] .education-pulse { animation: about-pulse 1320ms var(--ease) 590ms both; }
+  .education-progression[data-entered="motion"] .education-milestones > li {
+    animation: about-fade 380ms var(--ease) calc(120ms * var(--education-order)) backwards;
+  }
+  .education-progression[data-entered="motion"] [aria-current="step"] .education-node {
+    animation: education-node-arrive 350ms var(--ease) 1800ms;
+  }
+  .education-supporting > [data-entered="motion"] {
+    animation: about-rise 420ms var(--ease) backwards;
+  }
+  .education-record[data-entered="motion"] {
+    animation: about-rise 440ms var(--ease) calc(65ms * var(--education-order)) backwards;
+  }
+
+  @supports (interpolate-size: allow-keywords) and selector(::details-content) {
+    .education-disclosure { interpolate-size: allow-keywords; }
+    .education-disclosure::details-content {
+      block-size: 0;
+      opacity: 0;
+      overflow: clip;
+      overflow-clip-margin: 6px;
+      transition: block-size 260ms var(--ease), opacity 210ms var(--ease), content-visibility 260ms allow-discrete;
+    }
+    .education-disclosure[open]::details-content { block-size: auto; opacity: 1; }
+  }
+}
+
+@keyframes education-node-arrive {
+  50% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent-1) 22%, transparent); }
+}
+
+@media (max-width: 820px) {
+  .education-section { width: calc(100% - 40px); }
+}
+
+@media (max-width: 680px) {
+  .education-supporting { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 600px) {
+  .education-record { grid-template-columns: minmax(0, 1fr); row-gap: 8px; }
+  .education-record:has(.education-logo) { grid-template-columns: auto minmax(0, 1fr); }
+  .education-record:has(.education-logo) .education-record-meta { grid-column: 2; }
+  .education-record-meta { justify-items: start; text-align: start; }
+}
+
+@media (max-width: 360px) {
+  .education-milestone-name { font-size: .8125rem; }
+  .education-index-label { column-gap: 9px; }
 }
