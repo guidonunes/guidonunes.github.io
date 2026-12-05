@@ -1,5 +1,7 @@
 "use client";
+
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import {
   homePath,
   projectPath,
@@ -7,15 +9,15 @@ import {
   type Locale,
   type ProjectKey,
 } from "@/lib/portfolio/content";
-import { PreferencesProvider } from "./preferences";
+import {
+  homeNavigation,
+  homeSectionPath,
+  projectSection,
+} from "@/lib/portfolio/navigation";
+import { PreferencesProvider, usePreferences } from "./preferences";
 import { Icon, IconDefinitions } from "./icons";
 import { DataPulseBackground } from "./data-pulse-background";
-
-const NAV_ITEMS = [
-  { id: "work", label: "Work" },
-  { id: "about", label: "About" },
-  { id: "contact", label: "Contact" },
-] as const;
+import { useHomeNavigation } from "./use-home-navigation";
 
 function ShellContent({
   children,
@@ -26,48 +28,99 @@ function ShellContent({
   lang: Locale;
   projectKey?: ProjectKey;
 }) {
+  const { reduced } = usePreferences();
   const [menuOpen, setMenuOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
+  const navRef = useRef<HTMLElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const position = useHomeNavigation(headerRef, !projectKey);
+  const active = projectKey ? projectSection : position.active;
   const t = (value: string) => translate(lang, value);
 
   useEffect(() => {
-    if (!menuOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setMenuOpen(false);
+    // Match the header breakpoint so focus follows its visible navigation.
+    const mobile = window.matchMedia("(max-width: 800px)");
+    const onChange = () => {
+      const focused = document.activeElement;
+      if (mobile.matches && navRef.current?.contains(focused)) {
         menuButtonRef.current?.focus();
+      } else if (!mobile.matches && (menuRef.current?.contains(focused) || focused === menuButtonRef.current)) {
+        const nav = navRef.current;
+        const matchingLink = Array.from(nav?.querySelectorAll("a") ?? [])
+          .find((link) => link.getAttribute("href") === focused?.getAttribute("href"));
+        (matchingLink ?? nav?.querySelector<HTMLAnchorElement>("a[aria-current]") ?? nav?.querySelector("a"))?.focus();
       }
+      setMenuOpen(false);
     };
-    const onPointerDown = (event: MouseEvent) => {
-      if (
-        headerRef.current &&
-        !headerRef.current.contains(event.target as Node)
-      ) {
-        setMenuOpen(false);
-      }
+    mobile.addEventListener("change", onChange);
+    return () => mobile.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOutside = (event: Event) => {
+      if (!headerRef.current?.contains(event.target as Node)) setMenuOpen(false);
     };
-    const onResize = () => {
-      if (window.innerWidth > 820) setMenuOpen(false);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      event.preventDefault();
+      setMenuOpen(false);
+      menuButtonRef.current?.focus({ preventScroll: true });
     };
-    document.addEventListener("keydown", onKeyDown);
-    document.addEventListener("mousedown", onPointerDown);
-    window.addEventListener("resize", onResize);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.removeEventListener("mousedown", onPointerDown);
-      window.removeEventListener("resize", onResize);
-    };
+    const controller = new AbortController();
+    const { signal } = controller;
+    document.addEventListener("keydown", onKeyDown, { signal });
+    document.addEventListener("pointerdown", closeOutside, { signal });
+    document.addEventListener("focusin", closeOutside, { signal });
+    return () => controller.abort();
   }, [menuOpen]);
 
   const other = lang === "pt" ? "en" : "pt";
   const otherHref = projectKey
     ? projectPath(other, projectKey)
-    : homePath(other);
+    : active ? homeSectionPath(other, active) : homePath(other);
   const langSwitchLabel =
     lang === "pt"
       ? "Idioma atual: Português. Mudar para inglês"
       : "Current language: English. Switch to Portuguese";
+
+  const sectionLinks = (mobile = false) => homeNavigation.map(({ id, label }, index) => {
+    const current = active === id;
+    return (
+      <a
+        key={id}
+        className={`nav-pill-item nav-${id}`}
+        href={homeSectionPath(lang, id)}
+        aria-current={current ? "location" : undefined}
+        onClick={mobile ? () => setMenuOpen(false) : undefined}
+      >
+        {mobile ? (
+          <span className="mobile-nav-index" aria-hidden="true">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+        ) : reduced ? (
+          current && <span className="nav-indicator" aria-hidden="true" />
+        ) : (
+          <AnimatePresence initial={false}>
+            {current && (
+              <motion.span
+                className="nav-indicator"
+                aria-hidden="true"
+                layoutId="section-indicator"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+              />
+            )}
+          </AnimatePresence>
+        )}
+        <span className="nav-label">{label[lang]}</span>
+        {mobile && <Icon name="arrow" />}
+      </a>
+    );
+  });
 
   return (
     <div className={`stage ${projectKey ? "stage-case" : "stage-home"}`}>
@@ -83,12 +136,13 @@ function ShellContent({
         {t("Skip to content")}
       </a>
 
-      <header className="site-header" ref={headerRef}>
+      <header className="site-header" data-content={projectKey || position.content ? "" : undefined} ref={headerRef}>
         <div className="header-inner">
           <a
             className="brand"
-            href={homePath(lang)}
+            href={projectKey ? homePath(lang) : `${homePath(lang)}#top`}
             aria-label={t("Guilherme Nunes, home")}
+            onClick={() => setMenuOpen(false)}
           >
             <span className="brand-monogram" aria-hidden="true">
               GN
@@ -96,41 +150,27 @@ function ShellContent({
             <span className="brand-name">Guilherme Nunes</span>
           </a>
 
-          <nav className="nav-pill" aria-label={t("Main navigation")}>
-            {NAV_ITEMS.map(({ id, label }) => (
-              <a
-                key={id}
-                className={`nav-pill-item nav-${id}`}
-                href={`${homePath(lang)}#${id}`}
-                onClick={() => setMenuOpen(false)}
-              >
-                {t(label)}
-              </a>
-            ))}
-          </nav>
+          <LayoutGroup id="header-nav">
+            <nav className="nav-pill" aria-label={t("Main navigation")} ref={navRef}>
+              {sectionLinks()}
+            </nav>
+          </LayoutGroup>
 
-          <div className="header-controls">
-            <a
-              className="language-toggle"
-              href={otherHref}
-              lang={other === "pt" ? "pt-BR" : "en"}
-              aria-label={langSwitchLabel}
-              title={langSwitchLabel}
-            >
-              <span
-                className={`lang-opt${lang === "en" ? " active" : ""}`}
-                aria-current={lang === "en" ? "true" : undefined}
-              >
-                EN
+          <a
+            className="language-toggle"
+            href={otherHref}
+            hrefLang={other === "pt" ? "pt-BR" : "en"}
+            aria-label={langSwitchLabel}
+            title={langSwitchLabel}
+            onClick={() => setMenuOpen(false)}
+          >
+            {(["en", "pt"] as const).map((locale) => (
+              <span key={locale} className="lang-opt" aria-current={lang === locale ? "true" : undefined}>
+                {lang === locale && <span className="lang-indicator" />}
+                <span>{locale.toUpperCase()}</span>
               </span>
-              <span
-                className={`lang-opt${lang === "pt" ? " active" : ""}`}
-                aria-current={lang === "pt" ? "true" : undefined}
-              >
-                PT
-              </span>
-            </a>
-          </div>
+            ))}
+          </a>
 
           <button
             ref={menuButtonRef}
@@ -142,55 +182,15 @@ function ShellContent({
             aria-label={menuOpen ? t("Close menu") : t("Open menu")}
             onClick={() => setMenuOpen((open) => !open)}
           >
-            <Icon name={menuOpen ? "close" : "menu"} />
+            <Icon name="menu" />
+            <Icon name="close" />
           </button>
         </div>
 
-        <div className="mobile-drawer-wrap">
-          <div
-            id="mobile-nav-drawer"
-            className="mobile-drawer"
-            hidden={!menuOpen}
-          >
-            <nav
-              className="mobile-drawer-nav"
-              aria-label={t("Main navigation")}
-            >
-              {NAV_ITEMS.map(({ id, label }) => (
-                <a
-                  key={id}
-                  className={`nav-pill-item nav-${id}`}
-                  href={`${homePath(lang)}#${id}`}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {t(label)}
-                </a>
-              ))}
-            </nav>
-
-            <div className="mobile-drawer-controls">
-              <a
-                className="language-toggle"
-                href={otherHref}
-                lang={other === "pt" ? "pt-BR" : "en"}
-                aria-label={langSwitchLabel}
-                onClick={() => setMenuOpen(false)}
-              >
-                <span
-                  className={`lang-opt${lang === "en" ? " active" : ""}`}
-                  aria-current={lang === "en" ? "true" : undefined}
-                >
-                  EN
-                </span>
-                <span
-                  className={`lang-opt${lang === "pt" ? " active" : ""}`}
-                  aria-current={lang === "pt" ? "true" : undefined}
-                >
-                  PT
-                </span>
-              </a>
-            </div>
-          </div>
+        <div id="mobile-nav-drawer" className="mobile-drawer" hidden={!menuOpen} inert={!menuOpen} ref={menuRef}>
+          <nav className="mobile-drawer-nav" aria-label={t("Main navigation")}>
+            {sectionLinks(true)}
+          </nav>
         </div>
       </header>
 

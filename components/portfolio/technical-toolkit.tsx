@@ -249,7 +249,7 @@ export function TechnicalToolkit({ lang }: { lang: Locale }) {
   }, []);
 
   return (
-    <section id="toolkit" className="technical-toolkit" ref={section} aria-labelledby="toolkit-title">
+    <section id="toolkit" className="technical-toolkit" ref={section} aria-labelledby="toolkit-title" tabIndex={-1}>
       <header className="toolkit-heading" data-toolkit-reveal>
         <p className="toolkit-eyebrow">{t("TECHNICAL TOOLKIT")}<span aria-hidden="true" /></p>
         <h2 id="toolkit-title">

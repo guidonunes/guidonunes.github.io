@@ -147,7 +147,7 @@ async function mount({
     assert(node, `missing ${selector}`);
     await act(async () =>
       node.dispatchEvent(
-        new win.MouseEvent("click", { bubbles: true, button: 0 }),
+        new win.MouseEvent("click", { bubbles: true, cancelable: true, button: 0 }),
       ),
     );
     return node;
@@ -197,21 +197,26 @@ for (const lang of ["en", "pt"])
     await act(async () => document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true })));
     assert.equal(document.activeElement.id, "project-index-p1grid");
     assert.equal(document.querySelector(".language-toggle").getAttribute("href"), lang === "pt" ? "/" : "/pt/");
-    assert.equal(document.querySelectorAll("a.nav-contact").length, 2);
     assert.equal(document.querySelector(".resume-link").getAttribute("href"), "/resume.pdf");
     assert.equal(document.querySelectorAll(".hero-links a").length, 3);
     const drawer = document.querySelector("#mobile-nav-drawer");
-    await app.click("#mobile-menu-toggle");
+    const menu = await app.click("#mobile-menu-toggle");
     assert(!drawer.hidden);
+    assert(!drawer.hasAttribute("inert"));
+    assert.equal(menu.getAttribute("aria-expanded"), "true");
     await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
     assert(drawer.hidden);
     assert.equal(document.activeElement.id, "mobile-menu-toggle");
     await app.click("#mobile-menu-toggle");
-    await app.click(".mobile-drawer .nav-contact");
+    const contactLink = drawer.querySelector(".nav-contact");
+    contactLink.addEventListener("click", (event) => event.preventDefault(), { once: true });
+    await app.click(contactLink);
     assert(drawer.hidden);
     await app.click("#mobile-menu-toggle");
-    await act(async () => document.body.dispatchEvent(new MouseEvent("mousedown", { bubbles: true })));
+    await act(async () => document.body.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true })));
     assert(drawer.hidden);
+    assert(drawer.hasAttribute("inert"));
+    assert.equal(menu.getAttribute("aria-expanded"), "false");
     document.dispatchEvent(new MouseEvent("pointermove", { clientX: 100, clientY: 200 }));
     assert.equal(app.frames, 1, "pointer events coalesce into one frame");
     document.dispatchEvent(new MouseEvent("pointermove", { clientX: 110, clientY: 210 }));

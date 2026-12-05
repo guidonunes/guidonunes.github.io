@@ -44,18 +44,21 @@ for (const [path, document] of documents)
     );
     const ids = [...document.querySelectorAll("[id]")].map((node) => node.id);
     assert.equal(new Set(ids).size, ids.length, "duplicate IDs");
-    const homepage = path === "/" || path === "/pt/";
+    const home = pt ? "/pt/" : "/";
+    const homepage = path === home;
     assert.equal(Boolean(document.querySelector(".data-pulse-background")), homepage);
-    for (const link of document.querySelectorAll(".nav-about")) {
-      assert.equal(link.getAttribute("href"), pt ? "/pt/#about" : "/#about");
+    const header = document.querySelector(".site-header");
+    const idsInOrder = ["work", "about", "toolkit", "education", "contact"];
+    const labels = pt ? ["Projetos", "Sobre", "Stack", "Formação", "Contato"] : ["Work", "About", "Stack", "Education", "Contact"];
+    for (const nav of header.querySelectorAll("nav")) {
+      assert.deepEqual([...nav.querySelectorAll("a")].map((link) => link.getAttribute("href")), idsInOrder.map((id) => `${home}#${id}`));
+      assert.deepEqual([...nav.querySelectorAll(".nav-label")].map((label) => label.textContent), labels);
+      assert.deepEqual([...nav.querySelectorAll('a[aria-current="location"]')].map((link) => link.getAttribute("href")), homepage ? [] : [`${home}#work`]);
     }
-    assert.equal(document.querySelectorAll(".nav-about").length, 2);
-    const contactNav = [...document.querySelectorAll("a.nav-contact")];
-    assert.equal(contactNav.length, 2);
-    for (const link of contactNav) {
-      assert.equal(link.getAttribute("href"), pt ? "/pt/#contact" : "/#contact");
-      assert.equal(link.textContent, pt ? "Contato" : "Contact");
-    }
+    assert.equal(header.querySelector(".brand").getAttribute("href"), homepage ? `${home}#top` : home);
+    assert.equal(header.hasAttribute("data-content"), !homepage);
+    assert(header.querySelector(".mobile-drawer").hasAttribute("hidden"));
+    assert(header.querySelector(".mobile-drawer").hasAttribute("inert"));
     const [footer] = document.querySelectorAll("footer");
     assert.equal(document.querySelectorAll("footer").length, 1);
     assert.match(footer.querySelector("small").textContent, /^© \d{4} Guilherme Nunes$/);

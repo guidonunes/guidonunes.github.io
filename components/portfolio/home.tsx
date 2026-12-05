@@ -17,7 +17,7 @@ export function Home({ lang }: { lang: Locale }) {
   const headlineLine2 = lang === "pt" ? "Além do Código" : "Beyond Code";
 
   return (
-    <main id="main">
+    <main id="main" tabIndex={-1}>
       <section className="hero-stage" aria-labelledby="hero-title">
       <div className="hero-inner">
         <h1 id="hero-title" className="hero-headline">
