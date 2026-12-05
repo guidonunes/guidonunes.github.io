@@ -99,7 +99,6 @@ for (const [path, document] of documents)
       assert.equal(contact.querySelector(".contact-heading-accent").textContent, pt ? "desafios" : "challenges");
       assert.equal(contact.querySelector(".contact-primary").textContent, pt ? "Entre em contato" : "Get in touch");
       assert.equal(contact.querySelector(".contact-primary").getAttribute("href"), document.querySelector('.hero-links a[href^="mailto:"]').getAttribute("href"));
-      assert.equal(contact.querySelector(".contact-resume").getAttribute("href"), "/resume.pdf");
       assert.deepEqual(
         [...contact.querySelectorAll(".contact-links a")].map((link) => link.getAttribute("href")),
         [...document.querySelectorAll(".hero-links a")].map((link) => link.getAttribute("href")),
@@ -154,7 +153,6 @@ for (const [path, document] of documents)
       assert.equal(portrait.height, 1469);
       assert.deepEqual(portrait.getAttribute("srcset").split(", "), ["/assets/about-640.webp 640w", "/assets/about-1071.webp 1071w"]);
       assert(existsSync(join(output, "assets/about-1071.webp")));
-      assert.equal(document.querySelector("#about .resume-link").getAttribute("href"), "/resume.pdf");
       assert.equal(document.querySelectorAll(".about-principles > li").length, 3);
       assert.equal(document.querySelector(".about-principles > li:last-child h4").textContent,
         pt ? "Compreender os trade-offs" : "Understand the trade-offs");
@@ -182,9 +180,15 @@ for (const [path, document] of documents)
         assert.equal(document.querySelector("#evidence dialog img").getAttribute("src"), "/assets/carbon-pipeline.png");
       }
     }
-    const resume = document.querySelector(".resume-link");
-    assert.equal(resume.getAttribute("href"), "/resume.pdf");
-    if (pt) assert(`${resume.textContent} ${resume.getAttribute("aria-label")}`.includes("EN"), "identify the existing English résumé");
+    const resumes = [...document.querySelectorAll(".resume-link")];
+    assert.equal(resumes.length, homepage ? 3 : 1);
+    for (const resume of resumes) {
+      assert.equal(resume.getAttribute("href"), pt ? "/resume-pt.pdf" : "/resume-en.pdf");
+      assert.equal(resume.target, "_blank");
+      assert.equal(resume.rel, "noopener noreferrer");
+      if (homepage) assert.equal(resume.getAttribute("aria-label"), pt ? "Ver currículo (PDF)" : "View résumé (PDF)");
+      else assert.equal(resume.textContent.trim(), pt ? "Ver currículo · PDF" : "View résumé · PDF");
+    }
     for (const node of document.querySelectorAll(
       "a[href],img[src],script[src],link[href],source[srcset]",
     )) {
@@ -218,6 +222,14 @@ for (const [path, document] of documents)
       "local reference directory leaked into export",
     );
   });
+test("the static export serves both localized résumé PDFs as supplied", () => {
+  for (const lang of ["en", "pt"]) {
+    const name = `resume-${lang}.pdf`;
+    const pdf = readFileSync(join(output, name));
+    assert.equal(pdf.subarray(0, 5).toString(), "%PDF-");
+    assert.deepEqual(pdf, readFileSync(new URL(`../public/${name}`, import.meta.url)));
+  }
+});
 test("sitemap covers all ten routes and robots uses the production origin", () => {
   const map = readFileSync(join(output, "sitemap.xml"), "utf8");
   for (const path of paths)

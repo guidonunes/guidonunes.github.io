@@ -197,7 +197,7 @@ for (const lang of ["en", "pt"])
     await act(async () => document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true })));
     assert.equal(document.activeElement.id, "project-index-p1grid");
     assert.equal(document.querySelector(".language-toggle").getAttribute("href"), lang === "pt" ? "/" : "/pt/");
-    assert.equal(document.querySelector(".resume-link").getAttribute("href"), "/resume.pdf");
+    assert.equal(document.querySelector(".resume-link").getAttribute("href"), `/resume-${lang}.pdf`);
     assert.equal(document.querySelectorAll(".hero-links a").length, 3);
     const drawer = document.querySelector("#mobile-nav-drawer");
     const menu = await app.click("#mobile-menu-toggle");

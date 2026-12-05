@@ -57,7 +57,7 @@ Review checklist before merging:
 
 The approved prototype was ported into the existing React/Next.js application. Project-card artwork is illustrative; architecture diagrams are simplified documented component views. CarbonHunter includes a real repository pipeline screenshot with dated evidence and a link to its workflow run. Repository test counts are historical evidence, not tests rerun by the portfolio build.
 
-Résumé links reuse the existing public `/resume.pdf`. The Portuguese UI identifies it as English. Newer EN/PT PDFs are not included because publication approval is still required. Existing public assets and their URLs are retained for compatibility.
+Résumé links use `/resume-en.pdf` on English pages and `/resume-pt.pdf` on Portuguese pages. Both files are served directly from the static export.
 
 ## Validation scope
 
@@ -86,7 +86,7 @@ The tag receives canonical portfolio paths without fragments or queries, and onl
 | `view_work_clicked` | The hero's View Work link is activated. |
 | `project_selected` | A visitor changes the Project Explorer selection by click or keyboard. |
 | `case_study_opened` | A portfolio link to a project is activated from Selected Work, the Toolkit or adjacent case studies. Direct entries are covered by page views. |
-| `resume_clicked` | A résumé link is activated from the hero, About, Contact or a case study. |
+| `resume_clicked` | A résumé link is activated from the hero, About, Contact or a case study. `resume_language` identifies the PDF language (`en` or `pt`). |
 | `github_clicked` | A GitHub profile, repository or project evidence/source link is activated. |
 | `linkedin_clicked` | The LinkedIn link in the hero or Contact is activated. |
 | `email_clicked` | An email action is activated in the hero, Contact or a case study. |
@@ -94,7 +94,7 @@ The tag receives canonical portfolio paths without fragments or queries, and onl
 | `credential_clicked` | A configured Education credential is activated. The current education entries have no public credential URLs. |
 | `technology_project_clicked` | A case-study association in the Technical Toolkit is activated. This also records one `case_study_opened` event. |
 
-`site_language` records the portfolio locale (`en` or `pt`), including the destination locale for a language change. It is separate from GA4's built-in browser `language` dimension. Depending on the event, parameters also include `previous_language`, `section`, `link_location`, `project_id`, `credential_id` and `technology_id`. Project IDs are the same as the case-study slugs.
+`site_language` records the portfolio locale (`en` or `pt`), including the destination locale for a language change. It is separate from GA4's built-in browser `language` dimension. Depending on the event, parameters also include `previous_language`, `resume_language`, `section`, `link_location`, `project_id`, `credential_id` and `technology_id`. Project IDs are the same as the case-study slugs.
 
 Add new events to the typed map in `lib/portfolio/analytics.ts`. Use `TrackedLink` for links and pass the native activation event to `trackAnalytics` for other controls. One activation can record different event names, and each name is sent at most once for that activation. Interactions during script startup or blocking are skipped. Navigation never waits for analytics, so a click recorded before a page change does not establish that the destination loaded.
 
@@ -103,5 +103,5 @@ Add new events to the typed map in `lib/portfolio/analytics.ts`. Use `TrackedLin
 1. In **Admin → Data streams → Web → Enhanced measurement**, keep page loads on and turn off **Page changes based on browser history events**, **Outbound clicks**, **Site search**, **Form interactions** and **File downloads**. These settings prevent duplicate counts and limit automatic collection of raw destination URLs, search terms and related parameters. Keep custom interactions separate from automatic events such as `page_view`, `session_start` and `user_engagement`. [Enhanced Measurement options](https://support.google.com/analytics/answer/9216061)
 2. Confirm email redaction is on in **Redact data**, review query-parameter redaction as a backstop, and verify Google signals, user-provided data collection and Ads integrations are off. Check the property's retention and data-sharing settings. [GA4 data redaction](https://support.google.com/analytics/answer/13544947)
 3. After deployment, open the live site in a clean browser session. Before choosing and after declining, verify there are no Google tag requests or GA cookies. Opt in and open a homepage and a case study in both languages. Check **Reports → Realtime** for `page_view` and custom events. In **Admin → DebugView**, use a debug-enabled browser and a clean URL, then inspect event parameters. Tag Assistant's query-string debug signal prevents collection here. To debug subsequent events in the current consented document, run `gtag("set", "debug_mode", true)` in DevTools. Confirm a single page view per document load, no page view for a section jump, and no subsequent collection after withdrawal. [Realtime](https://support.google.com/analytics/answer/9271392) · [DebugView](https://support.google.com/analytics/answer/7201382?hl=en-40)
-4. In **Admin → Custom definitions**, create event-scoped dimensions for the parameters you need, using their exact names. Start with `project_id`, `site_language`, `section` and `link_location`. Add `previous_language`, `technology_id` and `credential_id` when useful. [Event-scoped custom dimensions](https://support.google.com/analytics/answer/14239696)
+4. In **Admin → Custom definitions**, create event-scoped dimensions for the parameters you need, using their exact names. Start with `project_id`, `site_language`, `section` and `link_location`. Add `resume_language`, `previous_language`, `technology_id` and `credential_id` when useful. [Event-scoped custom dimensions](https://support.google.com/analytics/answer/14239696)
 5. Mark `resume_clicked` and `email_clicked` as key events in **Admin → Events**. They indicate professional interest through link activations. Download completion and email delivery are outside their measurement. [Mark events as key events](https://support.google.com/analytics/answer/13128484)

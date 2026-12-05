@@ -60,7 +60,7 @@ export function ContactSection({ lang }: { lang: Locale }) {
         <TrackedLink
           className="btn-secondary contact-resume resume-link"
           href={resumePath(lang)}
-          analytics={{ name: "resume_clicked", params: { site_language: lang, section: "contact", link_location: "primary_action" } }}
+          analytics={{ name: "resume_clicked", params: { site_language: lang, resume_language: lang, section: "contact", link_location: "primary_action" } }}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={t("View résumé (PDF)")}

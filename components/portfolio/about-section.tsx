@@ -106,10 +106,10 @@ export function AboutSection({ lang }: { lang: Locale }) {
           <TrackedLink
             className="about-resume resume-link"
             href={resumePath(lang)}
-            analytics={{ name: "resume_clicked", params: { site_language: lang, section: "about", link_location: "biography" } }}
+            analytics={{ name: "resume_clicked", params: { site_language: lang, resume_language: lang, section: "about", link_location: "biography" } }}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={lang === "pt" ? "Ver currículo em PDF (em inglês)" : "View résumé PDF"}
+            aria-label={t("View résumé (PDF)")}
           >
             {t("View résumé")} <ArrowUpRight size={15} aria-hidden="true" />
           </TrackedLink>

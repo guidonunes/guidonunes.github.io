@@ -257,8 +257,8 @@ export function CaseStudy({ lang, projectKey }: { lang: Locale; projectKey: Proj
         </div>
         <div className="case-bottom-links">
           <a href={work}>{t("Back to selected work")} <ArrowDownRight size={15} aria-hidden="true" /></a>
-          <TrackedLink className="resume-link" href={resumePath(lang)} target="_blank" rel="noopener noreferrer" analytics={{ name: "resume_clicked", params: { ...analyticsContext, link_location: "case_navigation" } }}>
-            {lang === "pt" ? "Ver currículo (EN)" : "View résumé"} · PDF <ArrowUpRight size={15} aria-hidden="true" />
+          <TrackedLink className="resume-link" href={resumePath(lang)} target="_blank" rel="noopener noreferrer" analytics={{ name: "resume_clicked", params: { ...analyticsContext, resume_language: lang, link_location: "case_navigation" } }}>
+            {t("View résumé")} · PDF <ArrowUpRight size={15} aria-hidden="true" />
           </TrackedLink>
         </div>
       </nav>

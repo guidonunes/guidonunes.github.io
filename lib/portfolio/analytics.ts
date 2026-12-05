@@ -10,7 +10,7 @@ type EventParameters = {
   view_work_clicked: LinkContext;
   project_selected: ProjectContext & { section: "selected_work" };
   case_study_opened: LinkContext & ProjectContext;
-  resume_clicked: LinkContext & Partial<ProjectContext>;
+  resume_clicked: LinkContext & Partial<ProjectContext> & { resume_language: Locale };
   github_clicked: LinkContext & Partial<ProjectContext>;
   linkedin_clicked: LinkContext;
   email_clicked: LinkContext & Partial<ProjectContext>;

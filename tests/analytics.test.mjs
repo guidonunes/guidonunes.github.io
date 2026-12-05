@@ -18,7 +18,7 @@ const gaId = "G-TEST000001";
 const tagSrc = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
 const resumeEvent = {
   name: "resume_clicked",
-  params: { site_language: "pt", section: "hero", link_location: "primary_action" },
+  params: { site_language: "pt", resume_language: "pt", section: "hero", link_location: "primary_action" },
 };
 
 function installBrowser(dom) {
