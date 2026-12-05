@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import Image from "next/image";
 import {
   homePath,
   projectPath,
@@ -144,8 +145,8 @@ function ShellContent({
             aria-label={t("Guilherme Nunes, home")}
             onClick={() => setMenuOpen(false)}
           >
-            <span className="brand-monogram" aria-hidden="true">
-              GN
+            <span className="brand-logo" aria-hidden="true">
+              <Image src="/logo.png" alt="" width={36} height={36} loading="eager" unoptimized />
             </span>
             <span className="brand-name">Guilherme Nunes</span>
           </a>

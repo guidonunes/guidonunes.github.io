@@ -313,30 +313,23 @@ svg {
   border-radius: 10px;
 }
 
-.brand-monogram {
+.brand-logo {
   width: 36px;
   height: 36px;
+  overflow: hidden;
   border-radius: 10px;
-  display: grid;
-  place-items: center;
-  background-color: var(--surface);
-  border: 1px solid var(--border);
-  font-family: var(--font-display);
-  font-size: 14px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
-  color: var(--accent-1);
   flex-shrink: 0;
-  transition:
-    border-color 280ms var(--ease),
-    background-color 280ms var(--ease),
-    color 280ms var(--ease);
+  transition: box-shadow 280ms var(--ease);
 }
 
-.brand:is(:hover, :focus-visible) .brand-monogram {
-  border-color: var(--border-strong);
-  background-color: var(--header-selection);
-  color: var(--accent-2);
+.brand-logo img {
+  display: block;
+  /* Trim the padding around the artwork within the header's existing footprint. */
+  scale: 1.8;
+}
+
+.brand:is(:hover, :focus-visible) .brand-logo {
+  box-shadow: 0 0 0 1px var(--border-strong);
 }
 
 .brand-name {
