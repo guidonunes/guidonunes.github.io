@@ -14,6 +14,7 @@ import { ArchitectureBlueprint, diagramNodes } from "./architecture-blueprint";
 import { CaseChapters, type CaseChapter } from "./case-chapters";
 import { CaseFigureViewer } from "./case-figure-viewer";
 import { CopyLink } from "./copy-link";
+import { TrackedLink } from "./tracked-link";
 import type { ReactNode } from "react";
 
 const number = (index: number) => String(index + 1).padStart(2, "0");
@@ -81,6 +82,7 @@ export function CaseStudy({ lang, projectKey }: { lang: Locale; projectKey: Proj
   const details = "caseStudy" in project ? project.caseStudy : null;
   const nodes = diagramNodes(content.diagram);
   const runtime = details ? [nodes[0], nodes[1], nodes[2 + details.runtimeDependency]] : nodes;
+  const analyticsContext = { project_id: projectKey, site_language: lang, section: "case_study" } as const;
   const chapters = Object.entries(sectionLabels)
     .filter(([id]) => (id !== "evidence" || evidence) && (id !== "sources" || project.sources.length))
     .map(([id, label]) => ({ id, label: t(label) }));
@@ -110,14 +112,15 @@ export function CaseStudy({ lang, projectKey }: { lang: Locale; projectKey: Proj
           </div>
         </div>
         <div className="case-actions">
-          <a
+          <TrackedLink
             className="case-repository"
             href={project.repository ?? `${contactLinks.email}?subject=${encodeURIComponent(project.title)}`}
+            analytics={{ name: project.repository ? "github_clicked" : "email_clicked", params: { ...analyticsContext, link_location: "case_header" } }}
             target={project.repository ? "_blank" : undefined}
             rel={project.repository ? "noopener noreferrer" : undefined}
           >
             {t(project.repository ? "Explore repository" : "Ask me about the project")} <ArrowUpRight size={16} aria-hidden="true" />
-          </a>
+          </TrackedLink>
           <CopyLink lang={lang} path={projectPath(lang, projectKey)} />
         </div>
       </header>
@@ -220,9 +223,9 @@ export function CaseStudy({ lang, projectKey }: { lang: Locale; projectKey: Proj
                   <time dateTime={evidence.date}>
                     {new Intl.DateTimeFormat(lang === "pt" ? "pt-BR" : "en", { dateStyle: "long", timeZone: "UTC" }).format(new Date(evidence.date))}
                   </time>
-                  {evidenceSource && <a className="case-resource" href={evidenceSource.url} target="_blank" rel="noopener noreferrer">
+                  {evidenceSource && <TrackedLink className="case-resource" href={evidenceSource.url} target="_blank" rel="noopener noreferrer" analytics={evidenceSource.url.startsWith("https://github.com/") ? { name: "github_clicked", params: { ...analyticsContext, link_location: "case_evidence" } } : undefined}>
                     {t("View original pipeline run")} <ArrowUpRight size={14} aria-hidden="true" />
-                  </a>}
+                  </TrackedLink>}
                 </div>
                 {evidence.caption}
               </figcaption>
@@ -233,7 +236,9 @@ export function CaseStudy({ lang, projectKey }: { lang: Locale; projectKey: Proj
             <ul className="case-sources">
               {project.sources.map((source) => (
                 <li key={source.url}>
-                  <a className="case-resource" href={source.url} target="_blank" rel="noopener noreferrer">{source[lang]} <ArrowUpRight size={16} aria-hidden="true" /></a>
+                  <TrackedLink className="case-resource" href={source.url} target="_blank" rel="noopener noreferrer" analytics={source.url.startsWith("https://github.com/") ? { name: "github_clicked", params: { ...analyticsContext, link_location: "case_sources" } } : undefined}>
+                    {source[lang]} <ArrowUpRight size={16} aria-hidden="true" />
+                  </TrackedLink>
                 </li>
               ))}
             </ul>
@@ -243,18 +248,18 @@ export function CaseStudy({ lang, projectKey }: { lang: Locale; projectKey: Proj
 
       <nav className="case-bottom" aria-label={t("Project navigation")}>
         <div className="case-siblings">
-          {previous && <a className="case-previous" href={projectPath(lang, previous)}>
+          {previous && <TrackedLink className="case-previous" href={projectPath(lang, previous)} analytics={{ name: "case_study_opened", params: { ...analyticsContext, project_id: previous, link_location: "case_navigation" } }}>
             <span>{t("Previous project")}</span><strong><ArrowLeft size={18} aria-hidden="true" />{projects[previous].title}</strong>
-          </a>}
-          {next && <a className="case-next" href={projectPath(lang, next)}>
+          </TrackedLink>}
+          {next && <TrackedLink className="case-next" href={projectPath(lang, next)} analytics={{ name: "case_study_opened", params: { ...analyticsContext, project_id: next, link_location: "case_navigation" } }}>
             <span>{t("Next project")}</span><strong>{projects[next].title}<ArrowRight size={18} aria-hidden="true" /></strong>
-          </a>}
+          </TrackedLink>}
         </div>
         <div className="case-bottom-links">
           <a href={work}>{t("Back to selected work")} <ArrowDownRight size={15} aria-hidden="true" /></a>
-          <a className="resume-link" href={resumePath(lang)} target="_blank" rel="noopener noreferrer">
+          <TrackedLink className="resume-link" href={resumePath(lang)} target="_blank" rel="noopener noreferrer" analytics={{ name: "resume_clicked", params: { ...analyticsContext, link_location: "case_navigation" } }}>
             {lang === "pt" ? "Ver currículo (EN)" : "View résumé"} · PDF <ArrowUpRight size={15} aria-hidden="true" />
-          </a>
+          </TrackedLink>
         </div>
       </nav>
     </main>

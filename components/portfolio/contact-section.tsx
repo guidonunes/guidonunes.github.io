@@ -3,11 +3,12 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { contactLinks, resumePath, translate, type Locale } from "@/lib/portfolio/content";
+import { TrackedLink } from "./tracked-link";
 
 const professionalLinks = [
-  { label: "GitHub", href: contactLinks.github, icon: "/assets/brands/github-white.svg" },
-  { label: "LinkedIn", href: contactLinks.linkedin, icon: "/assets/brands/linkedin-white.png" },
-  { label: "Email", href: contactLinks.email, icon: "/assets/brands/gmail.svg" },
+  { label: "GitHub", href: contactLinks.github, icon: "/assets/brands/github-white.svg", event: "github_clicked" },
+  { label: "LinkedIn", href: contactLinks.linkedin, icon: "/assets/brands/linkedin-white.png", event: "linkedin_clicked" },
+  { label: "Email", href: contactLinks.email, icon: "/assets/brands/gmail.svg", event: "email_clicked" },
 ] as const;
 
 export function ContactSection({ lang }: { lang: Locale }) {
@@ -53,25 +54,27 @@ export function ContactSection({ lang }: { lang: Locale }) {
         {t("Open to software engineering opportunities, technical conversations and collaboration.")}
       </p>
       <div className="contact-actions">
-        <a className="btn-primary contact-primary" href={contactLinks.email}>
+        <TrackedLink className="btn-primary contact-primary" href={contactLinks.email} analytics={{ name: "email_clicked", params: { site_language: lang, section: "contact", link_location: "primary_action" } }}>
           {t("Get in touch")}
-        </a>
-        <a
+        </TrackedLink>
+        <TrackedLink
           className="btn-secondary contact-resume resume-link"
           href={resumePath(lang)}
+          analytics={{ name: "resume_clicked", params: { site_language: lang, section: "contact", link_location: "primary_action" } }}
           target="_blank"
           rel="noopener noreferrer"
           aria-label={t("View résumé (PDF)")}
         >
           {t("View résumé")}
-        </a>
+        </TrackedLink>
       </div>
       <nav aria-label={t("Professional links")}>
         <ul className="contact-links" role="list">
-          {professionalLinks.map(({ label, href, icon }) => (
+          {professionalLinks.map(({ label, href, icon, event }) => (
             <li key={label}>
-              <a
+              <TrackedLink
                 href={href}
+                analytics={{ name: event, params: { site_language: lang, section: "contact", link_location: "social_links" } }}
                 target={label === "Email" ? undefined : "_blank"}
                 rel={label === "Email" ? undefined : "noopener noreferrer"}
               >
@@ -85,7 +88,7 @@ export function ContactSection({ lang }: { lang: Locale }) {
                   unoptimized
                 />
                 {t(label)}
-              </a>
+              </TrackedLink>
             </li>
           ))}
         </ul>

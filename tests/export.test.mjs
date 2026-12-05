@@ -23,6 +23,9 @@ for (const [path, document] of documents)
     const pt = path.startsWith("/pt/");
     assert.equal(document.documentElement.lang, pt ? "pt-BR" : "en");
     assert.equal(document.querySelector('meta[name="theme-color"]').content, "#090a0e");
+    assert.equal(document.querySelector('meta[name="referrer"]').content, "strict-origin-when-cross-origin");
+    assert.equal(document.querySelector('script[src*="googletagmanager.com/gtag/"]'), null);
+    assert.equal(document.querySelector(".analytics-preferences"), null);
     assert.equal(document.querySelector(".theme-toggle"), null);
     assert.equal(document.querySelectorAll("h1").length, 1);
     assert.equal(

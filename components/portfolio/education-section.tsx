@@ -5,6 +5,7 @@ import { ArrowUpRight, Plus } from "lucide-react";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { translate, type Locale } from "@/lib/portfolio/content";
 import { education, type EducationEntry } from "@/lib/portfolio/education";
+import { TrackedLink } from "./tracked-link";
 
 function EducationPeriod({ entry, lang }: { entry: EducationEntry; lang: Locale }) {
   const { startDate, completionDate, expectedCompletionDate } = entry;
@@ -66,7 +67,7 @@ function CourseLabel({ programme, institution }: { programme: string; institutio
 }
 
 function ProfessionalRecord({ entry, lang }: { entry: EducationEntry; lang: Locale }) {
-  const { institution, programme, topics, additionalCourses, credentialUrl } = entry;
+  const { id, institution, programme, topics, additionalCourses, credentialUrl } = entry;
   const expandable = topics || additionalCourses?.length || credentialUrl;
   const label = <CourseLabel programme={translate(lang, programme)} institution={institution} />;
 
@@ -90,9 +91,9 @@ function ProfessionalRecord({ entry, lang }: { entry: EducationEntry; lang: Loca
               </ul>
             )}
             {credentialUrl && (
-              <a className="education-credential" href={credentialUrl}>
+              <TrackedLink className="education-credential" href={credentialUrl} analytics={{ name: "credential_clicked", params: { credential_id: id, site_language: lang, section: "education", link_location: "credential" } }}>
                 {translate(lang, "Verify credential")}<ArrowUpRight size={14} aria-hidden="true" />
-              </a>
+              </TrackedLink>
             )}
           </div>
         </details>

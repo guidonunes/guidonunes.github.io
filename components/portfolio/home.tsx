@@ -6,6 +6,7 @@ import { AboutSection } from "./about-section";
 import { TechnicalToolkit } from "./technical-toolkit";
 import { EducationSection } from "./education-section";
 import { ContactSection } from "./contact-section";
+import { TrackedLink } from "./tracked-link";
 
 // Local, unmodified brand assets from brand.github.com/foundations/logo,
 // brand.linkedin.com/downloads, and workspace.google.com/products/gmail/.
@@ -36,13 +37,14 @@ export function Home({ lang }: { lang: Locale }) {
         </p>
 
         <div className="hero-actions">
-          <a className="btn-primary" href="#work">
+          <TrackedLink className="btn-primary" href="#work" analytics={{ name: "view_work_clicked", params: { site_language: lang, section: "hero", link_location: "primary_action" } }}>
             <span>{t("View Work")}</span>
-          </a>
+          </TrackedLink>
 
-          <a
+          <TrackedLink
             className="btn-secondary resume-link"
             href={resumePath(lang)}
+            analytics={{ name: "resume_clicked", params: { site_language: lang, section: "hero", link_location: "primary_action" } }}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={
@@ -50,36 +52,38 @@ export function Home({ lang }: { lang: Locale }) {
             }
           >
             <span>{t("Résumé")}</span>
-          </a>
+          </TrackedLink>
         </div>
 
         <div className="hero-links" aria-label="Social links">
-          <a
+          <TrackedLink
             href={contactLinks.github}
+            analytics={{ name: "github_clicked", params: { site_language: lang, section: "hero", link_location: "social_links" } }}
             target="_blank"
             rel="noopener noreferrer"
           >
             <Image className="social-brand-icon" src="/assets/brands/github-white.svg" alt="" aria-hidden="true" width={18} height={18} unoptimized />
             {"GitHub"}
-          </a>
+          </TrackedLink>
           <span className="link-sep" aria-hidden="true">
             ·
           </span>
-          <a
+          <TrackedLink
             href={contactLinks.linkedin}
+            analytics={{ name: "linkedin_clicked", params: { site_language: lang, section: "hero", link_location: "social_links" } }}
             target="_blank"
             rel="noopener noreferrer"
           >
             <Image className="social-brand-icon" src="/assets/brands/linkedin-white.png" alt="" aria-hidden="true" width={18} height={18} unoptimized />
             {"LinkedIn"}
-          </a>
+          </TrackedLink>
           <span className="link-sep" aria-hidden="true">
             ·
           </span>
-          <a href={contactLinks.email}>
+          <TrackedLink href={contactLinks.email} analytics={{ name: "email_clicked", params: { site_language: lang, section: "hero", link_location: "social_links" } }}>
             <Image className="social-brand-icon gmail-brand-icon" src="/assets/brands/gmail.svg" alt="" aria-hidden="true" width={18} height={18} unoptimized />
             {"Email"}
-          </a>
+          </TrackedLink>
         </div>
       </div>
       </section>

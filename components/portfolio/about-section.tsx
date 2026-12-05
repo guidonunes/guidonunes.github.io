@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { resumePath, translate, type Locale } from "@/lib/portfolio/content";
+import { TrackedLink } from "./tracked-link";
 
 const narrative = [
   "My experience in law has shaped how I analyze complex problems, evaluate alternatives and approach decision-making.",
@@ -99,15 +100,16 @@ export function AboutSection({ lang }: { lang: Locale }) {
               {journey.map((stage) => <li key={stage}>{t(stage)}</li>)}
             </ol>
           </div>
-          <a
+          <TrackedLink
             className="about-resume resume-link"
             href={resumePath(lang)}
+            analytics={{ name: "resume_clicked", params: { site_language: lang, section: "about", link_location: "biography" } }}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={lang === "pt" ? "Ver currículo em PDF (em inglês)" : "View résumé PDF"}
           >
             {t("View résumé")} <ArrowUpRight size={15} aria-hidden="true" />
-          </a>
+          </TrackedLink>
         </div>
       </div>
 

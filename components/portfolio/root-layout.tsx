@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { Locale } from "@/lib/portfolio/content";
 import { Footer } from "./footer";
+import { AnalyticsConsent } from "./analytics-consent";
 import "@/app/globals.css";
 
 export function RootDocument({
@@ -14,6 +15,7 @@ export function RootDocument({
     <html lang={lang === "pt" ? "pt-BR" : "en"}>
       {/* eslint-disable-next-line @next/next/no-head-element */}
       <head>
+        <meta name="referrer" content="strict-origin-when-cross-origin" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link
           rel="preconnect"
@@ -28,7 +30,7 @@ export function RootDocument({
       </head>
       <body id="top" tabIndex={-1}>
         {children}
-        <Footer lang={lang} />
+        <Footer lang={lang} privacy={<AnalyticsConsent lang={lang} />} />
       </body>
     </html>
   );

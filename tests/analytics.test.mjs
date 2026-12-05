@@ -1,0 +1,194 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { test } from "node:test";
+import React, { act } from "react";
+import { createRoot } from "react-dom/client";
+import { JSDOM } from "jsdom";
+import { AnalyticsConsent } from "../components/portfolio/analytics-consent.tsx";
+import { EducationSection } from "../components/portfolio/education-section.tsx";
+import { TrackedLink } from "../components/portfolio/tracked-link.tsx";
+
+const require = createRequire(import.meta.url);
+const { analyticsConsentKey, getAnalyticsSnapshot, subscribeAnalytics, trackAnalytics } =
+  require("../lib/portfolio/analytics.ts");
+const { education } = require("../lib/portfolio/education.ts");
+
+const site = "https://guidonunes.github.io";
+const gaId = "G-TEST000001";
+const tagSrc = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
+const resumeEvent = {
+  name: "resume_clicked",
+  params: { site_language: "pt", section: "hero", link_location: "primary_action" },
+};
+
+function installBrowser(dom) {
+  const globals = { window: dom.window, document: dom.window.document, IS_REACT_ACT_ENVIRONMENT: true };
+  const previousGlobals = Object.keys(globals).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+  const previousEnv = ["NODE_ENV", "NEXT_PUBLIC_GA_MEASUREMENT_ID"].map((name) => [name, process.env[name]]);
+  Object.assign(globalThis, globals);
+  return () => {
+    dom.window.close();
+    for (const [name, descriptor] of previousGlobals) {
+      if (descriptor) Object.defineProperty(globalThis, name, descriptor);
+      else delete globalThis[name];
+    }
+    for (const [name, value] of previousEnv) {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    }
+  };
+}
+
+test("the analytics gate rejects unconfigured, development, test and preview contexts", (context) => {
+  const dom = new JSDOM("", { url: site });
+  context.after(installBrowser(dom));
+
+  dom.window.localStorage.setItem(analyticsConsentKey, "accepted");
+  for (const [environment, id, url] of [
+    ["production", "", site],
+    ["production", "UA-12345678", site],
+    ["production", "G-XXXXXXXXXX", site],
+    ["development", gaId, site],
+    ["test", gaId, site],
+    ["production", gaId, "http://localhost:4173"],
+    ["production", gaId, `${site}/404.html`],
+  ]) {
+    process.env.NODE_ENV = environment;
+    process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = id;
+    dom.reconfigure({ url });
+    const notify = context.mock.fn();
+    const unsubscribe = subscribeAnalytics(notify);
+    trackAnalytics(resumeEvent, new dom.window.Event("click"));
+    assert.equal(notify.mock.callCount(), 0);
+    assert.equal(dom.window.dataLayer, undefined);
+    unsubscribe();
+  }
+});
+
+test("localized opt-in, single tag, typed events, storage sync, and withdrawal", async (context) => {
+  const dom = new JSDOM('<div id="root"></div>', {
+    url: `${site}/pt/#work`,
+    referrer: `${site}/projects/carbon/?secret=private#about`,
+    runScripts: "dangerously",
+  });
+  const win = dom.window;
+  const cleanup = installBrowser(dom);
+  process.env.NODE_ENV = "production";
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = gaId;
+
+  const course = education.professional[0];
+  course.credentialUrl = "https://example.com/credential?token=private";
+  const root = createRoot(document.getElementById("root"));
+  context.after(async () => {
+    await act(async () => root.unmount());
+    delete course.credentialUrl;
+    cleanup();
+  });
+  let activations = 0;
+  const render = (lang) => act(async () => root.render(React.createElement(
+    React.StrictMode,
+    null,
+    React.createElement(AnalyticsConsent, { lang }),
+    React.createElement(EducationSection, { lang: "pt" }),
+    React.createElement(TrackedLink, {
+      id: "resume",
+      href: "#resume",
+      analytics: resumeEvent,
+      onClick() { activations++; },
+    }, "Résumé"),
+  )));
+  const click = (selector, type = "click", button = 0) => act(async () => {
+    document.querySelector(selector).dispatchEvent(new win.MouseEvent(type, { button, bubbles: true, cancelable: true }));
+  });
+  const panel = () => document.querySelector(".analytics-preferences");
+  const buttons = (child) => `.analytics-actions button:${child}-child`;
+  const queue = (kind) => (win.dataLayer ?? []).map((command) => Array.from(command)).filter(([name]) => name === kind);
+  const tag = () => document.querySelector(`script[src="${tagSrc}"]`);
+  const disableFlag = `ga-disable-${gaId}`;
+
+  dom.reconfigure({ url: `${site}/pt/?email=private#work` });
+  await render("pt");
+  assert.equal(panel().querySelector("h2").textContent, "Análise de uso opcional");
+  await click(buttons("last"));
+  assert.equal(win.localStorage.getItem(analyticsConsentKey), "accepted");
+  assert.equal(tag(), null, "query-bearing landings stay untracked");
+  assert.equal(win[disableFlag], true);
+
+  await click(".footer-analytics");
+  await click(buttons("first"));
+  assert.equal(win.localStorage.getItem(analyticsConsentKey), "declined");
+  assert.equal(win.dataLayer, undefined);
+  assert.equal(panel().hidden, true);
+
+  dom.reconfigure({ url: `${site}/pt/#work` });
+  await render("en");
+  await click(".footer-analytics");
+  assert.equal(panel().querySelector("h2").textContent, "Optional analytics");
+  assert.equal(document.activeElement, panel());
+  await click(buttons("last"));
+  assert.equal(document.activeElement, document.querySelector(".footer-analytics"));
+  assert.equal(win[disableFlag], false);
+  assert.equal(document.querySelectorAll(`script[src="${tagSrc}"]`).length, 1);
+  assert.equal(queue("config").length, 1);
+  assert.equal(queue("consent")[0][2].analytics_storage, "denied");
+  assert.equal(queue("consent")[1][2].analytics_storage, "granted");
+  assert.equal(queue("consent")[1][2].ad_user_data, "denied");
+  const [[, config]] = queue("set");
+  assert.equal(config.page_location, `${site}/pt/`);
+  assert.equal(config.page_referrer, `${site}/projects/carbon/`);
+  assert.equal(config.allow_google_signals, false);
+  assert.equal(config.allow_ad_personalization_signals, false);
+
+  await click("#resume");
+  assert.equal(activations, 1);
+  assert.equal(queue("event").length, 0, "the remote tag is not ready");
+  tag().dispatchEvent(new win.Event("load"));
+  await click("#resume");
+  await click("#resume", "auxclick", 1);
+  assert.deepEqual(queue("event"), [
+    ["event", "resume_clicked", { ...resumeEvent.params, send_to: gaId }],
+    ["event", "resume_clicked", { ...resumeEvent.params, send_to: gaId }],
+  ]);
+
+  const activation = new win.Event("click");
+  assert.equal(getAnalyticsSnapshot()?.choice, "accepted");
+  assert.equal(win.location.search, "");
+  trackAnalytics(resumeEvent, activation);
+  trackAnalytics(resumeEvent, activation);
+  assert.equal(queue("event").length, 3, "one event per name and activation");
+  await click(".education-credential", "auxclick", 1);
+  assert.deepEqual(queue("event").at(-1), ["event", "credential_clicked", {
+    credential_id: course.id, site_language: "pt", section: "education", link_location: "credential", send_to: gaId,
+  }]);
+  assert.equal(queue("event").some(([, name]) => name === "page_view"), false);
+
+  await click(".footer-analytics");
+  const savedPush = win.dataLayer.push;
+  win.dataLayer.push = () => { throw new Error("blocked analytics"); };
+  await click("#resume");
+  assert.equal(activations, 3, "a failing GA queue leaves the link handler intact");
+  win.dataLayer.push = savedPush;
+
+  document.cookie = "_ga=test; Path=/; Secure";
+  document.cookie = `_ga_${gaId.slice(2)}=test; Path=/; Secure`;
+  document.cookie = "other=keep; Path=/; Secure";
+  await click(buttons("first"));
+  assert.equal(win[disableFlag], true);
+  assert.equal(document.cookie, "other=keep");
+  assert.equal(win.localStorage.getItem(analyticsConsentKey), "declined");
+  await click("#resume");
+  assert.equal(queue("event").length, 4);
+
+  await act(async () => {
+    win.localStorage.setItem(analyticsConsentKey, "accepted");
+    win.dispatchEvent(new win.StorageEvent("storage", { key: analyticsConsentKey }));
+  });
+  assert.equal(win[disableFlag], false);
+  assert.equal(document.querySelectorAll(`script[src="${tagSrc}"]`).length, 1);
+  assert.equal(queue("config").length, 1, "re-acceptance does not initialize a second tag");
+  await act(async () => {
+    win.localStorage.setItem(analyticsConsentKey, "declined");
+    win.dispatchEvent(new win.StorageEvent("storage", { key: analyticsConsentKey }));
+  });
+  assert.equal(win[disableFlag], true);
+});

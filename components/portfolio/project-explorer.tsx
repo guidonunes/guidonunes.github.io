@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { trackAnalytics } from "@/lib/portfolio/analytics";
 import { projects, projectKeys, projectPath, translate, type Locale, type ProjectKey } from "@/lib/portfolio/content";
 import { ArchitectureBlueprint, diagramNodes } from "./architecture-blueprint";
 import { usePreferences } from "./preferences";
+import { TrackedLink } from "./tracked-link";
 
 const previewCaptions: Partial<Record<ProjectKey, string>> = {
   p1grid: "Simplified architecture · Application components",
@@ -85,12 +87,14 @@ export function ProjectExplorer({ lang }: { lang: Locale }) {
     else if (event.key === "End") next = projectKeys.length - 1;
     else return;
     event.preventDefault();
-    select(next);
+    select(next, event.nativeEvent);
     buttons.current[next]?.focus();
   }
 
-  function select(index: number) {
-    setSelection((current) => current.index === index ? current : { index, changed: true });
+  function select(index: number, activation: Event) {
+    if (index === selected) return;
+    setSelection({ index, changed: true });
+    trackAnalytics({ name: "project_selected", params: { project_id: projectKeys[index], site_language: lang, section: "selected_work" } }, activation);
   }
 
   return (
@@ -117,7 +121,7 @@ export function ProjectExplorer({ lang }: { lang: Locale }) {
             <div key={key} className="explorer-item">
               <h3 className="explorer-index-heading" style={{ "--row": index + 1 } as CSSProperties}>
                 <button ref={(node) => { buttons.current[index] = node; }} id={`project-index-${key}`} className="explorer-index" type="button"
-                  aria-expanded={active} aria-controls={`project-preview-${key}`} onClick={() => select(index)} onKeyDown={(event) => navigate(event, index)}>
+                  aria-expanded={active} aria-controls={`project-preview-${key}`} onClick={(event) => select(index, event.nativeEvent)} onKeyDown={(event) => navigate(event, index)}>
                   <span className="explorer-number">{String(index + 1).padStart(2, "0")}</span>
                   <span><strong>{project.title}</strong><small>{category}</small></span>
                 </button>
@@ -135,8 +139,14 @@ export function ProjectExplorer({ lang }: { lang: Locale }) {
                   <p className="explorer-lead">{content.lead}</p>
                   <ul className="explorer-tags" aria-label={t("Technology stack")}>{project.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>
                   <div className="explorer-links">
-                    <a className="explorer-case-link" href={projectPath(lang, key)}>{t("Explore case study")} <span aria-hidden="true">➜</span></a>
-                    {project.repository && <a href={project.repository} target="_blank" rel="noopener noreferrer">GitHub <span aria-hidden="true">➜</span></a>}
+                    <TrackedLink className="explorer-case-link" href={projectPath(lang, key)} analytics={{ name: "case_study_opened", params: { project_id: key, site_language: lang, section: "selected_work", link_location: "project_preview" } }}>
+                      {t("Explore case study")} <span aria-hidden="true">➜</span>
+                    </TrackedLink>
+                    {project.repository && (
+                      <TrackedLink href={project.repository} target="_blank" rel="noopener noreferrer" analytics={{ name: "github_clicked", params: { project_id: key, site_language: lang, section: "selected_work", link_location: "project_preview" } }}>
+                        GitHub <span aria-hidden="true">➜</span>
+                      </TrackedLink>
+                    )}
                   </div>
                 </div>
               </div>

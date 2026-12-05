@@ -6,6 +6,7 @@ import { useEffect, useRef, type CSSProperties, type Ref } from "react";
 import { projectPath, projects, translate, type Locale } from "@/lib/portfolio/content";
 import { toolkitDomains, type Technology, type ToolkitDomain } from "@/lib/portfolio/toolkit";
 import { usePreferences } from "./preferences";
+import { TrackedLink } from "./tracked-link";
 
 const domainIcons = {
   backend: Server,
@@ -31,7 +32,7 @@ function positionEvidence(details: HTMLDetailsElement) {
 }
 
 function TechnologyLabel({ technology, lang }: { technology: Technology; lang: Locale }) {
-  const { name, icon, projects: associations } = technology;
+  const { id, name, icon, projects: associations } = technology;
   const hoverTimer = useRef<number>(undefined);
 
   useEffect(() => () => window.clearTimeout(hoverTimer.current), []);
@@ -100,7 +101,15 @@ function TechnologyLabel({ technology, lang }: { technology: Technology; lang: L
           <ul>
             {associations.map((key) => (
               <li key={key}>
-                <a href={projectPath(lang, key)}>{projects[key].title}<ArrowUpRight size={13} aria-hidden="true" /></a>
+                <TrackedLink
+                  href={projectPath(lang, key)}
+                  analytics={[
+                    { name: "case_study_opened", params: { project_id: key, site_language: lang, section: "technical_toolkit", link_location: "technology_association" } },
+                    { name: "technology_project_clicked", params: { project_id: key, site_language: lang, section: "technical_toolkit", link_location: "technology_association", technology_id: id } },
+                  ]}
+                >
+                  {projects[key].title}<ArrowUpRight size={13} aria-hidden="true" />
+                </TrackedLink>
               </li>
             ))}
           </ul>

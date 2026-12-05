@@ -19,6 +19,7 @@ import { PreferencesProvider, usePreferences } from "./preferences";
 import { Icon, IconDefinitions } from "./icons";
 import { DataPulseBackground } from "./data-pulse-background";
 import { useHomeNavigation } from "./use-home-navigation";
+import { TrackedLink } from "./tracked-link";
 
 function ShellContent({
   children,
@@ -157,9 +158,10 @@ function ShellContent({
             </nav>
           </LayoutGroup>
 
-          <a
+          <TrackedLink
             className="language-toggle"
             href={otherHref}
+            analytics={{ name: "language_changed", params: { site_language: other, previous_language: lang, section: "header", link_location: "language_selector" } }}
             hrefLang={other === "pt" ? "pt-BR" : "en"}
             aria-label={langSwitchLabel}
             title={langSwitchLabel}
@@ -171,7 +173,7 @@ function ShellContent({
                 <span>{locale.toUpperCase()}</span>
               </span>
             ))}
-          </a>
+          </TrackedLink>
 
           <button
             ref={menuButtonRef}
