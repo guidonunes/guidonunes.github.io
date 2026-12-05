@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { test } from "node:test";
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
-import { JSDOM } from "jsdom";
+import { JSDOM, VirtualConsole } from "jsdom";
 import { AnalyticsConsent } from "../components/portfolio/analytics-consent.tsx";
 import { EducationSection } from "../components/portfolio/education-section.tsx";
 import { TrackedLink } from "../components/portfolio/tracked-link.tsx";
@@ -66,10 +66,14 @@ test("the analytics gate rejects unconfigured, development, test and preview con
 });
 
 test("localized opt-in, single tag, typed events, storage sync, and withdrawal", async (context) => {
+  const browserErrors = [];
+  const virtualConsole = new VirtualConsole();
+  virtualConsole.on("jsdomError", (error) => browserErrors.push(error.message));
   const dom = new JSDOM('<div id="root"></div>', {
     url: `${site}/pt/#work`,
     referrer: `${site}/projects/carbon/?secret=private#about`,
     runScripts: "dangerously",
+    virtualConsole,
   });
   const win = dom.window;
   const cleanup = installBrowser(dom);
@@ -98,7 +102,15 @@ test("localized opt-in, single tag, typed events, storage sync, and withdrawal",
     }, "Résumé"),
   )));
   const click = (selector, type = "click", button = 0) => act(async () => {
-    document.querySelector(selector).dispatchEvent(new win.MouseEvent(type, { button, bubbles: true, cancelable: true }));
+    const target = document.querySelector(selector);
+    const link = target instanceof win.HTMLAnchorElement;
+    if (link) {
+      // Let React track the click before blocking navigation in JSDOM.
+      document.addEventListener(type, (event) => event.preventDefault(), { once: true });
+    }
+    const activation = new win.MouseEvent(type, { button, bubbles: true, cancelable: true });
+    target.dispatchEvent(activation);
+    if (link) assert.equal(activation.defaultPrevented, true);
   });
   const panel = () => document.querySelector(".analytics-preferences");
   const buttons = (child) => `.analytics-actions button:${child}-child`;
@@ -207,4 +219,5 @@ test("localized opt-in, single tag, typed events, storage sync, and withdrawal",
     win.dispatchEvent(new win.StorageEvent("storage", { key: analyticsConsentKey }));
   });
   assert.equal(win[disableFlag], true);
+  assert.deepEqual(browserErrors, []);
 });

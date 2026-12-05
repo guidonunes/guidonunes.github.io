@@ -4,7 +4,7 @@ Responsive Next.js portfolio with an Obsidian and orange palette, English and Br
 
 ## Development
 
-Requires Node.js 20.9+ and npm.
+Use Node.js 24 and its bundled npm to match CI.
 
 ```bash
 npm ci
@@ -14,44 +14,56 @@ npm run dev
 Create and validate the GitHub Pages export:
 
 ```bash
+npm run lint
 npm run build
 npm test
 ```
 
 `next build` checks TypeScript and writes the static site to `out/`. The export test requires that build output. All pages are generated at build time; no application server is required by the published site.
 
+Preview the exported site with `python3 -m http.server 4173 --bind 127.0.0.1 --directory out`.
+
 ## Routes and structure
 
 - `/` and `/pt/`: localized portfolio home pages.
 - `/projects/{p1grid,carbon,aguia,dca}/` and `/pt/projects/{slug}/`: case studies.
 - `app/(en)/` and `app/(pt)/pt/`: route groups with correctly localized HTML documents and metadata.
-- `components/portfolio/`: React UI, native Canvas sculpture, dialogs, and shared preferences.
+- `components/portfolio/` contains the React UI, Data Pulse, case-study dialogs, and shared preferences.
 - `content/projects.json`: localized project details, contributions, decisions, outcomes, and evidence links.
 - `content/pt.json`: Portuguese translations for the home page and controls.
-- `lib/portfolio/`: route helpers, metadata, and progressive section/disclosure motion.
+- `lib/portfolio/` contains route helpers, metadata, analytics, and portfolio content models.
 - `public/assets/`: responsive architecture diagrams, real CarbonHunter pipeline evidence, and social cards.
 - `app/globals.css`: responsive styling and Obsidian design tokens.
 
-Project names and “case study” links open complete pages. Project artwork opens a quick-view dialog with a full-page link. The language switch preserves the project being viewed. Static text, case-study links, and résumé downloads work without JavaScript.
+The Project Explorer selects a preview, and each case-study link opens a complete page. The language switch preserves the current project or homepage section. Static text, case-study links, and résumé links are available without JavaScript.
 
 ## Preferences and accessibility
 
-Operating-system reduced motion takes precedence, and the sculpture's pause control cannot override it. Canvas rendering stops offscreen and in background tabs; narrower screens use fewer particles.
+Data Pulse respects operating-system reduced motion and pauses offscreen and in background tabs. The mobile pulse uses fewer animated trail segments.
 
-Navigation becomes a bottom dock below 900 px. Native dialogs support Escape and return focus to their trigger. Details/summary remains usable without animation support. View Transitions have a Web Animations fallback, and section navigation moves keyboard focus to the destination.
+Navigation uses a compact header menu at 800 px and below. Native case-study dialogs support Escape and return focus to their trigger. Disclosure controls remain usable with reduced motion. Native anchors move keyboard focus to section destinations.
 
 ## Deployment and review
 
-Pull requests targeting `master` run the production build and tests. The deployment job is skipped for pull requests. Merging into `master` triggers the existing GitHub Pages deployment of `out/`.
+Pull requests targeting `master` run the clean install, lint, production build, and tests. A successful push build on `master` uploads `out/` and triggers the GitHub Pages deployment. The build job has repository read access. The deploy job has the Pages and OIDC permissions required to publish.
+
+The [Phase 1 engineering audit](docs/phase-1-engineering-audit.md) records the workflow and dependency updates, browser checks, and remaining release checks.
 
 Canonical, alternate-language, sitemap, and social URLs use `https://guidonunes.github.io`, configured in `lib/portfolio/content.ts`. If the production domain changes, update that value. `trailingSlash: true` generates directory/index.html routes suitable for direct GitHub Pages requests.
 
 Review checklist before merging:
 
 - Desktop and mobile layouts in both languages, including 320 px and 200% zoom.
-- Keyboard navigation, dialog focus, and the mobile dock.
+- Keyboard navigation, dialog focus, and the mobile header menu.
 - Motion preferences, rapid disclosure toggles, and section transitions on a real browser.
 - Direct project URLs, back/forward navigation, copy actions, and résumé downloads.
+
+### Restore a known-good deployment
+
+1. Open **Deployments → github-pages** in the repository. Find the last deployment marked successful that behaved as expected. Record its commit SHA and confirm the corresponding deploy job succeeded. [GitHub deployment history](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/view-deployment-history)
+2. Start a revert branch from current `master`. Revert the problematic PR with GitHub's **Revert** action, or use `git revert <bad-commit>` for a regular or squash commit. For a merge commit, verify the first parent is `master` before using `git revert -m 1 <merge-commit>`. If several releases contributed to the regression, review the changes against the known-good SHA and revert them newest first as needed. Retain independent security fixes and the current publishing workflow wherever possible. [Reverting a pull request](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/incorporating-changes-from-a-pull-request/reverting-a-pull-request)
+3. Open the revert PR against `master`. Review the diff and wait for the build checks. Merging creates a new push and builds a replacement Pages artifact with the current workflow and repository variables.
+4. Confirm the new deployment succeeded in the `github-pages` environment and corresponds to the revert commit. Open the published URL in a fresh browser and check both locales, a project route, both résumé PDFs, and analytics opt-in and withdrawal. Recheck the original regression on the live URL.
 
 ## Content provenance
 
@@ -61,9 +73,9 @@ Résumé links use `/resume-en.pdf` on English pages and `/resume-pt.pdf` on Por
 
 ## Validation scope
 
-`npm test` checks all ten exported portfolio routes, links/assets, locale counterparts, metadata, sitemap, and DOM-based React interactions in both languages. Interaction tests run under React Strict Mode and cover effect cleanup, filters, dialogs, focus restoration, copy links, navigation, and reduced motion.
+`npm test` checks all ten exported portfolio routes, links and assets, locale counterparts, metadata, sitemap, and localized PDFs. DOM tests cover keyboard project selection, the mobile menu, Toolkit disclosure, reduced motion, and GA4 initialization, consent, withdrawal, and selected payloads.
 
-The DOM test environment mocks Canvas, geometry, native dialogs, and animation APIs. It verifies application behavior, not actual browser rendering, screen-reader output, physical devices, or Core Web Vitals. Those require the real-browser review above.
+The DOM test environment uses mocked geometry and browser APIs. Real-browser review covers scroll-based navigation, focus in case-study dialogs, rendering, and performance on physical devices.
 
 ## Google Analytics 4
 

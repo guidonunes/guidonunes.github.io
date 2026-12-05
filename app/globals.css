@@ -27,7 +27,6 @@
   --glow-1: rgba(249, 115, 22, 0.24);
   --glow-2: rgba(234, 88, 12, 0.16);
   --grid-line: rgba(255, 255, 255, 0.032);
-  --status-dot: #fb923c;
   color-scheme: dark;
 }
 
@@ -645,32 +644,6 @@ svg {
   flex-direction: column;
   align-items: center;
   text-align: center;
-}
-
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 7px 15px;
-  border-radius: 999px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  font-family: var(--font-mono);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  color: var(--text-secondary);
-}
-
-.status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--status-dot);
-  box-shadow: 0 0 10px var(--status-dot);
-  flex-shrink: 0;
 }
 
 .hero-headline {
