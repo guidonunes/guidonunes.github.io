@@ -644,6 +644,12 @@ html[lang="pt-BR"] .hero-headline {
   border-color: var(--border-strong);
 }
 
+.hero-links,
+.contact-links {
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
 .hero-links {
   margin-top: 34px;
   display: inline-flex;
@@ -651,11 +657,10 @@ html[lang="pt-BR"] .hero-headline {
   align-items: center;
   justify-content: center;
   gap: 8px 14px;
-  font-size: 13.5px;
-  color: var(--text-muted);
 }
 
-.hero-links a {
+.hero-links a,
+.contact-links a {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -664,7 +669,8 @@ html[lang="pt-BR"] .hero-headline {
   transition: color 160ms var(--ease);
 }
 
-.hero-links a:hover {
+.hero-links a:hover,
+.contact-links a:is(:hover, :focus-visible) {
   color: var(--accent-1);
 }
 
@@ -2593,40 +2599,25 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 }
 
 .contact-actions {
-  gap: 8px clamp(20px, 3vw, 32px);
+  gap: 12px;
   margin-top: clamp(22px, 3vw, 32px);
 }
 
 .contact-links {
-  gap: 0 clamp(18px, 3vw, 30px);
+  gap: 0 14px;
   margin: clamp(18px, 2.5vw, 28px) 0 0;
   padding: 0;
   list-style: none;
 }
 
-.contact-primary,
-.contact-text-link,
+.contact-links a { min-height: 44px; }
+
 .footer-top {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
   gap: 7px;
 }
-
-.contact-primary {
-  min-height: 48px;
-  gap: 10px;
-  padding: 10px 17px;
-  border: 1px solid transparent;
-  border-radius: 10px;
-  background: var(--accent-1);
-  color: var(--btn-primary-text);
-  font-size: 14px;
-  font-weight: 600;
-}
-
-.contact-text-link { font-size: 14px; color: var(--text-muted); }
-.contact-resume { font-weight: 600; color: var(--text-secondary); }
 
 .site-footer {
   display: flex;
@@ -2642,22 +2633,15 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 .site-footer small,
 .footer-top { font-size: 13px; }
 
-.contact-primary:is(:hover, :focus-visible) { background: var(--accent-2); }
-:is(.contact-text-link, .footer-top):is(:hover, :focus-visible) { color: var(--text); }
-.contact-text-link:is(:hover, :focus-visible) :is(.contact-link-icon, .contact-arrow),
+.footer-top:is(:hover, :focus-visible) { color: var(--text); }
 .footer-top:is(:hover, :focus-visible) svg { color: var(--accent-1); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .contact-primary { transition: background-color 200ms var(--ease); }
-  :is(.contact-text-link, .footer-top) { transition: color 220ms var(--ease); }
-  .contact-link-icon { transition: color 220ms var(--ease); }
-  .contact-arrow,
+  .footer-top { transition: color 220ms var(--ease); }
   .footer-top svg { transition: color 220ms var(--ease), transform 240ms var(--ease); }
-  :is(.contact-primary, .contact-text-link):focus-visible .contact-arrow { transform: translate(2px, -2px); }
   .footer-top:focus-visible svg { transform: translateY(-2px); }
 
   @media (any-hover: hover) {
-    :is(.contact-primary, .contact-text-link):hover .contact-arrow { transform: translate(2px, -2px); }
     .footer-top:hover svg { transform: translateY(-2px); }
   }
 
@@ -2682,8 +2666,12 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 
 @media (forced-colors: active) {
   .contact-atmosphere { display: none; }
-  .contact-primary { border-color: ButtonText; }
-  .contact-text-link,
+  .contact-actions a { border: 1px solid ButtonText; }
+  .contact-links a,
   .footer-top { text-decoration: underline; }
   .site-footer { border-color: CanvasText; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-actions a:hover { transform: none; }
 }

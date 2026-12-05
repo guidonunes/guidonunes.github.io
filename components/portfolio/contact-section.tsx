@@ -1,13 +1,13 @@
 "use client";
 
-import { ArrowUpRight, Github, Linkedin, Mail } from "lucide-react";
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { contactLinks, resumePath, translate, type Locale } from "@/lib/portfolio/content";
 
 const professionalLinks = [
-  { label: "GitHub", href: contactLinks.github, icon: Github },
-  { label: "LinkedIn", href: contactLinks.linkedin, icon: Linkedin },
-  { label: "Email", href: contactLinks.email, icon: Mail },
+  { label: "GitHub", href: contactLinks.github, icon: "/assets/brands/github-white.svg" },
+  { label: "LinkedIn", href: contactLinks.linkedin, icon: "/assets/brands/linkedin-white.png" },
+  { label: "Email", href: contactLinks.email, icon: "/assets/brands/gmail.svg" },
 ] as const;
 
 export function ContactSection({ lang }: { lang: Locale }) {
@@ -53,12 +53,11 @@ export function ContactSection({ lang }: { lang: Locale }) {
         {t("Open to software engineering opportunities, technical conversations and collaboration.")}
       </p>
       <div className="contact-actions">
-        <a className="contact-primary" href={contactLinks.email}>
+        <a className="btn-primary contact-primary" href={contactLinks.email}>
           {t("Get in touch")}
-          
         </a>
         <a
-          className="contact-text-link contact-resume resume-link"
+          className="btn-secondary contact-resume resume-link"
           href={resumePath(lang)}
           target="_blank"
           rel="noopener noreferrer"
@@ -69,15 +68,22 @@ export function ContactSection({ lang }: { lang: Locale }) {
       </div>
       <nav aria-label={t("Professional links")}>
         <ul className="contact-links" role="list">
-          {professionalLinks.map(({ label, href, icon: Icon }) => (
+          {professionalLinks.map(({ label, href, icon }) => (
             <li key={label}>
               <a
-                className="contact-text-link"
                 href={href}
                 target={label === "Email" ? undefined : "_blank"}
                 rel={label === "Email" ? undefined : "noopener noreferrer"}
               >
-                <Icon className="contact-link-icon" size={17} aria-hidden="true" />
+                <Image
+                  className={label === "Email" ? "social-brand-icon gmail-brand-icon" : "social-brand-icon"}
+                  src={icon}
+                  alt=""
+                  aria-hidden="true"
+                  width={18}
+                  height={18}
+                  unoptimized
+                />
                 {t(label)}
               </a>
             </li>

@@ -87,8 +87,8 @@ for (const [path, document] of documents)
       const contact = education.nextElementSibling;
       assert.equal(contact.id, "contact");
       assert.equal(contact.nextElementSibling, null);
-      assert.equal(contact.querySelector("h2").textContent, pt ? "Aberto a novos desafios." : "Open to new challenges.");
-      assert.equal(contact.querySelector(".contact-heading-accent").textContent, pt ? "desafios." : "challenges.");
+      assert.equal(contact.querySelector("h2").textContent, pt ? "Aberto a novos desafios" : "Open to new challenges");
+      assert.equal(contact.querySelector(".contact-heading-accent").textContent, pt ? "desafios" : "challenges");
       assert.equal(contact.querySelector(".contact-primary").textContent, pt ? "Entre em contato" : "Get in touch");
       assert.equal(contact.querySelector(".contact-primary").getAttribute("href"), document.querySelector('.hero-links a[href^="mailto:"]').getAttribute("href"));
       assert.equal(contact.querySelector(".contact-resume").getAttribute("href"), "/resume.pdf");
