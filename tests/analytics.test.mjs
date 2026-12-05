@@ -102,13 +102,20 @@ test("localized opt-in, single tag, typed events, storage sync, and withdrawal",
   });
   const panel = () => document.querySelector(".analytics-preferences");
   const buttons = (child) => `.analytics-actions button:${child}-child`;
+  const panelCopy = () => [...panel().querySelectorAll("h2, p, button")].map((node) => node.textContent);
   const queue = (kind) => (win.dataLayer ?? []).map((command) => Array.from(command)).filter(([name]) => name === kind);
   const tag = () => document.querySelector(`script[src="${tagSrc}"]`);
   const disableFlag = `ga-disable-${gaId}`;
 
   dom.reconfigure({ url: `${site}/pt/?email=private#work` });
   await render("pt");
-  assert.equal(panel().querySelector("h2").textContent, "Análise de uso opcional");
+  assert.deepEqual(panelCopy(), [
+    "Preferências de privacidade",
+    "Esta página utiliza cookies opcionais de análise para compreender as interações dos visitantes. Você pode alterar suas preferências a qualquer momento.",
+    "Recusar",
+    "Aceitar cookies de análise",
+  ]);
+  assert.equal(new URL(panel().querySelector("a").href).searchParams.get("hl"), "pt-BR");
   await click(buttons("last"));
   assert.equal(win.localStorage.getItem(analyticsConsentKey), "accepted");
   assert.equal(tag(), null, "query-bearing landings stay untracked");
@@ -119,11 +126,20 @@ test("localized opt-in, single tag, typed events, storage sync, and withdrawal",
   assert.equal(win.localStorage.getItem(analyticsConsentKey), "declined");
   assert.equal(win.dataLayer, undefined);
   assert.equal(panel().hidden, true);
+  assert.equal(panel().hasAttribute("inert"), true);
 
   dom.reconfigure({ url: `${site}/pt/#work` });
   await render("en");
   await click(".footer-analytics");
-  assert.equal(panel().querySelector("h2").textContent, "Optional analytics");
+  assert.deepEqual(panelCopy(), [
+    "Privacy preferences",
+    "This page uses optional analytics cookies to understand visitor engagement. You can change your preferences at any time.",
+    "Decline",
+    "Accept analytics",
+  ]);
+  assert.equal(new URL(panel().querySelector("a").href).searchParams.get("hl"), "en");
+  assert.equal(panel().hasAttribute("inert"), false);
+  assert.equal(document.querySelector(buttons("first")).getAttribute("aria-pressed"), "true");
   assert.equal(document.activeElement, panel());
   await click(buttons("last"));
   assert.equal(document.activeElement, document.querySelector(".footer-analytics"));

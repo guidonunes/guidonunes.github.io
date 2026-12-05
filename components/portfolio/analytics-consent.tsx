@@ -15,23 +15,19 @@ import type { Locale } from "@/lib/portfolio/content";
 const copy = {
   en: {
     settings: "Analytics preferences",
-    heading: "Optional analytics",
-    description: "With your permission, Google Analytics uses cookies to measure page visits and interactions with projects and professional links. You can change or withdraw your choice in the footer.",
-    details: "How Google uses this data",
-    allow: "Allow analytics",
-    decline: "Decline analytics",
-    accepted: "Analytics is allowed.",
-    declined: "Analytics is off.",
+    heading: "Privacy preferences",
+    description: "This page uses optional analytics cookies to understand visitor engagement. You can change your preferences at any time.",
+    details: "Google privacy information",
+    allow: "Accept analytics",
+    decline: "Decline",
   },
   pt: {
     settings: "Preferências de análise",
-    heading: "Análise de uso opcional",
-    description: "Com sua permissão, o Google Analytics usa cookies para medir visitas e interações com projetos e links profissionais. Você pode alterar sua escolha ou retirar seu consentimento no rodapé.",
-    details: "Como o Google usa esses dados",
-    allow: "Permitir análise",
-    decline: "Recusar análise",
-    accepted: "A análise de uso está permitida.",
-    declined: "A análise de uso está desativada.",
+    heading: "Preferências de privacidade",
+    description: "Esta página utiliza cookies opcionais de análise para compreender as interações dos visitantes. Você pode alterar suas preferências a qualquer momento.",
+    details: "Informações de privacidade do Google",
+    allow: "Aceitar cookies de análise",
+    decline: "Recusar",
   },
 };
 
@@ -76,8 +72,10 @@ export function AnalyticsConsent({ lang }: { lang: Locale }) {
         id="analytics-preferences"
         ref={panel}
         aria-labelledby="analytics-preferences-title"
+        aria-describedby="analytics-preferences-description"
         tabIndex={-1}
         hidden={!open}
+        inert={!open}
         onKeyDown={(event) => {
           if (event.key !== "Escape" || !editing || !state.choice) return;
           setEditing(false);
@@ -85,7 +83,7 @@ export function AnalyticsConsent({ lang }: { lang: Locale }) {
         }}
       >
         <h2 id="analytics-preferences-title">{text.heading}</h2>
-        <p>{text.description}</p>
+        <p id="analytics-preferences-description">{text.description}</p>
         <a
           href={lang === "pt"
             ? "https://policies.google.com/technologies/partner-sites?hl=pt-BR"
@@ -95,10 +93,9 @@ export function AnalyticsConsent({ lang }: { lang: Locale }) {
         >
           {text.details}
         </a>
-        {state.choice && <p className="analytics-status">{text[state.choice]}</p>}
         <div className="analytics-actions">
-          <button type="button" onClick={() => choose("declined")}>{text.decline}</button>
-          <button type="button" onClick={() => choose("accepted")}>{text.allow}</button>
+          <button type="button" aria-pressed={state.choice === "declined"} onClick={() => choose("declined")}>{text.decline}</button>
+          <button type="button" aria-pressed={state.choice === "accepted"} onClick={() => choose("accepted")}>{text.allow}</button>
         </div>
       </section>}
       {state?.loadTag && <GoogleAnalytics gaId={state.gaId} />}
