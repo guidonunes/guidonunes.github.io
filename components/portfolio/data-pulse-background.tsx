@@ -34,6 +34,7 @@ export function DataPulseBackground() {
     const groups = Array.from(root.querySelectorAll<SVGGElement>(".data-pulse-route"));
     const finePointer = matchMedia("(any-hover: hover) and (any-pointer: fine)");
     let frame = 0;
+    let inView = true;
     let pointer: { x: number; y: number } | null = null;
     let routes: number[][][] = [];
 
@@ -78,31 +79,39 @@ export function DataPulseBackground() {
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(illuminate); };
     const onPointer = (event: PointerEvent) => {
-      if (!finePointer.matches || event.pointerType === "touch") return;
+      if (!inView || !finePointer.matches || event.pointerType === "touch") return;
       const bounds = grid.getBoundingClientRect();
       pointer = { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
       schedule();
     };
     const clear = () => { pointer = null; schedule(); };
-    const onVisibility = () => {
-      root.style.setProperty("--pulse-play-state", document.hidden ? "paused" : "running");
-      if (document.hidden) clear();
+    const updatePlayback = () => {
+      const running = inView && !document.hidden;
+      root.style.setProperty("--pulse-play-state", running ? "running" : "paused");
+      if (!running) clear();
     };
     layout();
+    updatePlayback();
     const observer = new ResizeObserver(layout);
     observer.observe(grid);
+    const visibility = typeof IntersectionObserver === "undefined" ? null : new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      updatePlayback();
+    });
+    visibility?.observe(grid);
     document.addEventListener("pointermove", onPointer, { passive: true });
     document.documentElement.addEventListener("pointerleave", clear);
     window.addEventListener("blur", clear);
-    document.addEventListener("visibilitychange", onVisibility);
+    document.addEventListener("visibilitychange", updatePlayback);
     finePointer.addEventListener("change", clear);
     return () => {
       observer.disconnect();
+      visibility?.disconnect();
       cancelAnimationFrame(frame);
       document.removeEventListener("pointermove", onPointer);
       document.documentElement.removeEventListener("pointerleave", clear);
       window.removeEventListener("blur", clear);
-      document.removeEventListener("visibilitychange", onVisibility);
+      document.removeEventListener("visibilitychange", updatePlayback);
       finePointer.removeEventListener("change", clear);
       root.style.setProperty("--network-hover", "0");
     };

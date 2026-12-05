@@ -8,8 +8,7 @@ import { EducationSection } from "./education-section";
 import { ContactSection } from "./contact-section";
 import { TrackedLink } from "./tracked-link";
 
-// Local, unmodified brand assets from brand.github.com/foundations/logo,
-// brand.linkedin.com/downloads, and workspace.google.com/products/gmail/.
+// Local brand assets from GitHub, LinkedIn and Google Workspace.
 export function Home({ lang }: { lang: Locale }) {
   const t = (value: string) => translate(lang, value);
 
@@ -74,7 +73,7 @@ export function Home({ lang }: { lang: Locale }) {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <Image className="social-brand-icon" src="/assets/brands/linkedin-white.png" alt="" aria-hidden="true" width={18} height={18} unoptimized />
+            <Image className="social-brand-icon" src="/assets/brands/linkedin-white.webp" alt="" aria-hidden="true" width={18} height={18} unoptimized />
             {"LinkedIn"}
           </TrackedLink>
           <span className="link-sep" aria-hidden="true">

@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { resumePath, translate, type Locale } from "@/lib/portfolio/content";
@@ -75,14 +74,18 @@ export function AboutSection({ lang }: { lang: Locale }) {
       <div className="about-intro">
         <figure className="about-portrait" data-about-reveal>
           <div className="about-portrait-media">
-            <Image
+            {/* The static export ships the available sizes as pre-encoded WebP files. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
               className="about-photo"
-              src="/about-photo.png"
+              src="/assets/about-640.webp"
+              srcSet="/assets/about-640.webp 640w, /assets/about-1071.webp 1071w"
+              sizes="auto, (max-width: 820px) min(285px, calc(100vw - 40px)), 355px"
               width={1071}
               height={1469}
               alt={t("Portrait of Guilherme Nunes")}
               loading="lazy"
-              unoptimized
+              decoding="async"
               onError={(event) => { event.currentTarget.hidden = true; }}
             />
           </div>

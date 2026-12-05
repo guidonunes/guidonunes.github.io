@@ -26,6 +26,7 @@ for (const [path, document] of documents)
     assert.equal(document.querySelector('meta[name="referrer"]').content, "strict-origin-when-cross-origin");
     assert.equal(document.querySelector('script[src*="googletagmanager.com/gtag/"]'), null);
     assert.equal(document.querySelector(".analytics-preferences"), null);
+    assert.equal(document.querySelector('link[href*="fonts.googleapis.com"], link[href*="fonts.gstatic.com"]'), null);
     assert.equal(document.querySelector(".theme-toggle"), null);
     assert.equal(document.querySelectorAll("h1").length, 1);
     assert.equal(
@@ -51,6 +52,7 @@ for (const [path, document] of documents)
     const homepage = path === home;
     assert.equal(Boolean(document.querySelector(".data-pulse-background")), homepage);
     const header = document.querySelector(".site-header");
+    assert.equal(header.querySelector(".brand img").getAttribute("src"), "/assets/brands/logo-128.webp");
     const idsInOrder = ["work", "about", "toolkit", "education", "contact"];
     const labels = pt ? ["Projetos", "Sobre", "Stack", "Formação", "Contato"] : ["Work", "About", "Stack", "Education", "Contact"];
     for (const nav of header.querySelectorAll("nav")) {
@@ -146,11 +148,12 @@ for (const [path, document] of documents)
         ["about-copy", "about-journey", "about-resume"],
       );
       const portrait = document.querySelector("#about img");
-      assert.equal(portrait.getAttribute("src"), "/about-photo.png");
+      assert.equal(portrait.getAttribute("src"), "/assets/about-640.webp");
       assert.equal(portrait.getAttribute("loading"), "lazy");
-      const png = readFileSync(join(output, "about-photo.png"));
-      assert.equal(portrait.width, png.readUInt32BE(16));
-      assert.equal(portrait.height, png.readUInt32BE(20));
+      assert.equal(portrait.width, 1071);
+      assert.equal(portrait.height, 1469);
+      assert.deepEqual(portrait.getAttribute("srcset").split(", "), ["/assets/about-640.webp 640w", "/assets/about-1071.webp 1071w"]);
+      assert(existsSync(join(output, "assets/about-1071.webp")));
       assert.equal(document.querySelector("#about .resume-link").getAttribute("href"), "/resume.pdf");
       assert.equal(document.querySelectorAll(".about-principles > li").length, 3);
       assert.equal(document.querySelector(".about-principles > li:last-child h4").textContent,

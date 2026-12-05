@@ -7,7 +7,7 @@ import { TrackedLink } from "./tracked-link";
 
 const professionalLinks = [
   { label: "GitHub", href: contactLinks.github, icon: "/assets/brands/github-white.svg", event: "github_clicked" },
-  { label: "LinkedIn", href: contactLinks.linkedin, icon: "/assets/brands/linkedin-white.png", event: "linkedin_clicked" },
+  { label: "LinkedIn", href: contactLinks.linkedin, icon: "/assets/brands/linkedin-white.webp", event: "linkedin_clicked" },
   { label: "Email", href: contactLinks.email, icon: "/assets/brands/gmail.svg", event: "email_clicked" },
 ] as const;
 
