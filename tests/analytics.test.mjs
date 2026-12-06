@@ -52,6 +52,8 @@ test("the analytics gate rejects unconfigured, development, test and preview con
     ["test", gaId, site],
     ["production", gaId, "http://localhost:4173"],
     ["production", gaId, `${site}/404.html`],
+    ["production", gaId, `${site}/privacy/`],
+    ["production", gaId, `${site}/pt/privacy/`],
   ]) {
     process.env.NODE_ENV = environment;
     process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = id;
@@ -127,7 +129,7 @@ test("localized opt-in, single tag, typed events, storage sync, and withdrawal",
     "Recusar",
     "Aceitar cookies de análise",
   ]);
-  assert.equal(new URL(panel().querySelector("a").href).searchParams.get("hl"), "pt-BR");
+  assert.equal(panel().querySelector("a").getAttribute("href"), "/pt/privacy/");
   await click(buttons("last"));
   assert.equal(win.localStorage.getItem(analyticsConsentKey), "accepted");
   assert.equal(tag(), null, "query-bearing landings stay untracked");
@@ -149,7 +151,7 @@ test("localized opt-in, single tag, typed events, storage sync, and withdrawal",
     "Decline",
     "Accept analytics",
   ]);
-  assert.equal(new URL(panel().querySelector("a").href).searchParams.get("hl"), "en");
+  assert.equal(panel().querySelector("a").getAttribute("href"), "/privacy/");
   assert.equal(panel().hasAttribute("inert"), false);
   assert.equal(document.querySelector(buttons("first")).getAttribute("aria-pressed"), "true");
   assert.equal(document.activeElement, panel());

@@ -15,6 +15,7 @@ export const homePath = (lang: Locale) => (lang === "pt" ? "/pt/" : "/");
 export const projectPath = (lang: Locale, key: ProjectKey) =>
   `${homePath(lang)}projects/${key}/`;
 export const resumePath = (lang: Locale) => `/resume-${lang}.pdf`;
+export const privacyPath = (lang: Locale) => `${homePath(lang)}privacy/`;
 export const translate = (lang: Locale, value: string) =>
   lang === "pt"
     ? ((portuguese as Record<string, string>)[value] ?? value)

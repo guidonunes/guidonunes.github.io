@@ -256,6 +256,21 @@ test("the static export serves both localized résumé PDFs as supplied", () => 
     assert.deepEqual(pdf, readFileSync(new URL(`../public/${name}`, import.meta.url)));
   }
 });
+test("localized privacy notices are available as static, untracked destinations", () => {
+  for (const [locale, path, home, title, days] of [
+    ["en", "/privacy/", "/", "Analytics privacy notice", "180 days"],
+    ["pt-BR", "/pt/privacy/", "/pt/", "Aviso de privacidade sobre análise de uso", "180 dias"],
+  ]) {
+    const document = new JSDOM(readFileSync(join(output, path, "index.html"), "utf8")).window.document;
+    assert.equal(document.documentElement.lang, locale);
+    assert.equal(document.querySelector("h1").textContent, title);
+    assert.equal(new URL(document.querySelector('link[rel="canonical"]').href).pathname, path);
+    assert.equal(document.querySelector("main a").getAttribute("href"), `${home}#contact`);
+    assert.equal(new URL(document.querySelector('main a[href^="https://policies.google.com/"]').href).searchParams.get("hl"), locale);
+    assert(document.querySelector("main").textContent.includes(days));
+    assert.equal(document.querySelector('script[src*="googletagmanager.com"], .analytics-preferences'), null);
+  }
+});
 test("sitemap covers all ten routes and robots uses the production origin", () => {
   const map = readFileSync(join(output, "sitemap.xml"), "utf8");
   for (const path of paths)

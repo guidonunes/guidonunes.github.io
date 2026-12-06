@@ -2732,6 +2732,17 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 .footer-analytics:is(:hover, :focus-visible) { color: var(--text); }
 .footer-analytics:disabled { visibility: hidden; }
 
+.privacy-notice { max-width: 72ch; }
+.privacy-notice .case-section { margin-top: 32px; }
+.privacy-notice .case-section p { color: var(--text-secondary); line-height: 1.7; }
+.privacy-notice .case-section p + p { margin-top: 12px; }
+.privacy-notice .case-section a {
+  display: inline-block;
+  margin-top: 12px;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
 .analytics-preferences {
   --consent-margin: 24px;
   --consent-right: max(var(--consent-margin), env(safe-area-inset-right, 0px));

@@ -10,14 +10,14 @@ import {
   subscribeAnalytics,
   type ConsentChoice,
 } from "@/lib/portfolio/analytics";
-import type { Locale } from "@/lib/portfolio/content";
+import { privacyPath, type Locale } from "@/lib/portfolio/content";
 
 const copy = {
   en: {
     settings: "Analytics preferences",
     heading: "Privacy preferences",
     description: "This page uses optional analytics cookies to understand visitor engagement. You can change your preferences at any time.",
-    details: "Google privacy information",
+    details: "Privacy information",
     allow: "Accept analytics",
     decline: "Decline",
   },
@@ -25,7 +25,7 @@ const copy = {
     settings: "Preferências de análise",
     heading: "Preferências de privacidade",
     description: "Esta página utiliza cookies opcionais de análise para compreender as interações dos visitantes. Você pode alterar suas preferências a qualquer momento.",
-    details: "Informações de privacidade do Google",
+    details: "Informações de privacidade",
     allow: "Aceitar cookies de análise",
     decline: "Recusar",
   },
@@ -85,9 +85,7 @@ export function AnalyticsConsent({ lang }: { lang: Locale }) {
         <h2 id="analytics-preferences-title">{text.heading}</h2>
         <p id="analytics-preferences-description">{text.description}</p>
         <a
-          href={lang === "pt"
-            ? "https://policies.google.com/technologies/partner-sites?hl=pt-BR"
-            : "https://policies.google.com/technologies/partner-sites?hl=en"}
+          href={privacyPath(lang)}
           target="_blank"
           rel="noopener noreferrer"
         >
