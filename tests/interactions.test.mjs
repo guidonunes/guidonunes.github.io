@@ -5,12 +5,14 @@ import { createRoot } from "react-dom/client";
 import { JSDOM } from "jsdom";
 import { Shell } from "../components/portfolio/shell.tsx";
 import { Home } from "../components/portfolio/home.tsx";
+import { CaseChapters } from "../components/portfolio/case-chapters.tsx";
 
 async function mount({
   lang = "en",
   reduced = false,
   userOff = false,
   fine = false,
+  content,
 } = {}) {
   const dom = new JSDOM(
     '<!doctype html><html data-motion="on"><head></head><body><div id="root"></div></body></html>',
@@ -133,8 +135,8 @@ async function mount({
         null,
         React.createElement(
           Shell,
-          { lang },
-          React.createElement(Home, { lang }),
+          { lang, projectKey: content ? "carbon" : undefined },
+          content ?? React.createElement(Home, { lang }),
         ),
       ),
     );
@@ -154,6 +156,13 @@ async function mount({
   };
   return {
     click,
+    async renderFrame() {
+      await act(async () => {
+        const queued = [...frames.values()];
+        frames.clear();
+        for (const frame of queued) frame(performance.now());
+      });
+    },
     media,
     get clipboard() {
       return clipboard;
@@ -176,6 +185,44 @@ async function mount({
     },
   };
 }
+
+test("case chapters reconcile with the reading position after fragment navigation settles", async () => {
+  const chapters = ["overview", "architecture", "delivery"].map((id) => ({ id, label: id }));
+  const content = React.createElement(React.Fragment, null,
+    React.createElement(CaseChapters, { chapters, label: "On this page" }),
+    ...chapters.map(({ id }) => React.createElement("section", { key: id, id, style: { scrollMarginTop: "100px" } })),
+  );
+  const app = await mount({ content });
+  try {
+    Object.defineProperty(document.documentElement, "scrollHeight", { value: 2400 });
+    for (const [id, top] of [["overview", -600], ["architecture", -200], ["delivery", 100]]) {
+      document.getElementById(id).getBoundingClientRect = () => ({ top });
+    }
+    const current = () => document.querySelector(".case-chapters-desktop [aria-current]").hash;
+    const fragment = async (hash) => {
+      await act(async () => {
+        history.replaceState(null, "", hash);
+        window.dispatchEvent(new window.HashChangeEvent("hashchange"));
+      });
+    };
+
+    // History can restore a reading position different from the anchor in the URL.
+    await fragment("#architecture");
+    assert.equal(current(), "#architecture");
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 180)));
+    await app.renderFrame();
+    assert.equal(current(), "#delivery");
+
+    await fragment("#delivery");
+    document.getElementById("architecture").getBoundingClientRect = () => ({ top: 640 });
+    document.getElementById("delivery").getBoundingClientRect = () => ({ top: 1000 });
+    await fragment("#top");
+    await app.renderFrame();
+    assert.equal(current(), "#overview");
+  } finally {
+    await app.unmount();
+  }
+});
 
 for (const lang of ["en", "pt"])
   test(`${lang}: project explorer homepage, controls and animation cleanup`, async () => {
@@ -228,6 +275,23 @@ for (const lang of ["en", "pt"])
     assert.equal(app.frames, 0, "reduced motion cancels pending interaction");
     await app.unmount();
   });
+
+test("rapid project selections commit the final activation", async () => {
+  const app = await mount({ lang: "pt" });
+  try {
+    const selectedProject = () => document.querySelector('.explorer-index[aria-expanded="true"]').id;
+    const startingProject = selectedProject();
+    await act(async () => {
+      document.getElementById("project-index-aguia").click();
+      document.getElementById("project-index-dca").click();
+      document.getElementById(startingProject).click();
+    });
+    assert.equal(selectedProject(), startingProject);
+    assert.equal(document.querySelectorAll(".explorer-preview.is-selected:not([inert])").length, 1);
+  } finally {
+    await app.unmount();
+  }
+});
 
 test("toolkit project disclosures dismiss and restore keyboard focus", async () => {
   const app = await mount();

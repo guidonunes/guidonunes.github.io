@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { JSDOM } from "jsdom";
+import { toolkitDomains } from "../lib/portfolio/toolkit.ts";
 const output = resolve("out");
 const keys = ["p1grid", "carbon", "aguia", "dca"];
 const paths = [
@@ -37,6 +38,11 @@ for (const [path, document] of documents)
       document.querySelector('meta[property="og:url"]').content,
       "https://guidonunes.github.io" + path,
     );
+    assert.equal(document.querySelector('meta[property="og:locale"]').content, pt ? "pt_BR" : "en_US");
+    const englishPath = pt ? path.replace("/pt/", "/") : path;
+    const alternates = new Map([...document.querySelectorAll('link[rel="alternate"][hreflang]')]
+      .map((link) => [link.hreflang, new URL(link.href).pathname]));
+    assert.deepEqual(alternates, new Map([["en", englishPath], ["pt-BR", `/pt${englishPath}`], ["x-default", englishPath]]));
     assert(
       document
         .querySelector('meta[property="og:image"]')
@@ -90,6 +96,18 @@ for (const [path, document] of documents)
         [...spring.querySelectorAll("a")].map((link) => link.getAttribute("href")),
         ["aguia", "dca"].map((key) => `${pt ? "/pt" : ""}/projects/${key}/`),
       );
+      for (const { id, technologies } of toolkitDomains) {
+        const list = toolkit.querySelector(`[aria-labelledby="toolkit-${id}"] .toolkit-technologies`);
+        assert.deepEqual([...list.querySelectorAll("details summary")].map((summary) => summary.textContent),
+          technologies.filter((technology) => technology.projects).map(({ name }) => name));
+        for (const technology of technologies) {
+          const disclosure = [...list.querySelectorAll("details")].find((details) => details.querySelector("summary").textContent === technology.name);
+          const links = [...(disclosure?.querySelectorAll("a") ?? [])];
+          assert.deepEqual(links.map((link) => link.getAttribute("href")),
+            (technology.projects ?? []).map((key) => `${pt ? "/pt" : ""}/projects/${key}/`));
+          for (const link of links) assert.equal(link.textContent.trim(), documents.get(link.getAttribute("href")).querySelector("h1").textContent.trim());
+        }
+      }
       const education = toolkit.nextElementSibling;
       assert.equal(education.id, "education");
       const contact = education.nextElementSibling;
@@ -98,6 +116,7 @@ for (const [path, document] of documents)
       assert.equal(contact.querySelector("h2").textContent, pt ? "Aberto a novos desafios" : "Open to new challenges");
       assert.equal(contact.querySelector(".contact-heading-accent").textContent, pt ? "desafios" : "challenges");
       assert.equal(contact.querySelector(".contact-primary").textContent, pt ? "Entre em contato" : "Get in touch");
+      assert.equal(document.querySelector('.hero-links[role="group"]').getAttribute("aria-label"), pt ? "Redes sociais e contato" : "Social links");
       assert.equal(contact.querySelector(".contact-primary").getAttribute("href"), document.querySelector('.hero-links a[href^="mailto:"]').getAttribute("href"));
       assert.deepEqual(
         [...contact.querySelectorAll(".contact-links a")].map((link) => link.getAttribute("href")),
@@ -116,6 +135,9 @@ for (const [path, document] of documents)
       assert.equal(mba.querySelector(".education-status").textContent, pt ? "EM ANDAMENTO" : "IN PROGRESS");
       assert.equal(education.querySelector('[aria-current="step"] time, .education-supporting time'), null);
       assert.equal(fiap.querySelector(".education-period").textContent, "2025 – 2026");
+      assert.equal(fiap.querySelector('time[datetime="2026"]').hasAttribute("aria-label"), false);
+      assert.equal(fiap.hasAttribute("aria-current"), false);
+      assert.equal(fiap.querySelector(".education-status"), null);
       assert.equal(fiap.querySelector("img").getAttribute("src"), "/assets/education/fiap.svg");
       assert.equal(wagon.querySelector(".education-period").textContent, "2024");
       assert.equal(education.querySelectorAll(".education-record img").length, 3);
@@ -197,6 +219,9 @@ for (const [path, document] of documents)
         node.getAttribute("src") ||
         node.getAttribute("srcset");
       const url = new URL(raw, "https://guidonunes.github.io" + path);
+      if (node.tagName === "A" && node.target === "_blank") {
+        assert(node.relList.contains("noopener") && node.relList.contains("noreferrer"), `${path}: missing external link protection for ${raw}`);
+      }
       if (url.origin !== "https://guidonunes.github.io") continue;
       let file = join(output, decodeURIComponent(url.pathname));
       if (existsSync(file) && statSync(file).isDirectory())
@@ -223,6 +248,7 @@ for (const [path, document] of documents)
     );
   });
 test("the static export serves both localized résumé PDFs as supplied", () => {
+  assert.equal(existsSync(join(output, "resume.pdf")), false);
   for (const lang of ["en", "pt"]) {
     const name = `resume-${lang}.pdf`;
     const pdf = readFileSync(join(output, name));

@@ -23,18 +23,28 @@ export function CaseChapters({ chapters, label }: { chapters: CaseChapter[]; lab
     let frame = 0;
     let settle: ReturnType<typeof setTimeout>;
 
-    const update = () => {
+    const update = (destination?: string | null) => {
       frame = 0;
       if (pending.current) return;
       const offset = Number.parseFloat(getComputedStyle(sections[0]).scrollMarginTop) + 8;
       const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      // A short page can prevent the requested chapter from reaching the sticky-header offset.
+      if (atEnd && destination) {
+        const top = document.getElementById(destination)?.getBoundingClientRect().top;
+        if (top !== undefined && top >= offset - 8 && top < window.innerHeight) return;
+      }
       const chapter = atEnd ? readingOrder[0] : readingOrder.find((section) => section.getBoundingClientRect().top <= offset);
       setActive((chapter ?? sections[0]).id);
     };
-    const follow = () => { if (!frame) frame = requestAnimationFrame(update); };
+    const follow = () => { if (!frame) frame = requestAnimationFrame(() => update()); };
     const settleNavigation = () => {
       clearTimeout(settle);
-      settle = setTimeout(() => { pending.current = null; }, 160);
+      settle = setTimeout(() => {
+        const destination = pending.current;
+        pending.current = null;
+        cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => update(destination));
+      }, 160);
     };
     release.current = settleNavigation;
     const onScroll = () => {
@@ -53,7 +63,11 @@ export function CaseChapters({ chapters, label }: { chapters: CaseChapter[]; lab
         pending.current = id;
         setActive(id);
         settleNavigation();
-      } else follow();
+      } else {
+        pending.current = null;
+        clearTimeout(settle);
+        follow();
+      }
     };
 
     onFragment();

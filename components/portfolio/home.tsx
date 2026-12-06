@@ -52,7 +52,7 @@ export function Home({ lang }: { lang: Locale }) {
           </TrackedLink>
         </div>
 
-        <div className="hero-links" aria-label="Social links">
+        <div className="hero-links" role="group" aria-label={t("Social links")}>
           <TrackedLink
             href={contactLinks.github}
             analytics={{ name: "github_clicked", params: { site_language: lang, section: "hero", link_location: "social_links" } }}

@@ -44,7 +44,7 @@ export const education: Record<EducationCategory, readonly EducationEntry[]> = {
       qualification: "Undergraduate degree",
       status: "completed",
       startDate: { year: 2025, month: 2 },
-      expectedCompletionDate: { year: 2026, month: 11 },
+      completionDate: { year: 2026 },
       logo: { src: "/assets/education/fiap.svg", width: 228, height: 62 },
     },
     {

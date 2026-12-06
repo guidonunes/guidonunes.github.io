@@ -1,6 +1,6 @@
 # Guilherme Nunes — Software / Backend Engineering Portfolio
 
-Responsive Next.js portfolio with an Obsidian and orange palette, English and Brazilian Portuguese content, and detailed engineering case studies.
+Personal backend engineering portfolio with English and Brazilian Portuguese homepages and four engineering case studies. Built with Next.js App Router, React and TypeScript, with CSS for the Obsidian design and Framer Motion for selected interactions. Tests use Node's test runner and JSDOM.
 
 ## Development
 
@@ -47,7 +47,7 @@ Navigation uses a compact header menu at 800 px and below. Native case-study dia
 
 Pull requests targeting `master` run the clean install, lint, production build, and tests. A successful push build on `master` uploads `out/` and triggers the GitHub Pages deployment. The build job has repository read access. The deploy job has the Pages and OIDC permissions required to publish.
 
-The [Phase 1 engineering audit](docs/phase-1-engineering-audit.md) records the workflow and dependency updates, browser checks, and remaining release checks.
+The [Phase 1 engineering audit](docs/phase-1-engineering-audit.md) covers CI/CD and dependency security. The [Phase 2 functional audit](docs/phase-2-functional-audit.md) covers navigation, localization, interactions, and responsive checks.
 
 Canonical, alternate-language, sitemap, and social URLs use `https://guidonunes.github.io`, configured in `lib/portfolio/content.ts`. If the production domain changes, update that value. `trailingSlash: true` generates directory/index.html routes suitable for direct GitHub Pages requests.
 
@@ -69,7 +69,24 @@ Review checklist before merging:
 
 The approved prototype was ported into the existing React/Next.js application. Project-card artwork is illustrative; architecture diagrams are simplified documented component views. CarbonHunter includes a real repository pipeline screenshot with dated evidence and a link to its workflow run. Repository test counts are historical evidence, not tests rerun by the portfolio build.
 
-Résumé links use `/resume-en.pdf` on English pages and `/resume-pt.pdf` on Portuguese pages. Both files are served directly from the static export.
+### Localized résumés
+
+Replace `public/resume-en.pdf` and `public/resume-pt.pdf` in place when publishing an update. `resumePath` in `lib/portfolio/content.ts` maps the page locale to the correct file for Hero, About, Contact, and case studies. Check both PDF destinations after rebuilding. With analytics consent, `resume_clicked` records the selected file language as `resume_language`.
+
+## Performance engineering
+
+These are before-and-after Lighthouse lab measurements from PageSpeed Insights. Results vary with test conditions. The table does not represent field measurements from real users.
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| Mobile performance | 75 | 100 |
+| Desktop performance | 93 | 100 |
+| Mobile LCP | 6.4 s | 0.9 s |
+| Desktop LCP | 1.7 s | 0.5 s |
+| Mobile Speed Index | 4.0 s | 1.2 s |
+| Mobile CLS | 0.007 | 0 |
+
+The export serves a responsive, lazy-loaded WebP portrait and small WebP assets for the header logo and LinkedIn mark. The shared document loads local variable WOFF2 fonts with `display: swap`, preloading Plus Jakarta Sans and Inter while loading JetBrains Mono on demand. The hero description is rendered immediately as HTML. Its visibility is independent of the headline reveal and Data Pulse, which uses fewer animated segments on mobile and pauses offscreen.
 
 ## Validation scope
 

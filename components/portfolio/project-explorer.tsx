@@ -14,6 +14,7 @@ const previewCaptions: Partial<Record<ProjectKey, string>> = {
 
 export function ProjectExplorer({ lang }: { lang: Locale }) {
   const [selection, setSelection] = useState({ index: 0, changed: false });
+  const requestedIndex = useRef(selection.index);
   const selected = selection.index;
   const section = useRef<HTMLElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
@@ -92,7 +93,9 @@ export function ProjectExplorer({ lang }: { lang: Locale }) {
   }
 
   function select(index: number, activation: Event) {
-    if (index === selected) return;
+    // Successive activations can arrive before React renders the new selection.
+    if (index === requestedIndex.current) return;
+    requestedIndex.current = index;
     setSelection({ index, changed: true });
     trackAnalytics({ name: "project_selected", params: { project_id: projectKeys[index], site_language: lang, section: "selected_work" } }, activation);
   }

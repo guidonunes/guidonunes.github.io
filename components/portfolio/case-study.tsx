@@ -3,13 +3,13 @@ import {
   contactLinks,
   projects,
   projectKeys,
-  homePath,
   projectPath,
   resumePath,
   translate,
   type Locale,
   type ProjectKey,
 } from "@/lib/portfolio/content";
+import { homeSectionPath } from "@/lib/portfolio/navigation";
 import { ArchitectureBlueprint, diagramNodes } from "./architecture-blueprint";
 import { CaseChapters, type CaseChapter } from "./case-chapters";
 import { CaseFigureViewer } from "./case-figure-viewer";
@@ -76,7 +76,7 @@ export function CaseStudy({ lang, projectKey }: { lang: Locale; projectKey: Proj
   const order = projectKeys.indexOf(projectKey);
   const previous = projectKeys[order - 1];
   const next = projectKeys[order + 1];
-  const work = `${homePath(lang)}#work`;
+  const work = homeSectionPath(lang, "work");
   const evidence = "evidence" in content ? content.evidence : null;
   const evidenceSource = evidence ? project.sources[evidence.sourceIndex] : undefined;
   const details = "caseStudy" in project ? project.caseStudy : null;
