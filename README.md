@@ -39,7 +39,7 @@ The Project Explorer selects a preview, and each case-study link opens a complet
 
 ## Preferences and accessibility
 
-Data Pulse respects operating-system reduced motion and pauses offscreen and in background tabs. The mobile pulse uses fewer animated trail segments.
+Data Pulse respects operating-system reduced motion and pauses offscreen and in background tabs. The trail follows the grid through compositor-friendly transforms.
 
 Navigation uses a compact header menu at 800 px and below. Native case-study dialogs support Escape and return focus to their trigger. Disclosure controls remain usable with reduced motion. Native anchors move keyboard focus to section destinations.
 
@@ -86,7 +86,7 @@ These are before-and-after Lighthouse lab measurements from PageSpeed Insights. 
 | Mobile Speed Index | 4.0 s | 1.2 s |
 | Mobile CLS | 0.007 | 0 |
 
-The export serves a responsive, lazy-loaded WebP portrait and small WebP assets for the header logo and LinkedIn mark. The shared document loads local variable WOFF2 fonts with `display: swap`, preloading Plus Jakarta Sans and Inter while loading JetBrains Mono on demand. The hero description is rendered immediately as HTML. Its visibility is independent of the headline reveal and Data Pulse, which uses fewer animated segments on mobile and pauses offscreen.
+The export serves a responsive, lazy-loaded WebP portrait and small WebP assets for the header logo and LinkedIn mark. The shared document loads local variable WOFF2 fonts with `display: swap`, preloading Plus Jakarta Sans and Inter while loading JetBrains Mono on demand. Hero content is visible on the first render. GitHub Pages serves production assets with `Cache-Control: max-age=600`. Static export controls asset content and filenames, while the host sets the response cache lifetime. The [post-redesign performance audit](docs/post-redesign-performance-audit.md) records the measurements and trace findings.
 
 ## Validation scope
 
@@ -96,7 +96,7 @@ The DOM test environment uses mocked geometry and browser APIs. Real-browser rev
 
 ## Google Analytics 4
 
-The shared document mounts the localized analytics control through the footer. The control becomes active after hydration on eligible portfolio routes at `https://guidonunes.com` when the build has a valid Measurement ID. Next.js loads `GoogleAnalytics` once per document after opt-in. Development, tests, preview origins and builds without a valid ID are inactive. For privacy, landings with query strings stay untracked even after opt-in. The preference still applies to subsequent visits without a query string.
+The shared document mounts the localized analytics control through the footer. The control becomes active after hydration on eligible portfolio routes at `https://guidonunes.com` when the build has a valid Measurement ID. The `GoogleAnalytics` integration and tag load on demand after opt-in, once per document. Development, tests, preview origins and builds without a valid ID are inactive. For privacy, landings with query strings stay untracked even after opt-in. The preference still applies to subsequent visits without a query string.
 
 Next.js reads `NEXT_PUBLIC_GA_MEASUREMENT_ID` at build time. The existing GitHub Pages workflow maps the repository variable to the Next.js build step. Use the placeholder in `.env.example` as a reference. The measurement ID is public configuration, and `.env.local` stays ignored.
 

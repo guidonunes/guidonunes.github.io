@@ -1,4 +1,3 @@
-import { sendGAEvent } from "@next/third-parties/google";
 import { homePath, projectKeys, projectPath, siteOrigin, type Locale, type ProjectKey } from "./content";
 
 type Section = "header" | "hero" | "selected_work" | "about" | "technical_toolkit" | "contact" | "case_study";
@@ -191,7 +190,7 @@ export function trackAnalytics({ name, params }: AnalyticsEvent, activation: Eve
   submitted.set(activation, sent);
 
   try {
-    sendGAEvent("event", name, { ...params, send_to: gaId });
+    queueGoogleCommand("event", name, { ...params, send_to: gaId });
   } catch {
     // Analytics failures must never block navigation.
   }

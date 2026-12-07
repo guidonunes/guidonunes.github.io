@@ -64,8 +64,8 @@ export function AboutSection({ lang }: { lang: Locale }) {
             <img
               className="about-photo"
               src="/assets/about-640.webp"
-              srcSet="/assets/about-640.webp 640w, /assets/about-1071.webp 1071w"
-              sizes="auto, (max-width: 820px) min(285px, calc(100vw - 40px)), 355px"
+              srcSet="/assets/about-512.webp 512w, /assets/about-640.webp 640w, /assets/about-1071.webp 1071w"
+              sizes="auto, (max-width: 820px) min(285px, calc(100vw - 40px)), calc((min(1124px, 100vw - 48px) - clamp(34px, 5.2vw, 74px)) / 3)"
               width={1071}
               height={1469}
               alt={t("Portrait of Guilherme Nunes")}

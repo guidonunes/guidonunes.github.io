@@ -6,8 +6,6 @@ import { usePreferences } from "./preferences";
 // Grid size/origin are shared with .atmosphere-grid in globals.css.
 export const DATA_PULSE_CONFIG = {
   trailLength: 70,
-  trailSteps: 15,
-  headSize: 4.8,
   speed: 1,
   intensity: 0.9,
   interactionRadius: 90,
@@ -31,7 +29,8 @@ export function DataPulseBackground() {
     const root = ref.current;
     if (!root || reduced) return;
     const grid = root.parentElement!;
-    const groups = Array.from(root.querySelectorAll<SVGGElement>(".data-pulse-route"));
+    const groups = Array.from(root.querySelectorAll<HTMLElement>(".data-pulse-route"));
+    const legs = groups.map((group) => Array.from(group.querySelectorAll<HTMLElement>(".data-pulse-leg")));
     const finePointer = matchMedia("(any-hover: hover) and (any-pointer: fine)");
     let frame = 0;
     let inView = true;
@@ -49,10 +48,20 @@ export function DataPulseBackground() {
         const start = [snapX(route.start[0]), snapY(route.start[1])];
         const end = [snapX(route.end[0]), snapY(route.end[1])];
         const corner = route.vertical ? [start[0], end[1]] : [end[0], start[1]];
-        const length = Math.abs(end[0] - start[0]) + Math.abs(end[1] - start[1]);
-        const d = `M${start.join(",")} L${corner.join(",")} L${end.join(",")}`;
-        groups[index].style.setProperty("--travel", `${length + DATA_PULSE_CONFIG.trailLength}px`);
-        groups[index].querySelectorAll("path").forEach((path) => path.setAttribute("d", d));
+        let distance = 0;
+        [[start, corner], [corner, end]].forEach(([from, to], legIndex) => {
+          const leg = legs[index][legIndex];
+          const dx = to[0] - from[0];
+          const dy = to[1] - from[1];
+          const length = Math.abs(dx) + Math.abs(dy);
+          leg.style.left = `${from[0]}px`;
+          leg.style.top = `${from[1]}px`;
+          leg.style.width = `${length}px`;
+          leg.style.setProperty("--leg-angle", `${Math.atan2(dy, dx)}rad`);
+          leg.style.setProperty("--leg-start", `${distance}px`);
+          distance += length;
+        });
+        groups[index].style.setProperty("--route-length", `${distance}px`);
         return [start, corner, end];
       });
     };
@@ -114,6 +123,7 @@ export function DataPulseBackground() {
       document.removeEventListener("visibilitychange", updatePlayback);
       finePointer.removeEventListener("change", clear);
       root.style.setProperty("--network-hover", "0");
+      root.style.setProperty("--pulse-play-state", "paused");
     };
   }, [reduced]);
 
@@ -121,24 +131,20 @@ export function DataPulseBackground() {
     <div ref={ref} className="data-pulse-background" aria-hidden="true" style={{
       "--pulse-intensity": DATA_PULSE_CONFIG.intensity,
       "--interaction-radius": `${DATA_PULSE_CONFIG.interactionRadius}px`,
+      "--trail-length": `${DATA_PULSE_CONFIG.trailLength}px`,
     } as CSSProperties}>
       <div className="data-pulse-grid-highlight" />
-      <svg className="data-pulse-network" width="100%" height="100%" focusable="false">
-        {DATA_PULSE_CONFIG.routes.map((route, index) => (
-          <g key={index} className="data-pulse-route" style={{
-            "--pulse-duration": `${route.duration / DATA_PULSE_CONFIG.speed}s`,
-            "--pulse-delay": `${route.delay / DATA_PULSE_CONFIG.speed}s`,
-          } as CSSProperties}>
-            <g className="data-pulse-packet">
-              {Array.from({ length: DATA_PULSE_CONFIG.trailSteps }, (_, step) => (
-                <path key={step} className="data-pulse-trail" strokeWidth={step === DATA_PULSE_CONFIG.trailSteps - 1 ? DATA_PULSE_CONFIG.headSize : 1.3}
-                  style={{ "--segment-length": `${step === DATA_PULSE_CONFIG.trailSteps - 1 ? 1 : DATA_PULSE_CONFIG.trailLength * (1 - step / DATA_PULSE_CONFIG.trailSteps)}px` } as CSSProperties}
-                  opacity={step === DATA_PULSE_CONFIG.trailSteps - 1 ? 0.9 : 0.12} />
-              ))}
-            </g>
-          </g>
-        ))}
-      </svg>
+      {DATA_PULSE_CONFIG.routes.map((route, index) => (
+        <div key={index} className="data-pulse-route" style={{
+          "--pulse-duration": `${route.duration / DATA_PULSE_CONFIG.speed}s`,
+          "--pulse-delay": `${route.delay / DATA_PULSE_CONFIG.speed}s`,
+        } as CSSProperties}>
+          <div className="data-pulse-packet">
+            <span className="data-pulse-leg"><span className="data-pulse-trail" /></span>
+            <span className="data-pulse-leg"><span className="data-pulse-trail" /></span>
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

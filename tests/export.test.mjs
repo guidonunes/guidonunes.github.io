@@ -235,8 +235,10 @@ for (const [path, document] of documents)
       assert.equal(portrait.getAttribute("loading"), "lazy");
       assert.equal(portrait.width, 1071);
       assert.equal(portrait.height, 1469);
-      assert.deepEqual(portrait.getAttribute("srcset").split(", "), ["/assets/about-640.webp 640w", "/assets/about-1071.webp 1071w"]);
-      assert(existsSync(join(output, "assets/about-1071.webp")));
+      const portraitSizes = [512, 640, 1071];
+      assert.deepEqual(portrait.getAttribute("srcset").split(", "), portraitSizes.map((width) => `/assets/about-${width}.webp ${width}w`));
+      assert(portrait.getAttribute("sizes").startsWith("auto, "));
+      for (const width of portraitSizes) assert(existsSync(join(output, `assets/about-${width}.webp`)));
     } else {
       const project = path.split("/").at(-2);
       const index = keys.indexOf(project);

@@ -186,6 +186,7 @@ test("localized opt-in, single tag, typed events, storage sync, and withdrawal",
   await click(buttons("last"));
   assert.equal(document.activeElement, document.querySelector(".footer-analytics"));
   assert.equal(win[disableFlag], false);
+  await act(async () => { await import("../components/portfolio/google-analytics.tsx"); });
   assert.equal(document.querySelectorAll(`script[src="${tagSrc}"]`).length, 1);
   assert.equal(queue("config").length, 1);
   assert.equal(queue("consent")[0][2].analytics_storage, "denied");

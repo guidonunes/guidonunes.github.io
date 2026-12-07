@@ -238,8 +238,10 @@ for (const lang of ["en", "pt"])
     assert(document.querySelector("#work"));
     assert.equal(document.querySelector(".data-pulse-background").getAttribute("aria-hidden"), "true");
     assert.equal(document.querySelectorAll(".data-pulse-route").length, 6);
-    const before = document.querySelector(".data-pulse-trail").getAttribute("d");
-    assert(before.startsWith("M"));
+    const lengths = [...document.querySelectorAll(".data-pulse-leg")].map((leg) => parseFloat(leg.style.width));
+    assert.equal(lengths.length, 12);
+    assert(lengths.every((length) => Number.isFinite(length) && length >= 0));
+    assert(lengths.some((length) => length > 0));
     assert.equal(document.querySelector('.hero-actions a[href="#work"]').textContent, lang === "pt" ? "Ver Projetos" : "View Work");
     await app.click("#project-index-carbon");
     assert.equal(document.querySelector("#project-index-carbon").getAttribute("aria-expanded"), "true");
@@ -374,7 +376,7 @@ test("toolkit project disclosures dismiss and restore keyboard focus", async () 
 
 test("reduced motion never initializes pulse geometry or pointer work", async () => {
   const app = await mount({ reduced: true, fine: true });
-  assert.equal(document.querySelector(".data-pulse-trail").getAttribute("d"), null);
+  assert.equal(document.querySelector(".data-pulse-leg").style.width, "");
   await app.click("#project-index-carbon");
   assert.equal(document.querySelector(".explorer-preview.is-selected").id, "project-preview-carbon");
   assert.equal(document.querySelector(".diagram-selection-pulse, .explorer-preview[data-entering], .explorer-preview[data-exiting]"), null);

@@ -1,7 +1,6 @@
 "use client";
 
-import { GoogleAnalytics } from "@next/third-parties/google";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
 import {
   configuredMeasurementId,
   getAnalyticsSnapshot,
@@ -11,6 +10,10 @@ import {
   type ConsentChoice,
 } from "@/lib/portfolio/analytics";
 import { privacyPath, type Locale } from "@/lib/portfolio/content";
+
+const GoogleAnalytics = lazy<ComponentType<{ gaId: string }>>(
+  () => import("./google-analytics").catch(() => ({ default: () => null })),
+);
 
 const copy = {
   en: {
@@ -76,6 +79,7 @@ export function AnalyticsConsent({ lang }: { lang: Locale }) {
         tabIndex={-1}
         hidden={!open}
         inert={!open}
+        data-editing={editing ? "" : undefined}
         onKeyDown={(event) => {
           if (event.key !== "Escape" || !editing || !state.choice) return;
           setEditing(false);
@@ -96,7 +100,9 @@ export function AnalyticsConsent({ lang }: { lang: Locale }) {
           <button type="button" aria-pressed={state.choice === "accepted"} onClick={() => choose("accepted")}>{text.allow}</button>
         </div>
       </section>}
-      {state?.loadTag && <GoogleAnalytics gaId={state.gaId} />}
+      {state?.loadTag && state.choice === "accepted" && (
+        <Suspense fallback={null}><GoogleAnalytics gaId={state.gaId} /></Suspense>
+      )}
     </>
   );
 }
