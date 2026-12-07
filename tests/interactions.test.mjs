@@ -12,6 +12,7 @@ async function mount({
   reduced = false,
   userOff = false,
   fine = false,
+  accordion = false,
   content,
 } = {}) {
   const dom = new JSDOM(
@@ -64,7 +65,11 @@ async function mount({
       this.listeners.delete(fn);
     },
   };
-  win.matchMedia = (query) => query.includes("prefers-reduced-motion") ? media : { matches: fine, addEventListener() {}, removeEventListener() {} };
+  win.matchMedia = (query) => query.includes("prefers-reduced-motion") ? media : {
+    matches: query === "(max-width: 820px)" ? accordion : fine,
+    addEventListener() {},
+    removeEventListener() {},
+  };
   globalThis.matchMedia = win.matchMedia;
   globalThis.getComputedStyle = win.getComputedStyle.bind(win);
   globalThis.ResizeObserver = class { observe() {} disconnect() {} };
@@ -77,6 +82,7 @@ async function mount({
   globalThis.requestAnimationFrame = win.requestAnimationFrame;
   globalThis.cancelAnimationFrame = win.cancelAnimationFrame;
   win.scrollTo = () => {};
+  win.scrollBy = () => {};
   win.HTMLDialogElement.prototype.showModal = function () {
     this.open = true;
   };
@@ -309,6 +315,35 @@ test("rapid project selections commit the final activation", async () => {
     await act(async () => pulses[1].dispatchEvent(new Event("animationend", { bubbles: true })));
     assert.equal(document.querySelector(".diagram-selection-pulse"), null);
     assert.equal(document.querySelector(".explorer-preview[data-exiting]"), null);
+  } finally {
+    await app.unmount();
+  }
+});
+
+test("the mobile Explorer opens one inline panel and can close and reopen it", async () => {
+  const app = await mount({ lang: "pt", accordion: true });
+  const openPanels = () => [...document.querySelectorAll(".explorer-preview:not([inert])")].map((panel) => panel.id);
+  try {
+    assert.deepEqual(openPanels(), ["project-preview-p1grid"]);
+    const carbon = document.getElementById("project-index-carbon");
+    const carbonPanel = document.getElementById(carbon.getAttribute("aria-controls"));
+    assert.equal(carbon.closest("h3").nextElementSibling, carbonPanel.parentElement);
+
+    await app.click(carbon);
+    assert.deepEqual(openPanels(), [carbonPanel.id]);
+    assert.equal(document.querySelector(".diagram-selection-pulse").closest(".explorer-preview"), carbonPanel);
+    await app.click(carbon);
+    assert.equal(carbon.getAttribute("aria-expanded"), "false");
+    assert.equal(carbonPanel.getAttribute("aria-hidden"), "true");
+    assert.deepEqual(openPanels(), []);
+    assert.equal(document.querySelector(".diagram-selection-pulse"), null);
+
+    await app.click(carbon);
+    assert.equal(carbon.getAttribute("aria-expanded"), "true");
+    assert.deepEqual(openPanels(), [carbonPanel.id]);
+    await act(async () => carbon.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })));
+    assert.deepEqual(openPanels(), ["project-preview-aguia"]);
+    assert.equal(document.activeElement.id, "project-index-aguia");
   } finally {
     await app.unmount();
   }
