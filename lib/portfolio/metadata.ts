@@ -8,6 +8,10 @@ import {
   type ProjectKey,
 } from "./content";
 
+export const siteIcons = {
+  icon: { url: "/eagle-favicon.png", type: "image/png", sizes: "32x32" },
+} satisfies Metadata["icons"];
+
 export function pageMetadata(lang: Locale, key?: ProjectKey): Metadata {
   const path = key ? projectPath(lang, key) : homePath(lang);
   const title = key
@@ -21,7 +25,7 @@ export function pageMetadata(lang: Locale, key?: ProjectKey): Metadata {
       ? "Engenheiro de software com foco em backend. Java, Spring Boot, Kotlin e .NET. Projetos, decisões técnicas e experiência em produção."
       : "Backend-focused software engineer. Java, Spring Boot, Kotlin, and .NET. Explore projects, technical decisions, and production experience.";
   const image = {
-    url: `/assets/social-${lang}-v2.png`,
+    url: `/assets/social-${lang}-v3.png`,
     width: 1200,
     height: 627,
     alt: lang === "pt"
@@ -55,6 +59,6 @@ export function pageMetadata(lang: Locale, key?: ProjectKey): Metadata {
       description,
       images: [image],
     },
-    icons: { icon: "/favicon.svg" },
+    icons: siteIcons,
   };
 }

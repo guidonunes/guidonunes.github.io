@@ -25,6 +25,15 @@ function alternateUrls(document) {
     .map((link) => [link.hreflang, link.href]));
 }
 
+function assertFavicon(document) {
+  const icons = [...document.head.querySelectorAll('link[rel="icon"]')];
+  assert.equal(icons.length, 1);
+  const [icon] = icons;
+  assert.equal(icon.getAttribute("href"), "/eagle-favicon.png");
+  assert.equal(icon.type, "image/png");
+  assert.equal(icon.getAttribute("sizes"), "32x32");
+}
+
 for (const [path, document] of documents)
   test(`static export ${path}`, () => {
     const pt = path.startsWith("/pt/");
@@ -52,7 +61,8 @@ for (const [path, document] of documents)
       ["pt-BR", `${productionOrigin}/pt${englishPath}`],
       ["x-default", productionOrigin + englishPath],
     ]));
-    const socialImagePath = `/assets/social-${pt ? "pt" : "en"}-v2.png`;
+    assertFavicon(document);
+    const socialImagePath = `/assets/social-${pt ? "pt" : "en"}-v3.png`;
     const socialImageUrl = productionOrigin + socialImagePath;
     const socialImageAlt = pt
       ? "Guilherme Nunes — Engenharia de Software Além do Código"
@@ -83,7 +93,12 @@ for (const [path, document] of documents)
     const homepage = path === home;
     assert.equal(Boolean(document.querySelector(".data-pulse-background")), homepage);
     const header = document.querySelector(".site-header");
-    assert.equal(header.querySelector(".brand img").getAttribute("src"), "/assets/brands/logo-128.webp");
+    const brandLogo = header.querySelector(".brand img");
+    assert.equal(brandLogo.getAttribute("src"), "/eagle-logo.webp");
+    assert.equal(brandLogo.getAttribute("loading"), "eager");
+    assert.equal(brandLogo.getAttribute("srcset"), null);
+    assert.equal(brandLogo.width, 36);
+    assert.equal(brandLogo.height, 36);
     const idsInOrder = ["work", "about", "toolkit", "education", "contact"];
     const labels = pt ? ["Projetos", "Sobre", "Stack", "Formação", "Contato"] : ["Work", "About", "Stack", "Education", "Contact"];
     for (const nav of header.querySelectorAll("nav")) {
@@ -300,6 +315,11 @@ test("the static export serves both localized résumé PDFs as supplied", () => 
     assert.deepEqual(pdf, readFileSync(new URL(`../public/${name}`, import.meta.url)));
   }
 });
+test("the static export serves the supplied eagle assets unchanged", () => {
+  for (const name of ["eagle-logo.webp", "eagle-favicon.png"]) {
+    assert.deepEqual(readFileSync(join(output, name)), readFileSync(new URL(`../public/${name}`, import.meta.url)));
+  }
+});
 test("localized privacy notices are available as static, untracked destinations", () => {
   for (const [locale, path, home, title, days] of [
     ["en", "/privacy/", "/", "Analytics privacy notice", "180 days"],
@@ -308,6 +328,7 @@ test("localized privacy notices are available as static, untracked destinations"
     const document = new JSDOM(readFileSync(join(output, path, "index.html"), "utf8")).window.document;
     assert.equal(document.documentElement.lang, locale);
     assert.equal(document.querySelector("h1").textContent, title);
+    assertFavicon(document);
     assert.equal(document.querySelector('link[rel="canonical"]').href, productionOrigin + path);
     assert.deepEqual(alternateUrls(document), new Map([
       ["en", productionOrigin + "/privacy/"],

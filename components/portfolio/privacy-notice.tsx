@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { contactLinks, homePath, privacyPath, siteOrigin, type Locale } from "@/lib/portfolio/content";
+import { siteIcons } from "@/lib/portfolio/metadata";
 
 const copy = {
   en: {
@@ -37,6 +38,7 @@ export function privacyMetadata(lang: Locale): Metadata {
       canonical: privacyPath(lang),
       languages: { en: privacyPath("en"), "pt-BR": privacyPath("pt") },
     },
+    icons: siteIcons,
   };
 }
 
