@@ -21,10 +21,12 @@ export function pageMetadata(lang: Locale, key?: ProjectKey): Metadata {
       ? "Engenheiro de software com foco em backend. Java, Spring Boot, Kotlin e .NET. Projetos, decisões técnicas e experiência em produção."
       : "Backend-focused software engineer. Java, Spring Boot, Kotlin, and .NET. Explore projects, technical decisions, and production experience.";
   const image = {
-    url: `/assets/social-${lang}.png`,
+    url: `/assets/social-${lang}-v2.png`,
     width: 1200,
-    height: 630,
-    alt: "Guilherme Nunes · Java · Spring Boot · Kotlin · .NET",
+    height: 627,
+    alt: lang === "pt"
+      ? "Guilherme Nunes — Engenharia de Software Além do Código"
+      : "Guilherme Nunes — Engineering Software Beyond Code",
   };
   return {
     metadataBase: new URL(siteOrigin),

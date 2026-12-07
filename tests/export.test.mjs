@@ -43,11 +43,24 @@ for (const [path, document] of documents)
     const alternates = new Map([...document.querySelectorAll('link[rel="alternate"][hreflang]')]
       .map((link) => [link.hreflang, new URL(link.href).pathname]));
     assert.deepEqual(alternates, new Map([["en", englishPath], ["pt-BR", `/pt${englishPath}`], ["x-default", englishPath]]));
-    assert(
-      document
-        .querySelector('meta[property="og:image"]')
-        .content.endsWith(`/assets/social-${pt ? "pt" : "en"}.png`),
-    );
+    const socialImagePath = `/assets/social-${pt ? "pt" : "en"}-v2.png`;
+    const socialImageUrl = `https://guidonunes.github.io${socialImagePath}`;
+    const socialImageAlt = pt
+      ? "Guilherme Nunes — Engenharia de Software Além do Código"
+      : "Guilherme Nunes — Engineering Software Beyond Code";
+    assert.equal(document.head.querySelector('meta[property="og:image"]').content, socialImageUrl);
+    assert.equal(document.head.querySelector('meta[property="og:image:alt"]').content, socialImageAlt);
+    assert.equal(document.head.querySelector('meta[name="twitter:card"]').content, "summary_large_image");
+    assert.equal(document.head.querySelector('meta[name="twitter:image"]').content, socialImageUrl);
+    assert.equal(document.head.querySelector('meta[name="twitter:image:alt"]').content, socialImageAlt);
+    const socialImage = readFileSync(join(output, socialImagePath));
+    assert.equal(socialImage.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+    const width = document.head.querySelector('meta[property="og:image:width"]').content;
+    const height = document.head.querySelector('meta[property="og:image:height"]').content;
+    assert.equal(width, "1200");
+    assert.equal(height, "627");
+    assert.equal(socialImage.readUInt32BE(16), Number(width));
+    assert.equal(socialImage.readUInt32BE(20), Number(height));
     assert.equal(
       document.querySelector(".language-toggle").getAttribute("href"),
       pt ? path.replace("/pt/", "/") : "/pt" + path,
