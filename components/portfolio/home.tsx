@@ -56,30 +56,27 @@ export function Home({ lang }: { lang: Locale }) {
           <TrackedLink
             href={contactLinks.github}
             analytics={{ name: "github_clicked", params: { site_language: lang, section: "hero", link_location: "social_links" } }}
+            aria-label="GitHub"
             target="_blank"
             rel="noopener noreferrer"
           >
             <Image className="social-brand-icon" src="/assets/brands/github-white.svg" alt="" aria-hidden="true" width={18} height={18} unoptimized />
-            {"GitHub"}
           </TrackedLink>
-          <span className="link-sep" aria-hidden="true">
-            ·
-          </span>
           <TrackedLink
             href={contactLinks.linkedin}
             analytics={{ name: "linkedin_clicked", params: { site_language: lang, section: "hero", link_location: "social_links" } }}
+            aria-label="LinkedIn"
             target="_blank"
             rel="noopener noreferrer"
           >
             <Image className="social-brand-icon" src="/assets/brands/linkedin-white.webp" alt="" aria-hidden="true" width={18} height={18} unoptimized />
-            {"LinkedIn"}
           </TrackedLink>
-          <span className="link-sep" aria-hidden="true">
-            ·
-          </span>
-          <TrackedLink href={contactLinks.email} analytics={{ name: "email_clicked", params: { site_language: lang, section: "hero", link_location: "social_links" } }}>
+          <TrackedLink
+            href={contactLinks.email}
+            analytics={{ name: "email_clicked", params: { site_language: lang, section: "hero", link_location: "social_links" } }}
+            aria-label={t("Email")}
+          >
             <Image className="social-brand-icon gmail-brand-icon" src="/assets/brands/gmail.svg" alt="" aria-hidden="true" width={18} height={18} unoptimized />
-            {"Email"}
           </TrackedLink>
         </div>
       </div>

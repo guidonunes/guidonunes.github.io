@@ -55,7 +55,7 @@ export function ContactSection({ lang }: { lang: Locale }) {
       </p>
       <div className="contact-actions">
         <TrackedLink className="btn-primary contact-primary" href={contactLinks.email} analytics={{ name: "email_clicked", params: { site_language: lang, section: "contact", link_location: "primary_action" } }}>
-          {t("Get in touch")}
+          <span>{t("Get in touch")}</span>
         </TrackedLink>
         <TrackedLink
           className="btn-secondary contact-resume resume-link"
@@ -75,6 +75,7 @@ export function ContactSection({ lang }: { lang: Locale }) {
               <TrackedLink
                 href={href}
                 analytics={{ name: event, params: { site_language: lang, section: "contact", link_location: "social_links" } }}
+                aria-label={t(label)}
                 target={label === "Email" ? undefined : "_blank"}
                 rel={label === "Email" ? undefined : "noopener noreferrer"}
               >
@@ -87,7 +88,6 @@ export function ContactSection({ lang }: { lang: Locale }) {
                   height={18}
                   unoptimized
                 />
-                {t(label)}
               </TrackedLink>
             </li>
           ))}

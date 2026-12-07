@@ -131,10 +131,13 @@ for (const [path, document] of documents)
       assert.equal(contact.querySelector(".contact-primary").textContent, pt ? "Entre em contato" : "Get in touch");
       assert.equal(document.querySelector('.hero-links[role="group"]').getAttribute("aria-label"), pt ? "Redes sociais e contato" : "Social links");
       assert.equal(contact.querySelector(".contact-primary").getAttribute("href"), document.querySelector('.hero-links a[href^="mailto:"]').getAttribute("href"));
-      assert.deepEqual(
-        [...contact.querySelectorAll(".contact-links a")].map((link) => link.getAttribute("href")),
-        [...document.querySelectorAll(".hero-links a")].map((link) => link.getAttribute("href")),
-      );
+      const heroSocialLinks = [...document.querySelectorAll(".hero-links a")];
+      const contactSocialLinks = [...contact.querySelectorAll(".contact-links a")];
+      assert.deepEqual(contactSocialLinks.map((link) => link.getAttribute("href")), heroSocialLinks.map((link) => link.getAttribute("href")));
+      for (const links of [heroSocialLinks, contactSocialLinks]) {
+        assert.deepEqual(links.map((link) => link.getAttribute("aria-label")), ["GitHub", "LinkedIn", pt ? "E-mail" : "Email"]);
+        assert(links.every((link) => link.textContent.trim() === "" && link.querySelector("img")));
+      }
       assert.equal(education.querySelector("h2").textContent, pt ? "Aprendizado contínuo" : "Continuous learning");
       assert.equal(education.querySelector(".education-progression, .education-primary"), null);
       const [mba, fiap, wagon] = education.querySelectorAll(".education-records > li");

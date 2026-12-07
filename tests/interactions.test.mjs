@@ -233,7 +233,7 @@ for (const lang of ["en", "pt"])
     assert.equal(document.querySelectorAll(".data-pulse-route").length, 6);
     const before = document.querySelector(".data-pulse-trail").getAttribute("d");
     assert(before.startsWith("M"));
-    assert.equal(document.querySelector(".btn-primary").getAttribute("href"), "#work");
+    assert.equal(document.querySelector('.hero-actions a[href="#work"]').textContent, lang === "pt" ? "Ver Projetos" : "View Work");
     await app.click("#project-index-carbon");
     assert.equal(document.querySelector("#project-index-carbon").getAttribute("aria-expanded"), "true");
     assert.equal(document.querySelectorAll(".explorer-preview.is-selected").length, 1);
@@ -244,7 +244,7 @@ for (const lang of ["en", "pt"])
     await act(async () => document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true })));
     assert.equal(document.activeElement.id, "project-index-p1grid");
     assert.equal(document.querySelector(".language-toggle").getAttribute("href"), lang === "pt" ? "/" : "/pt/");
-    assert.equal(document.querySelector(".resume-link").getAttribute("href"), `/resume-${lang}.pdf`);
+    assert.equal(document.querySelector(".hero-actions .resume-link").getAttribute("href"), `/resume-${lang}.pdf`);
     assert.equal(document.querySelectorAll(".hero-links a").length, 3);
     const drawer = document.querySelector("#mobile-nav-drawer");
     const menu = await app.click("#mobile-menu-toggle");
