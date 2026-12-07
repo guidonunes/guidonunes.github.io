@@ -6,6 +6,7 @@ import { JSDOM } from "jsdom";
 import { Shell } from "../components/portfolio/shell.tsx";
 import { Home } from "../components/portfolio/home.tsx";
 import { CaseChapters } from "../components/portfolio/case-chapters.tsx";
+import { siteOrigin } from "../lib/portfolio/content.ts";
 
 async function mount({
   lang = "en",
@@ -18,7 +19,7 @@ async function mount({
   const dom = new JSDOM(
     '<!doctype html><html data-motion="on"><head></head><body><div id="root"></div></body></html>',
     {
-      url: "https://guidonunes.github.io" + (lang === "pt" ? "/pt/" : "/"),
+      url: siteOrigin + (lang === "pt" ? "/pt/" : "/"),
       pretendToBeVisual: true,
     },
   );

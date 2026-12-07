@@ -5,7 +5,7 @@ export type Locale = "en" | "pt";
 export const projectKeys = ["p1grid", "carbon", "aguia", "dca"] as const;
 export type ProjectKey = (typeof projectKeys)[number];
 export const projects = data;
-export const siteOrigin = "https://guidonunes.github.io";
+export const siteOrigin = "https://guidonunes.com";
 export const contactLinks = {
   email: "mailto:guilherme.augd@gmail.com",
   github: "https://github.com/guidonunes",

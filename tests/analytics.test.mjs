@@ -13,7 +13,7 @@ const require = createRequire(import.meta.url);
 const { analyticsConsentKey, getAnalyticsSnapshot, subscribeAnalytics, trackAnalytics } =
   require("../lib/portfolio/analytics.ts");
 
-const site = "https://guidonunes.github.io";
+const site = "https://guidonunes.com";
 const gaId = "G-TEST000001";
 const tagSrc = `https://www.googletagmanager.com/gtag/js?id=${gaId}`;
 const resumeEvent = {
@@ -47,7 +47,7 @@ function installBrowser(dom) {
   };
 }
 
-test("the analytics gate rejects unconfigured, development, test and preview contexts", (context) => {
+test("the analytics gate requires the configured HTTPS production origin and an eligible route", (context) => {
   const dom = new JSDOM("", { url: site });
   context.after(installBrowser(dom));
 
@@ -59,6 +59,10 @@ test("the analytics gate rejects unconfigured, development, test and preview con
     ["development", gaId, site],
     ["test", gaId, site],
     ["production", gaId, "http://localhost:4173"],
+    ["production", gaId, "https://guidonunes.github.io/"],
+    ["production", gaId, "https://guidonunes.github.io/pt/"],
+    ["production", gaId, "http://guidonunes.com/"],
+    ["production", gaId, "https://www.guidonunes.com/"],
     ["production", gaId, `${site}/404.html`],
     ["production", gaId, `${site}/privacy/`],
     ["production", gaId, `${site}/pt/privacy/`],
@@ -80,7 +84,7 @@ test("localized opt-in, single tag, typed events, storage sync, and withdrawal",
   const virtualConsole = new VirtualConsole();
   virtualConsole.on("jsdomError", (error) => browserErrors.push(error.message));
   const dom = new JSDOM('<div id="root"></div>', {
-    url: `${site}/pt/#work`,
+    url: `${site}/`,
     referrer: `${site}/projects/carbon/?secret=private#about`,
     runScripts: "dangerously",
     virtualConsole,
@@ -125,9 +129,27 @@ test("localized opt-in, single tag, typed events, storage sync, and withdrawal",
   const queue = (kind) => (win.dataLayer ?? []).map((command) => Array.from(command)).filter(([name]) => name === kind);
   const tag = () => document.querySelector(`script[src="${tagSrc}"]`);
   const disableFlag = `ga-disable-${gaId}`;
+  const assertAwaitingConsent = (label) => {
+    const preferences = document.querySelector(".footer-analytics");
+    assert.equal(preferences.textContent, label);
+    assert.equal(preferences.disabled, false);
+    assert.equal(preferences.getAttribute("aria-expanded"), "true");
+    assert.equal(panel().hidden, false);
+    assert.equal(win.localStorage.getItem(analyticsConsentKey), null);
+    assert.equal(win[disableFlag], true);
+    trackAnalytics(resumeEvent, new win.Event("click"));
+    assert.equal(win.dataLayer, undefined);
+    assert.equal(tag(), null);
+    assert.equal(document.cookie, "");
+  };
 
-  dom.reconfigure({ url: `${site}/pt/?email=private#work` });
+  await render("en");
+  assertAwaitingConsent("Analytics preferences");
+  assert.equal(panel().querySelector("a").getAttribute("href"), "/privacy/");
+
+  dom.reconfigure({ url: `${site}/pt/#work` });
   await render("pt");
+  assertAwaitingConsent("Preferências de análise");
   assert.deepEqual(panelCopy(), [
     "Preferências de privacidade",
     "Esta página utiliza cookies opcionais de análise para compreender as interações dos visitantes. Você pode alterar suas preferências a qualquer momento.",
@@ -135,6 +157,7 @@ test("localized opt-in, single tag, typed events, storage sync, and withdrawal",
     "Aceitar cookies de análise",
   ]);
   assert.equal(panel().querySelector("a").getAttribute("href"), "/pt/privacy/");
+  dom.reconfigure({ url: `${site}/pt/?email=private#work` });
   await click(buttons("last"));
   assert.equal(win.localStorage.getItem(analyticsConsentKey), "accepted");
   assert.equal(tag(), null, "query-bearing landings stay untracked");
@@ -147,7 +170,7 @@ test("localized opt-in, single tag, typed events, storage sync, and withdrawal",
   assert.equal(panel().hidden, true);
   assert.equal(panel().hasAttribute("inert"), true);
 
-  dom.reconfigure({ url: `${site}/pt/#work` });
+  dom.reconfigure({ url: `${site}/#work` });
   await render("en");
   await click(".footer-analytics");
   assert.deepEqual(panelCopy(), [
@@ -169,8 +192,9 @@ test("localized opt-in, single tag, typed events, storage sync, and withdrawal",
   assert.equal(queue("consent")[1][2].analytics_storage, "granted");
   assert.equal(queue("consent")[1][2].ad_user_data, "denied");
   const [[, config]] = queue("set");
-  assert.equal(config.page_location, `${site}/pt/`);
+  assert.equal(config.page_location, `${site}/`);
   assert.equal(config.page_referrer, `${site}/projects/carbon/`);
+  assert.equal(config.cookie_domain, "guidonunes.com");
   assert.equal(config.allow_google_signals, false);
   assert.equal(config.allow_ad_personalization_signals, false);
 

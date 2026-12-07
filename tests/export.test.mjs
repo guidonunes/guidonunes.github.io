@@ -5,6 +5,7 @@ import { resolve, join } from "node:path";
 import { JSDOM } from "jsdom";
 import { backendTechnologies } from "../lib/portfolio/toolkit.ts";
 const output = resolve("out");
+const productionOrigin = "https://guidonunes.com";
 const keys = ["p1grid", "carbon", "aguia", "dca"];
 const paths = [
   "/",
@@ -19,32 +20,40 @@ const documents = new Map(
   ]),
 );
 
+function alternateUrls(document) {
+  return new Map([...document.querySelectorAll('link[rel="alternate"][hreflang]')]
+    .map((link) => [link.hreflang, link.href]));
+}
+
 for (const [path, document] of documents)
   test(`static export ${path}`, () => {
     const pt = path.startsWith("/pt/");
+    const productionUrl = productionOrigin + path;
     assert.equal(document.documentElement.lang, pt ? "pt-BR" : "en");
     assert.equal(document.querySelector('meta[name="theme-color"]').content, "#090a0e");
     assert.equal(document.querySelector('meta[name="referrer"]').content, "strict-origin-when-cross-origin");
-    assert.equal(document.querySelector('script[src*="googletagmanager.com/gtag/"]'), null);
+    assert.equal(document.querySelector('script[src*="googletagmanager.com"], link[href*="googletagmanager.com"]'), null);
     assert.equal(document.querySelector(".analytics-preferences"), null);
     assert.equal(document.querySelector('link[href*="fonts.googleapis.com"], link[href*="fonts.gstatic.com"]'), null);
     assert.equal(document.querySelector(".theme-toggle"), null);
     assert.equal(document.querySelectorAll("h1").length, 1);
     assert.equal(
       document.querySelector("link[rel=canonical]").href,
-      "https://guidonunes.github.io" + path,
+      productionUrl,
     );
     assert.equal(
       document.querySelector('meta[property="og:url"]').content,
-      "https://guidonunes.github.io" + path,
+      productionUrl,
     );
     assert.equal(document.querySelector('meta[property="og:locale"]').content, pt ? "pt_BR" : "en_US");
     const englishPath = pt ? path.replace("/pt/", "/") : path;
-    const alternates = new Map([...document.querySelectorAll('link[rel="alternate"][hreflang]')]
-      .map((link) => [link.hreflang, new URL(link.href).pathname]));
-    assert.deepEqual(alternates, new Map([["en", englishPath], ["pt-BR", `/pt${englishPath}`], ["x-default", englishPath]]));
+    assert.deepEqual(alternateUrls(document), new Map([
+      ["en", productionOrigin + englishPath],
+      ["pt-BR", `${productionOrigin}/pt${englishPath}`],
+      ["x-default", productionOrigin + englishPath],
+    ]));
     const socialImagePath = `/assets/social-${pt ? "pt" : "en"}-v2.png`;
-    const socialImageUrl = `https://guidonunes.github.io${socialImagePath}`;
+    const socialImageUrl = productionOrigin + socialImagePath;
     const socialImageAlt = pt
       ? "Guilherme Nunes — Engenharia de Software Além do Código"
       : "Guilherme Nunes — Engineering Software Beyond Code";
@@ -253,11 +262,11 @@ for (const [path, document] of documents)
         node.getAttribute("href") ||
         node.getAttribute("src") ||
         node.getAttribute("srcset");
-      const url = new URL(raw, "https://guidonunes.github.io" + path);
+      const url = new URL(raw, productionUrl);
       if (node.tagName === "A" && node.target === "_blank") {
         assert(node.relList.contains("noopener") && node.relList.contains("noreferrer"), `${path}: missing external link protection for ${raw}`);
       }
-      if (url.origin !== "https://guidonunes.github.io") continue;
+      if (url.origin !== productionOrigin) continue;
       let file = join(output, decodeURIComponent(url.pathname));
       if (existsSync(file) && statSync(file).isDirectory())
         file = join(file, "index.html");
@@ -299,7 +308,11 @@ test("localized privacy notices are available as static, untracked destinations"
     const document = new JSDOM(readFileSync(join(output, path, "index.html"), "utf8")).window.document;
     assert.equal(document.documentElement.lang, locale);
     assert.equal(document.querySelector("h1").textContent, title);
-    assert.equal(new URL(document.querySelector('link[rel="canonical"]').href).pathname, path);
+    assert.equal(document.querySelector('link[rel="canonical"]').href, productionOrigin + path);
+    assert.deepEqual(alternateUrls(document), new Map([
+      ["en", productionOrigin + "/privacy/"],
+      ["pt-BR", productionOrigin + "/pt/privacy/"],
+    ]));
     assert.equal(document.querySelector("main a").getAttribute("href"), `${home}#contact`);
     assert.equal(new URL(document.querySelector('main a[href^="https://policies.google.com/"]').href).searchParams.get("hl"), locale);
     assert(document.querySelector("main").textContent.includes(days));
@@ -309,10 +322,10 @@ test("localized privacy notices are available as static, untracked destinations"
 test("sitemap covers all ten routes and robots uses the production origin", () => {
   const map = readFileSync(join(output, "sitemap.xml"), "utf8");
   for (const path of paths)
-    assert(map.includes(`<loc>https://guidonunes.github.io${path}</loc>`));
+    assert(map.includes(`<loc>${productionOrigin}${path}</loc>`));
   assert(
     readFileSync(join(output, "robots.txt"), "utf8").includes(
-      "https://guidonunes.github.io/sitemap.xml",
+      productionOrigin + "/sitemap.xml",
     ),
   );
 });

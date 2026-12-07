@@ -49,7 +49,7 @@ Pull requests targeting `master` run the clean install, lint, production build, 
 
 The [Phase 1 engineering audit](docs/phase-1-engineering-audit.md) covers CI/CD and dependency security. The [Phase 2 functional audit](docs/phase-2-functional-audit.md) covers navigation, localization, interactions, and responsive checks.
 
-Canonical, alternate-language, sitemap, and social URLs use `https://guidonunes.github.io`, configured in `lib/portfolio/content.ts`. If the production domain changes, update that value. `trailingSlash: true` generates directory/index.html routes suitable for direct GitHub Pages requests.
+Canonical URLs, hreflang links, the sitemap, robots.txt, and social metadata use `https://guidonunes.com`, configured in `lib/portfolio/content.ts`. The analytics origin check uses the same value. `trailingSlash: true` generates directory/index.html routes suitable for direct GitHub Pages requests.
 
 Review checklist before merging:
 
@@ -96,7 +96,7 @@ The DOM test environment uses mocked geometry and browser APIs. Real-browser rev
 
 ## Google Analytics 4
 
-The shared document mounts the localized analytics control through the footer. It loads Next.js's `GoogleAnalytics` once per document after opt-in, on the known portfolio routes at `https://guidonunes.github.io`. Development, tests, preview origins and builds without a valid ID are inactive. For privacy, landings with query strings stay untracked even after opt-in. The preference still applies to subsequent visits without a query string.
+The shared document mounts the localized analytics control through the footer. The control becomes active after hydration on eligible portfolio routes at `https://guidonunes.com` when the build has a valid Measurement ID. Next.js loads `GoogleAnalytics` once per document after opt-in. Development, tests, preview origins and builds without a valid ID are inactive. For privacy, landings with query strings stay untracked even after opt-in. The preference still applies to subsequent visits without a query string.
 
 Next.js reads `NEXT_PUBLIC_GA_MEASUREMENT_ID` at build time. The existing GitHub Pages workflow maps the repository variable to the Next.js build step. Use the placeholder in `.env.example` as a reference. The measurement ID is public configuration, and `.env.local` stays ignored.
 
@@ -104,7 +104,7 @@ The portfolio's links between pages load separate documents. The Google tag send
 
 ### Consent and data handling
 
-The English and Brazilian Portuguese controls offer equal opt-in and decline actions. The browser stores the choice locally for both languages. **Analytics preferences** in the footer reopens the choice. Withdrawal prevents recording new activity and clears the portfolio's first-party `_ga` and stream-specific `_ga_…` cookies. The choice syncs to other open tabs. If local storage is blocked, the choice lasts for the current document. Analytics cookies use a 180-day lifetime without renewal on each event. The panel links to the untracked privacy notices at `/privacy/` and `/pt/privacy/`. [Google's tag privacy controls](https://developers.google.com/tag-platform/security/guides/privacy)
+The English and Brazilian Portuguese controls offer equal opt-in and decline actions. The browser stores one choice for both languages on the same origin. Visitors select their preference on their first visit to the custom domain. **Analytics preferences** in the footer reopens the choice. Withdrawal prevents recording new activity and clears the portfolio's first-party `_ga` and stream-specific `_ga_…` cookies. The choice syncs to other open tabs. If local storage is blocked, the choice lasts for the current document. Analytics cookies use a 180-day lifetime without renewal on each event. The panel links to the untracked privacy notices at `/privacy/` and `/pt/privacy/`. [Google's tag privacy controls](https://developers.google.com/tag-platform/security/guides/privacy)
 
 The tag receives canonical portfolio paths without fragments or queries, and only known same-origin paths as referrers. Custom events use fixed context and content IDs from the repository. GA4 still uses standard analytics measurements after opt-in, including cookies, browser information and approximate geography. Advertising consent stays denied and the tag disables Google signals and ad personalization. Review the bilingual notice and applicable LGPD, GDPR and cookie requirements against the actual property retention settings and data handling. [ANPD cookies guidance](https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/anonimizado___guia_de_cookies.pdf) · [EDPB consent guidance](https://www.edpb.europa.eu/sme/be-compliant/process-personal-data-lawfully_en)
 
