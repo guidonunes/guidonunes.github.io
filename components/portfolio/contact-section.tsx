@@ -48,7 +48,7 @@ export function ContactSection({ lang }: { lang: Locale }) {
       <div className="contact-atmosphere" aria-hidden="true" />
       <header className="contact-heading">
         <p className="contact-eyebrow">{t("CONTACT")}<span aria-hidden="true" /></p>
-        <h2 id="contact-title"><span>{t("Open to new")}</span>{" "}<span className="contact-heading-accent">{t("challenges")}</span></h2>
+        <h2 id="contact-title"><span>{t("Let's")}</span>{" "}<span className="contact-heading-accent">{t("connect")}</span></h2>
       </header>
       <p className="contact-description">
         {t("Open to software engineering opportunities, technical conversations and collaboration.")}
