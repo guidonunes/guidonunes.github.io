@@ -87,39 +87,36 @@ function ShellContent({
       ? "Idioma atual: Português. Mudar para inglês"
       : "Current language: English. Switch to Portuguese";
 
-  const sectionLinks = (mobile = false) => homeNavigation.map(({ id, label }, index) => {
+  const sectionLinks = (mobile = false) => homeNavigation.map(({ id, label }) => {
     const current = active === id;
     return (
       <a
         key={id}
-        className={`nav-pill-item nav-${id}`}
+        className={`nav-item nav-${id}`}
         href={homeSectionPath(lang, id)}
         aria-current={current ? "location" : undefined}
         onClick={mobile ? () => setMenuOpen(false) : undefined}
       >
-        {mobile ? (
-          <span className="mobile-nav-index" aria-hidden="true">
-            {String(index + 1).padStart(2, "0")}
-          </span>
-        ) : reduced ? (
-          current && <span className="nav-indicator" aria-hidden="true" />
-        ) : (
-          <AnimatePresence initial={false}>
-            {current && (
-              <motion.span
-                className="nav-indicator"
-                aria-hidden="true"
-                layoutId="section-indicator"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-              />
-            )}
-          </AnimatePresence>
-        )}
-        <span className="nav-label">{label[lang]}</span>
-        {mobile && <Icon name="arrow" />}
+        <span className="nav-label">
+          {label[lang]}
+          {mobile || reduced ? (
+            current && <span className="nav-indicator" aria-hidden="true" />
+          ) : (
+            <AnimatePresence initial={false}>
+              {current && (
+                <motion.span
+                  className="nav-indicator"
+                  aria-hidden="true"
+                  layoutId="section-indicator"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                />
+              )}
+            </AnimatePresence>
+          )}
+        </span>
       </a>
     );
   });
@@ -138,7 +135,7 @@ function ShellContent({
         {t("Skip to content")}
       </a>
 
-      <header className="site-header" data-content={projectKey || position.content ? "" : undefined} ref={headerRef}>
+      <header className="site-header" data-content={projectKey || position.scrolled ? "" : undefined} ref={headerRef}>
         <div className="header-inner">
           <a
             className="brand"
@@ -153,7 +150,7 @@ function ShellContent({
           </a>
 
           <LayoutGroup id="header-nav">
-            <nav className="nav-pill" aria-label={t("Main navigation")} ref={navRef}>
+            <nav className="nav-rail" aria-label={t("Main navigation")} ref={navRef}>
               {sectionLinks()}
             </nav>
           </LayoutGroup>
@@ -169,8 +166,8 @@ function ShellContent({
           >
             {(["en", "pt"] as const).map((locale) => (
               <span key={locale} className="lang-opt" aria-current={lang === locale ? "true" : undefined}>
-                {lang === locale && <span className="lang-indicator" />}
-                <span>{locale.toUpperCase()}</span>
+                {locale.toUpperCase()}
+                {lang === locale && <span className="lang-indicator" aria-hidden="true" />}
               </span>
             ))}
           </TrackedLink>

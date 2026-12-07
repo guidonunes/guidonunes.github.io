@@ -1,7 +1,7 @@
 import { useEffect, useState, type RefObject } from "react";
 import { homeNavigation, type HomeSection } from "@/lib/portfolio/navigation";
 
-const heroPosition = { content: false, active: null as HomeSection | null };
+const heroPosition = { content: false, scrolled: false, active: null as HomeSection | null };
 const scrollKeys = ["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "];
 
 export function useHomeNavigation(header: RefObject<HTMLElement | null>, enabled: boolean) {
@@ -36,8 +36,10 @@ export function useHomeNavigation(header: RefObject<HTMLElement | null>, enabled
       const height = window.innerHeight;
       const readingLine = headerHeight + Math.max(24, Math.min(64, height * 0.12));
       const heroEdge = anchorOffset + (current.content ? 5 : 1);
+      const scrollTop = scroller.scrollTop;
+      const scrolled = scrollTop > 0;
       const end = scroller.scrollHeight - scroller.clientHeight;
-      const atEnd = end > 0 && scroller.scrollTop >= end - 2;
+      const atEnd = end > 0 && scrollTop >= end - 2;
       const content = atEnd || hero.getBoundingClientRect().bottom <= heroEdge;
       let active = content ? current.active : null;
       if (content && !pending) {
@@ -47,8 +49,8 @@ export function useHomeNavigation(header: RefObject<HTMLElement | null>, enabled
         active = section?.id ?? null;
       }
 
-      if (current.content === content && current.active === active) return;
-      current = { content, active };
+      if (current.content === content && current.scrolled === scrolled && current.active === active) return;
+      current = { content, scrolled, active };
       setPosition(current);
     };
 

@@ -61,10 +61,13 @@ for (const [path, document] of documents)
     assert.equal(height, "627");
     assert.equal(socialImage.readUInt32BE(16), Number(width));
     assert.equal(socialImage.readUInt32BE(20), Number(height));
-    assert.equal(
-      document.querySelector(".language-toggle").getAttribute("href"),
-      pt ? path.replace("/pt/", "/") : "/pt" + path,
-    );
+    const languageToggle = document.querySelector(".language-toggle");
+    assert.equal(languageToggle.getAttribute("href"), pt ? path.replace("/pt/", "/") : "/pt" + path);
+    assert.deepEqual([...languageToggle.querySelectorAll(".lang-opt")].map((option) => option.textContent), ["EN", "PT"]);
+    const selectedLanguage = languageToggle.querySelector('.lang-opt[aria-current="true"]');
+    assert.equal(selectedLanguage.textContent, pt ? "PT" : "EN");
+    assert.equal(languageToggle.querySelectorAll(".lang-indicator").length, 1);
+    assert(selectedLanguage.querySelector('.lang-indicator[aria-hidden="true"]'));
     const ids = [...document.querySelectorAll("[id]")].map((node) => node.id);
     assert.equal(new Set(ids).size, ids.length, "duplicate IDs");
     const home = pt ? "/pt/" : "/";
@@ -76,7 +79,8 @@ for (const [path, document] of documents)
     const labels = pt ? ["Projetos", "Sobre", "Stack", "Formação", "Contato"] : ["Work", "About", "Stack", "Education", "Contact"];
     for (const nav of header.querySelectorAll("nav")) {
       assert.deepEqual([...nav.querySelectorAll("a")].map((link) => link.getAttribute("href")), idsInOrder.map((id) => `${home}#${id}`));
-      assert.deepEqual([...nav.querySelectorAll(".nav-label")].map((label) => label.textContent), labels);
+      assert.deepEqual([...nav.querySelectorAll("a")].map((link) => link.textContent), labels);
+      assert.equal(nav.querySelector("svg"), null);
       assert.deepEqual([...nav.querySelectorAll('a[aria-current="location"]')].map((link) => link.getAttribute("href")), homepage ? [] : [`${home}#work`]);
     }
     assert.equal(header.querySelector(".brand").getAttribute("href"), homepage ? `${home}#top` : home);
