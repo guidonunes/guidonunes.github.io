@@ -1,11 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowUpRight, Plus } from "lucide-react";
+import { stagger, useAnimate } from "framer-motion";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { translate, type Locale } from "@/lib/portfolio/content";
 import { education, type EducationEntry } from "@/lib/portfolio/education";
-import { TrackedLink } from "./tracked-link";
 
 function EducationPeriod({ entry, lang }: { entry: EducationEntry; lang: Locale }) {
   const { startDate, completionDate, expectedCompletionDate } = entry;
@@ -57,57 +56,9 @@ function AcademicRecord({ entry, lang }: { entry: EducationEntry; lang: Locale }
   );
 }
 
-function CourseLabel({ programme, institution }: { programme: string; institution: string }) {
-  return (
-    <span className="education-course">
-      <span className="education-course-title">{programme}</span>
-      <span className="education-institution">{institution}</span>
-    </span>
-  );
-}
-
-function ProfessionalRecord({ entry, lang }: { entry: EducationEntry; lang: Locale }) {
-  const { id, institution, programme, topics, additionalCourses, credentialUrl } = entry;
-  const expandable = topics || additionalCourses?.length || credentialUrl;
-  const label = <CourseLabel programme={translate(lang, programme)} institution={institution} />;
-
-  return (
-    <li>
-      {expandable ? (
-        <details className="education-disclosure" name="education-professional">
-          <summary className="education-index-label">
-            {label}<Plus className="education-disclosure-icon" size={16} aria-hidden="true" />
-          </summary>
-          <div className="education-disclosure-body">
-            {topics && <p>{translate(lang, topics)}</p>}
-            {!!additionalCourses?.length && (
-              <ul className="education-additional-courses" role="list">
-                {additionalCourses.map((course) => (
-                  <li key={course.programme}>
-                    <strong>{translate(lang, course.programme)}</strong>
-                    {course.topics && <p>{translate(lang, course.topics)}</p>}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {credentialUrl && (
-              <TrackedLink className="education-credential" href={credentialUrl} analytics={{ name: "credential_clicked", params: { credential_id: id, site_language: lang, section: "education", link_location: "credential" } }}>
-                {translate(lang, "Verify credential")}<ArrowUpRight size={14} aria-hidden="true" />
-              </TrackedLink>
-            )}
-          </div>
-        </details>
-      ) : (
-        <div className="education-index-label">
-          {label}
-        </div>
-      )}
-    </li>
-  );
-}
-
 export function EducationSection({ lang }: { lang: Locale }) {
   const section = useRef<HTMLElement>(null);
+  const [locations, animateLocations] = useAnimate<HTMLUListElement>();
   const t = (value: string) => translate(lang, value);
 
   useEffect(() => {
@@ -115,15 +66,24 @@ export function EducationSection({ lang }: { lang: Locale }) {
     if (!targets || !("IntersectionObserver" in window)) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let locationsReveal: ReturnType<typeof animateLocations> | undefined;
     const observer = new IntersectionObserver((entries) => {
       for (const { target, isIntersecting } of entries) {
         if (!isIntersecting) continue;
         (target as HTMLElement).dataset.entered = reduced.matches ? "still" : "motion";
         observer.unobserve(target);
+        if (target === locations.current && !reduced.matches) {
+          locationsReveal = animateLocations(".education-location", { opacity: [0, 1], y: [6, 0] }, {
+            duration: 0.38,
+            delay: stagger(0.09),
+            ease: [0.22, 1, 0.36, 1],
+          });
+        }
       }
     }, { threshold: 0.15 });
     const settle = () => {
       if (!reduced.matches) return;
+      locationsReveal?.complete();
       for (const target of targets) {
         if (target.dataset.entered) target.dataset.entered = "still";
       }
@@ -137,7 +97,7 @@ export function EducationSection({ lang }: { lang: Locale }) {
       observer.disconnect();
       reduced.removeEventListener("change", settle);
     };
-  }, []);
+  }, [animateLocations, locations]);
 
   return (
     <section id="education" className="education-section" ref={section} aria-labelledby="education-title" tabIndex={-1}>
@@ -157,29 +117,20 @@ export function EducationSection({ lang }: { lang: Locale }) {
         </ol>
       </section>
 
-      <div className="education-supporting">
-        <section aria-labelledby="education-professional-title">
-          <h3 id="education-professional-title" className="education-area-heading">{t("Professional Development")}</h3>
-          <ul className="education-index" role="list">
-            {education.professional.map((entry) => <ProfessionalRecord key={entry.id} entry={entry} lang={lang} />)}
-          </ul>
-        </section>
-
-        <section aria-labelledby="education-international-title">
-          <h3 id="education-international-title" className="education-area-heading">{t("International Education")}</h3>
-          <ul className="education-index" role="list">
-            {education.international.map((entry) => {
-              const institution = entry.displayInstitution ?? entry.institution;
-              const metadata = entry.location ? `${institution} · ${t(entry.location)}` : institution;
-              return (
-                <li key={entry.id} className="education-index-label">
-                  <CourseLabel programme={t(entry.programme)} institution={metadata} />
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      </div>
+      <section className="education-international" aria-labelledby="education-international-title">
+        <h3 id="education-international-title" className="education-area-heading">{t("International Education")}</h3>
+        <ul className="education-locations" role="list" data-education-reveal ref={locations}>
+          {education.international.map(({ id, country, city, programme, institution }) => (
+            <li key={id} className="education-location">
+              <p className="education-country">{t(country)}</p>
+              <h4 className="education-city">{t(city)}<span>.</span></h4>
+              <span className="education-divider" aria-hidden="true" />
+              <p className="education-course-title">{t(programme)}</p>
+              <p className="education-institution">{institution}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
     </section>
   );
 }

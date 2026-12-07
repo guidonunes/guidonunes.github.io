@@ -1,9 +1,9 @@
 import { sendGAEvent } from "@next/third-parties/google";
 import { homePath, projectKeys, projectPath, siteOrigin, type Locale, type ProjectKey } from "./content";
 
-type Section = "header" | "hero" | "selected_work" | "about" | "technical_toolkit" | "education" | "contact" | "case_study";
+type Section = "header" | "hero" | "selected_work" | "about" | "technical_toolkit" | "contact" | "case_study";
 type LinkLocation = "primary_action" | "social_links" | "project_preview" | "biography" | "technology_association"
-  | "credential" | "language_selector" | "case_header" | "case_evidence" | "case_sources" | "case_navigation";
+  | "language_selector" | "case_header" | "case_evidence" | "case_sources" | "case_navigation";
 type LinkContext = { section: Section; link_location: LinkLocation };
 type ProjectContext = { project_id: ProjectKey };
 type EventParameters = {
@@ -15,7 +15,6 @@ type EventParameters = {
   linkedin_clicked: LinkContext;
   email_clicked: LinkContext & Partial<ProjectContext>;
   language_changed: LinkContext & { previous_language: Locale };
-  credential_clicked: LinkContext & { credential_id: string };
   technology_project_clicked: LinkContext & ProjectContext & { technology_id: string };
 };
 export type AnalyticsEvent = {

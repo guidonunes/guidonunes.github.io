@@ -5,13 +5,11 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { JSDOM, VirtualConsole } from "jsdom";
 import { AnalyticsConsent } from "../components/portfolio/analytics-consent.tsx";
-import { EducationSection } from "../components/portfolio/education-section.tsx";
 import { TrackedLink } from "../components/portfolio/tracked-link.tsx";
 
 const require = createRequire(import.meta.url);
 const { analyticsConsentKey, getAnalyticsSnapshot, subscribeAnalytics, trackAnalytics } =
   require("../lib/portfolio/analytics.ts");
-const { education } = require("../lib/portfolio/education.ts");
 
 const site = "https://guidonunes.github.io";
 const gaId = "G-TEST000001";
@@ -82,12 +80,9 @@ test("localized opt-in, single tag, typed events, storage sync, and withdrawal",
   process.env.NODE_ENV = "production";
   process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID = gaId;
 
-  const course = education.professional[0];
-  course.credentialUrl = "https://example.com/credential?token=private";
   const root = createRoot(document.getElementById("root"));
   context.after(async () => {
     await act(async () => root.unmount());
-    delete course.credentialUrl;
     cleanup();
   });
   let activations = 0;
@@ -95,7 +90,6 @@ test("localized opt-in, single tag, typed events, storage sync, and withdrawal",
     React.StrictMode,
     null,
     React.createElement(AnalyticsConsent, { lang }),
-    React.createElement(EducationSection, { lang: "pt" }),
     React.createElement(TrackedLink, {
       id: "resume",
       href: "#resume",
@@ -186,10 +180,6 @@ test("localized opt-in, single tag, typed events, storage sync, and withdrawal",
   trackAnalytics(resumeEvent, activation);
   trackAnalytics(resumeEvent, activation);
   assert.equal(queue("event").length, 3, "one event per name and activation");
-  await click(".education-credential", "auxclick", 1);
-  assert.deepEqual(queue("event").at(-1), ["event", "credential_clicked", {
-    credential_id: course.id, site_language: "pt", section: "education", link_location: "credential", send_to: gaId,
-  }]);
   assert.equal(queue("event").some(([, name]) => name === "page_view"), false);
 
   await click(".footer-analytics");
@@ -207,7 +197,7 @@ test("localized opt-in, single tag, typed events, storage sync, and withdrawal",
   assert.equal(document.cookie, "other=keep");
   assert.equal(win.localStorage.getItem(analyticsConsentKey), "declined");
   await click("#resume");
-  assert.equal(queue("event").length, 4);
+  assert.equal(queue("event").length, 3);
 
   await act(async () => {
     win.localStorage.setItem(analyticsConsentKey, "accepted");

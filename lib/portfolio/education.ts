@@ -3,28 +3,32 @@ export type EducationDate = {
   month?: number;
 };
 
-type EducationCategory = "technical" | "professional" | "international";
-
 export type EducationEntry = {
   id: string;
   institution: string;
-  displayInstitution?: string;
   programme: string;
   qualification?: string;
-  status: "in-progress" | "completion-unconfirmed" | "completed" | "recorded";
+  status: "in-progress" | "completion-unconfirmed" | "completed";
   startDate?: EducationDate;
   completionDate?: EducationDate;
   expectedCompletionDate?: EducationDate;
-  recordedDate?: EducationDate;
   location?: string;
   logo?: { src: string; width: number; height: number };
-  topics?: string;
-  additionalCourses?: readonly { programme: string; date: EducationDate; topics?: string }[];
-  credentialUrl?: string;
+};
+
+type InternationalEducationEntry = {
+  id: string;
+  country: string;
+  city: string;
+  programme: string;
+  institution: string;
 };
 
 // Personal dates and courses come from the public résumé and the supplied education brief.
-export const education: Record<EducationCategory, readonly EducationEntry[]> = {
+export const education: {
+  technical: readonly EducationEntry[];
+  international: readonly InternationalEducationEntry[];
+} = {
   technical: [
     {
       id: "le-wagon",
@@ -57,66 +61,27 @@ export const education: Record<EducationCategory, readonly EducationEntry[]> = {
       logo: { src: "/assets/education/usp-esalq.svg", width: 150, height: 62 },
     },
   ],
-  professional: [
-    {
-      id: "codecademy",
-      institution: "Codecademy",
-      programme: "Create REST APIs with Spring and Java",
-      status: "recorded",
-      recordedDate: { year: 2025, month: 8 },
-      // https://www.codecademy.com/learn/paths/create-rest-apis-with-spring-and-java
-      topics: "HTTP request handling, Spring controllers, and data persistence.",
-      additionalCourses: [
-        {
-          programme: "Learn JavaScript Unit Testing",
-          date: { year: 2024, month: 12 },
-          // https://www.codecademy.com/learn/learn-javascript-unit-testing
-          topics: "Test-driven development and unit testing with Mocha.",
-        },
-      ],
-    },
-    {
-      id: "helsinki",
-      institution: "University of Helsinki",
-      programme: "Java Programming I and II",
-      status: "recorded",
-      startDate: { year: 2025, month: 2 },
-      recordedDate: { year: 2025, month: 3 },
-      // https://java-programming.mooc.fi/
-      topics: "Programming fundamentals, algorithms, and object-oriented design.",
-    },
-    {
-      id: "fiap-java",
-      institution: "FIAP",
-      programme: "Java Fundamentals",
-      status: "recorded",
-      recordedDate: { year: 2025, month: 3 },
-    },
-  ],
   international: [
     {
       id: "bayswater",
-      institution: "Bayswater London",
-      displayInstitution: "Bayswater",
+      country: "United Kingdom",
+      city: "London",
       programme: "Applied Data Science",
-      status: "recorded",
-      location: "London, UK",
-      recordedDate: { year: 2026 },
+      institution: "Bayswater",
     },
     {
       id: "kaplan",
-      institution: "Kaplan International Languages",
-      displayInstitution: "Kaplan",
+      country: "United Kingdom",
+      city: "Liverpool",
       programme: "English Language Studies",
-      status: "recorded",
-      location: "Liverpool, UK",
+      institution: "Kaplan International Languages",
     },
     {
       id: "did",
-      institution: "did deutsch-institut",
+      country: "Germany",
+      city: "Munich",
       programme: "German Language Studies",
-      status: "recorded",
-      location: "Munich, Germany",
+      institution: "DiD - Deutsch Institut München",
     },
   ],
 };

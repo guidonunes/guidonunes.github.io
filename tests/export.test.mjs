@@ -153,7 +153,7 @@ for (const [path, document] of documents)
       );
       assert.equal(mba.getAttribute("aria-current"), "step");
       assert.equal(mba.querySelector(".education-status").textContent, pt ? "EM ANDAMENTO" : "IN PROGRESS");
-      assert.equal(education.querySelector('[aria-current="step"] time, .education-supporting time'), null);
+      assert.equal(education.querySelector('[aria-current="step"] time, .education-international time'), null);
       assert.equal(fiap.querySelector(".education-period").textContent, "2025 – 2026");
       assert.equal(fiap.querySelector('time[datetime="2026"]').hasAttribute("aria-label"), false);
       assert.equal(fiap.hasAttribute("aria-current"), false);
@@ -161,18 +161,21 @@ for (const [path, document] of documents)
       assert.equal(fiap.querySelector("img").getAttribute("src"), "/assets/education/fiap.svg");
       assert.equal(wagon.querySelector(".education-period").textContent, "2024");
       assert.equal(education.querySelectorAll(".education-record img").length, 3);
-      assert.equal(education.querySelectorAll('details[name="education-professional"]').length, 2);
-      for (const [area, courses] of [
-        ["professional", pt
-          ? ["Criação de APIs REST com Spring e Java", "Programação em Java I e II", "Fundamentos de Java"]
-          : ["Create REST APIs with Spring and Java", "Java Programming I and II", "Java Fundamentals"]],
-        ["international", pt
-          ? ["Ciência de Dados Aplicada", "Estudos de Língua Inglesa", "Estudos de Língua Alemã"]
-          : ["Applied Data Science", "English Language Studies", "German Language Studies"]],
-      ]) {
-        const index = education.querySelector(`#education-${area}-title + ul`);
-        assert.deepEqual([...index.querySelectorAll(".education-course-title")].map((item) => item.textContent), courses);
-      }
+      assert.equal(education.querySelector("#education-professional-title, details"), null);
+      const international = education.querySelector(".education-international");
+      assert.equal(international.querySelector("h3").textContent, pt ? "Formação Internacional" : "International Education");
+      const locations = [...international.querySelectorAll(".education-location")].map((entry) =>
+        [".education-country", "h4", ".education-course-title", ".education-institution"].map((selector) => entry.querySelector(selector).textContent),
+      );
+      assert.deepEqual(locations, pt ? [
+        ["Reino Unido", "Londres.", "Ciência de Dados Aplicada", "Bayswater"],
+        ["Reino Unido", "Liverpool.", "Estudos de Língua Inglesa", "Kaplan International Languages"],
+        ["Alemanha", "Munique.", "Estudos de Língua Alemã", "DiD - Deutsch Institut München"],
+      ] : [
+        ["United Kingdom", "London.", "Applied Data Science", "Bayswater"],
+        ["United Kingdom", "Liverpool.", "English Language Studies", "Kaplan International Languages"],
+        ["Germany", "Munich.", "German Language Studies", "DiD - Deutsch Institut München"],
+      ]);
       assert.equal(document.querySelector("#about-title").textContent.trim(), pt
         ? "Um caminho diferente até a engenharia de software"
         : "A different path to engineering");
