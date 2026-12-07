@@ -2899,6 +2899,20 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   .contact-atmosphere { opacity: .62; }
 }
 
+@media (max-width: 520px) {
+  .site-footer { column-gap: 12px; }
+  .footer-controls { display: contents; }
+  .footer-top svg { flex: none; }
+
+  .footer-analytics {
+    order: -1;
+    flex-basis: 100%;
+    text-align: start;
+  }
+
+  .footer-analytics:disabled { display: none; }
+}
+
 @media (forced-colors: active) {
   .analytics-preferences,
   .analytics-actions button { border-color: ButtonText; }
