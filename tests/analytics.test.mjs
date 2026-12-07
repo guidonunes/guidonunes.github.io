@@ -5,6 +5,8 @@ import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { JSDOM, VirtualConsole } from "jsdom";
 import { AnalyticsConsent } from "../components/portfolio/analytics-consent.tsx";
+import { PreferencesProvider } from "../components/portfolio/preferences.tsx";
+import { TechnicalToolkit } from "../components/portfolio/technical-toolkit.tsx";
 import { TrackedLink } from "../components/portfolio/tracked-link.tsx";
 
 const require = createRequire(import.meta.url);
@@ -20,7 +22,15 @@ const resumeEvent = {
 };
 
 function installBrowser(dom) {
-  const globals = { window: dom.window, document: dom.window.document, IS_REACT_ACT_ENVIRONMENT: true };
+  const win = dom.window;
+  win.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
+  const globals = {
+    window: win,
+    document: win.document,
+    AbortController: win.AbortController,
+    matchMedia: win.matchMedia,
+    IS_REACT_ACT_ENVIRONMENT: true,
+  };
   const previousGlobals = Object.keys(globals).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
   const previousEnv = ["NODE_ENV", "NEXT_PUBLIC_GA_MEASUREMENT_ID"].map((name) => [name, process.env[name]]);
   Object.assign(globalThis, globals);
@@ -90,6 +100,7 @@ test("localized opt-in, single tag, typed events, storage sync, and withdrawal",
     React.StrictMode,
     null,
     React.createElement(AnalyticsConsent, { lang }),
+    React.createElement(PreferencesProvider, { lang: "pt" }, React.createElement(TechnicalToolkit, { lang: "pt" })),
     React.createElement(TrackedLink, {
       id: "resume",
       href: "#resume",
@@ -180,6 +191,13 @@ test("localized opt-in, single tag, typed events, storage sync, and withdrawal",
   trackAnalytics(resumeEvent, activation);
   trackAnalytics(resumeEvent, activation);
   assert.equal(queue("event").length, 3, "one event per name and activation");
+  await click(".toolkit-technologies > li:nth-child(2) summary");
+  await click('.toolkit-evidence[open] a[href="/pt/projects/aguia/"]');
+  const toolkitContext = { project_id: "aguia", site_language: "pt", section: "technical_toolkit", link_location: "technology_association", send_to: gaId };
+  assert.deepEqual(queue("event").slice(3), [
+    ["event", "case_study_opened", toolkitContext],
+    ["event", "technology_project_clicked", { ...toolkitContext, technology_id: "spring_boot" }],
+  ]);
   assert.equal(queue("event").some(([, name]) => name === "page_view"), false);
 
   await click(".footer-analytics");
@@ -197,7 +215,7 @@ test("localized opt-in, single tag, typed events, storage sync, and withdrawal",
   assert.equal(document.cookie, "other=keep");
   assert.equal(win.localStorage.getItem(analyticsConsentKey), "declined");
   await click("#resume");
-  assert.equal(queue("event").length, 3);
+  assert.equal(queue("event").length, 5);
 
   await act(async () => {
     win.localStorage.setItem(analyticsConsentKey, "accepted");

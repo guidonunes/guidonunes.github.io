@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync, statSync } from "node:fs";
 import { resolve, join } from "node:path";
 import { JSDOM } from "jsdom";
-import { toolkitDomains } from "../lib/portfolio/toolkit.ts";
+import { backendTechnologies } from "../lib/portfolio/toolkit.ts";
 const output = resolve("out");
 const keys = ["p1grid", "carbon", "aguia", "dca"];
 const paths = [
@@ -98,7 +98,8 @@ for (const [path, document] of documents)
       const workTitle = document.querySelector("#work-title");
       assert.equal(workTitle.textContent, pt ? "Sistemas na prática" : "Systems in practice");
       assert.equal(workTitle.querySelector(".explorer-heading-accent").textContent, pt ? "prática" : "practice");
-      const toolkit = document.querySelector("#about").nextElementSibling;
+      const about = document.querySelector("#about");
+      const toolkit = about.nextElementSibling;
       assert.equal(toolkit.id, "toolkit");
       assert.equal(toolkit.querySelector("h2").textContent, pt ? "Tecnologia com propósito" : "Tools with purpose");
       assert.equal(toolkit.querySelector("#toolkit-backend").textContent, pt ? "Engenharia Backend" : "Backend Engineering");
@@ -113,18 +114,32 @@ for (const [path, document] of documents)
         [...spring.querySelectorAll("a")].map((link) => link.getAttribute("href")),
         ["aguia", "dca"].map((key) => `${pt ? "/pt" : ""}/projects/${key}/`),
       );
-      for (const { id, technologies } of toolkitDomains) {
-        const list = toolkit.querySelector(`[aria-labelledby="toolkit-${id}"] .toolkit-technologies`);
-        assert.deepEqual([...list.querySelectorAll("details summary")].map((summary) => summary.textContent),
-          technologies.filter((technology) => technology.projects).map(({ name }) => name));
-        for (const technology of technologies) {
-          const disclosure = [...list.querySelectorAll("details")].find((details) => details.querySelector("summary").textContent === technology.name);
-          const links = [...(disclosure?.querySelectorAll("a") ?? [])];
-          assert.deepEqual(links.map((link) => link.getAttribute("href")),
-            (technology.projects ?? []).map((key) => `${pt ? "/pt" : ""}/projects/${key}/`));
-          for (const link of links) assert.equal(link.textContent.trim(), documents.get(link.getAttribute("href")).querySelector("h1").textContent.trim());
-        }
+      const backend = toolkit.querySelector(".toolkit-primary");
+      assert.equal(toolkit.querySelectorAll(".toolkit-domain").length, 1);
+      const list = backend.querySelector(".toolkit-technologies");
+      assert.deepEqual([...list.querySelectorAll("details summary")].map((summary) => summary.textContent), backendTechnologies.map(({ name }) => name));
+      for (const technology of backendTechnologies) {
+        const disclosure = [...list.querySelectorAll("details")].find((details) => details.querySelector("summary").textContent === technology.name);
+        const links = [...disclosure.querySelectorAll("a")];
+        assert.deepEqual(links.map((link) => link.getAttribute("href")), technology.projects.map((key) => `${pt ? "/pt" : ""}/projects/${key}/`));
+        for (const link of links) assert.equal(link.textContent.trim(), documents.get(link.getAttribute("href")).querySelector("h1").textContent.trim());
       }
+      const principles = backend.nextElementSibling;
+      assert(principles.matches("ol.toolkit-principles"));
+      assert.deepEqual([...principles.children].map((item) => [
+        item.querySelector(".toolkit-principle-number").textContent,
+        item.querySelector("h3").textContent,
+        item.querySelector("p").textContent,
+      ]), pt ? [
+        ["01", "Compreender antes de construir", "A tecnologia é um meio para solucionar um problema, não o ponto de partida."],
+        ["02", "Tornar a complexidade gerenciável", "Boas abstrações facilitam a compreensão, a evolução e a manutenção dos sistemas."],
+        ["03", "Compreender os trade-offs", "Toda decisão técnica envolve concessões. A boa engenharia exige compreendê-las e fazer escolhas conscientes de acordo com o contexto."],
+      ] : [
+        ["01", "Understand before building", "Technology is a means of solving a problem, not the starting point."],
+        ["02", "Make complexity manageable", "Good abstractions should make systems easier to understand, change and maintain."],
+        ["03", "Understand the trade-offs", "Every technical decision comes with compromises. Good engineering is about understanding them and making deliberate choices based on context."],
+      ]);
+      assert.equal(about.querySelector(".about-philosophy, .about-principles"), null);
       const education = toolkit.nextElementSibling;
       assert.equal(education.id, "education");
       const contact = education.nextElementSibling;
@@ -198,9 +213,6 @@ for (const [path, document] of documents)
       assert.equal(portrait.height, 1469);
       assert.deepEqual(portrait.getAttribute("srcset").split(", "), ["/assets/about-640.webp 640w", "/assets/about-1071.webp 1071w"]);
       assert(existsSync(join(output, "assets/about-1071.webp")));
-      assert.equal(document.querySelectorAll(".about-principles > li").length, 3);
-      assert.equal(document.querySelector(".about-principles > li:last-child h4").textContent,
-        pt ? "Compreender os trade-offs" : "Understand the trade-offs");
     } else {
       const project = path.split("/").at(-2);
       const index = keys.indexOf(project);

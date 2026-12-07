@@ -1,21 +1,29 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowUpRight, ChevronDown, Database, Monitor, Server, ShieldCheck, Workflow } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Server } from "lucide-react";
 import { useEffect, useRef, type CSSProperties, type Ref } from "react";
 import { projectPath, projects, translate, type Locale } from "@/lib/portfolio/content";
-import { toolkitDomains, type Technology, type ToolkitDomain } from "@/lib/portfolio/toolkit";
+import { backendTechnologies, type Technology } from "@/lib/portfolio/toolkit";
 import { usePreferences } from "./preferences";
 import { TrackedLink } from "./tracked-link";
 
-const domainIcons = {
-  backend: Server,
-  data: Database,
-  delivery: Workflow,
-  testing: ShieldCheck,
-  client: Monitor,
-};
 const fineHover = "(any-hover: hover) and (any-pointer: fine)";
+
+const principles = [
+  {
+    title: "Understand before building",
+    description: "Technology is a means of solving a problem, not the starting point.",
+  },
+  {
+    title: "Make complexity manageable",
+    description: "Good abstractions should make systems easier to understand, change and maintain.",
+  },
+  {
+    title: "Understand the trade-offs",
+    description: "Every technical decision comes with compromises. Good engineering is about understanding them and making deliberate choices based on context.",
+  },
+];
 
 function positionEvidence(details: HTMLDetailsElement) {
   if (!details.open) return;
@@ -39,16 +47,12 @@ function TechnologyLabel({ technology, lang }: { technology: Technology; lang: L
 
   const label = (
     <>
-      {icon && (
-        <span className="toolkit-logo" data-logo={icon} aria-hidden="true">
-          <Image src={`/assets/toolkit/${icon}.svg`} alt="" width={18} height={18} unoptimized />
-        </span>
-      )}
+      <span className="toolkit-logo" data-logo={icon} aria-hidden="true">
+        <Image src={`/assets/toolkit/${icon}.svg`} alt="" width={18} height={18} unoptimized />
+      </span>
       <span>{name}</span>
     </>
   );
-
-  if (!associations) return <span className="toolkit-technology-label">{label}</span>;
 
   return (
     <details
@@ -119,33 +123,26 @@ function TechnologyLabel({ technology, lang }: { technology: Technology; lang: L
   );
 }
 
-function EngineeringDomain({ domain, lang, order = 0, panelRef }: {
-  domain: ToolkitDomain;
+function BackendEngineering({ lang, panelRef }: {
   lang: Locale;
-  order?: number;
-  panelRef?: Ref<HTMLElement>;
+  panelRef: Ref<HTMLElement>;
 }) {
-  const { id, title, technologies } = domain;
-  const primary = id === "backend";
-  const Icon = domainIcons[id];
-
   return (
     <article
-      className={`toolkit-domain ${primary ? "toolkit-primary" : "toolkit-supporting"}`}
-      aria-labelledby={`toolkit-${id}`}
+      className="toolkit-domain toolkit-primary"
+      aria-labelledby="toolkit-backend"
       ref={panelRef}
       data-toolkit-reveal
-      style={primary ? undefined : { "--domain-order": order } as CSSProperties}
     >
       <div className="toolkit-domain-heading">
-        <h3 id={`toolkit-${id}`}><Icon size={primary ? 23 : 19} strokeWidth={1.65} aria-hidden="true" />{translate(lang, title)}</h3>
+        <h3 id="toolkit-backend"><Server size={23} strokeWidth={1.65} aria-hidden="true" />{translate(lang, "Backend Engineering")}</h3>
       </div>
       <ul className="toolkit-technologies" role="list">
-        {technologies.map((technology, index) => (
+        {backendTechnologies.map((technology, index) => (
           <li
             key={technology.name}
             data-emphasis={technology.emphasis}
-            style={primary ? { "--technology-order": index } as CSSProperties : undefined}
+            style={{ "--technology-order": index } as CSSProperties}
           >
             <TechnologyLabel technology={technology} lang={lang} />
           </li>
@@ -159,7 +156,6 @@ export function TechnicalToolkit({ lang }: { lang: Locale }) {
   const section = useRef<HTMLElement>(null);
   const panel = useRef<HTMLElement>(null);
   const { reduced } = usePreferences();
-  const [backend, ...supporting] = toolkitDomains;
   const t = (value: string) => translate(lang, value);
 
   useEffect(() => {
@@ -265,10 +261,16 @@ export function TechnicalToolkit({ lang }: { lang: Locale }) {
           <span>{t("Tools with")}</span>{" "}<span className="toolkit-heading-accent">{t("purpose")}</span>
         </h2>
       </header>
-      <EngineeringDomain domain={backend} lang={lang} panelRef={panel} />
-      <div className="toolkit-domains">
-        {supporting.map((domain, index) => <EngineeringDomain key={domain.id} domain={domain} lang={lang} order={index} />)}
-      </div>
+      <BackendEngineering lang={lang} panelRef={panel} />
+      <ol className="toolkit-principles" role="list" data-toolkit-reveal>
+        {principles.map(({ title, description }, index) => (
+          <li key={title}>
+            <span className="toolkit-principle-number" aria-hidden="true">0{index + 1}</span>
+            <h3>{t(title)}</h3>
+            <p>{t(description)}</p>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

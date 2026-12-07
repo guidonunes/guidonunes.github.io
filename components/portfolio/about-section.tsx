@@ -13,21 +13,6 @@ const narrative = [
 
 const journey = ["Law", "Software Development", "Software Engineering"];
 
-const principles = [
-  {
-    title: "Understand before building",
-    description: "Technology is a means of solving a problem, not the starting point.",
-  },
-  {
-    title: "Make complexity manageable",
-    description: "Good abstractions should make systems easier to understand, change and maintain.",
-  },
-  {
-    title: "Understand the trade-offs",
-    description: "Every technical decision comes with compromises. Good engineering is about understanding them and making deliberate choices based on context.",
-  },
-];
-
 export function AboutSection({ lang }: { lang: Locale }) {
   const section = useRef<HTMLElement>(null);
   const t = (key: string) => translate(lang, key);
@@ -114,19 +99,6 @@ export function AboutSection({ lang }: { lang: Locale }) {
             {t("View résumé")} <ArrowUpRight size={15} aria-hidden="true" />
           </TrackedLink>
         </div>
-      </div>
-
-      <div className="about-philosophy">
-        <h3 id="about-philosophy-title" data-about-reveal>{t("Engineering philosophy")}</h3>
-        <ol className="about-principles" aria-labelledby="about-philosophy-title" data-about-reveal>
-          {principles.map(({ title, description }, index) => (
-            <li key={title}>
-              <span className="about-principle-index" aria-hidden="true">0{index + 1}</span>
-              <h4>{t(title)}</h4>
-              <p>{t(description)}</p>
-            </li>
-          ))}
-        </ol>
       </div>
     </section>
   );

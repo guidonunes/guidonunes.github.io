@@ -1950,7 +1950,7 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   .explorer-accordion-panel[data-expanded] { height: auto !important; opacity: 1 !important; }
 }
 
-/* About & Engineering Philosophy */
+/* About */
 
 .about-section {
   --about-accent: var(--accent-1);
@@ -1966,14 +1966,11 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   --about-connector-duration: 600ms;
   --about-pulse-duration: 1200ms;
   --about-pulse-delay: 100ms;
-  --about-philosophy-duration: 400ms;
-  --about-principle-stagger: 65ms;
-  --about-principle-hover: 300ms;
   position: relative;
   z-index: 1;
   width: min(1124px, calc(100% - 48px));
   margin-inline: auto;
-  padding: clamp(40px, 5.5vw, 68px) 0 clamp(64px, 8vw, 108px);
+  padding: clamp(40px, 5.5vw, 68px) 0 clamp(32px, 4.5vw, 60px);
   scroll-margin-top: var(--home-anchor-offset);
 }
 .about-section:focus { outline: none; }
@@ -2059,7 +2056,7 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   font-size: 14px;
   font-weight: 600;
 }
-.about-resume svg { transition: transform var(--about-principle-hover) var(--ease); }
+.about-resume svg { transition: transform 300ms var(--ease); }
 .about-resume:hover svg { transform: translate(2px, -2px); }
 .about-resume:focus-visible { outline-color: var(--about-accent); }
 
@@ -2141,45 +2138,6 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   box-shadow: 0 0 0 2px color-mix(in srgb, var(--about-accent) 12%, transparent);
 }
 
-.about-philosophy { margin-top: clamp(42px, 6vw, 74px); }
-.about-philosophy h3 {
-  margin-bottom: 19px;
-  font: 700 clamp(24px, 3vw, 35px)/1.18 var(--font-display);
-  letter-spacing: -.035em;
-}
-.about-principles {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.about-principles li {
-  --about-principle-order: 0;
-  border-top: 1px solid var(--border);
-  padding: 20px clamp(13px, 2.8vw, 32px) 4px 0;
-  transition: border-color var(--about-principle-hover) var(--ease);
-}
-.about-principles li + li { border-inline-start: 1px solid var(--border); padding-inline-start: clamp(13px, 2.8vw, 32px); }
-.about-principles li:nth-child(2) { --about-principle-order: 1; }
-.about-principles li:nth-child(3) { --about-principle-order: 2; }
-.about-principle-index {
-  color: var(--about-accent);
-  font: 500 12px/1.4 var(--font-mono);
-  letter-spacing: .05em;
-  transition: color var(--about-principle-hover) var(--ease);
-}
-.about-principles h4 {
-  margin: 7px 0 6px;
-  font: 700 clamp(17px, 2vw, 20px)/1.3 var(--font-display);
-  letter-spacing: -.018em;
-}
-.about-principles p { max-width: 46ch; color: var(--text-secondary); font-size: 15px; line-height: 1.68; }
-
-@media (any-hover: hover) and (any-pointer: fine) {
-  .about-principles li:hover { border-color: color-mix(in srgb, var(--about-accent) 48%, transparent); }
-  .about-principles li:hover .about-principle-index { color: var(--about-accent-bright); }
-}
 @media (prefers-reduced-motion: no-preference) {
   .about-heading[data-entered="motion"] .about-eyebrow { animation: about-fade var(--about-eyebrow-duration) var(--ease) both; }
   .about-heading[data-entered="motion"] h2 span { animation: about-heading-reveal var(--about-mask-duration) var(--ease) both; }
@@ -2191,10 +2149,6 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   .about-journey[data-entered="motion"] .about-journey-steps li:last-child::before {
     animation: about-journey-arrive var(--about-copy-duration) var(--ease) calc(var(--about-pulse-delay) + var(--about-pulse-duration) - 160ms);
   }
-  .about-philosophy h3[data-entered="motion"], .about-principles[data-entered="motion"] li {
-    animation: about-rise var(--about-philosophy-duration) var(--ease) both;
-  }
-  .about-principles[data-entered="motion"] li { animation-delay: calc(var(--about-principle-order) * var(--about-principle-stagger)); }
 }
 
 @keyframes about-fade { from { opacity: .62; } }
@@ -2217,8 +2171,6 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   .about-intro { grid-template-columns: 1fr; row-gap: 28px; }
   .about-portrait { width: min(100%, 285px); }
   .about-narrative { padding-top: 0; }
-  .about-principles { grid-template-columns: 1fr; }
-  .about-principles li, .about-principles li + li { border-inline-start: 0; padding: 15px 0; }
 }
 
 @media (max-width: 380px) {
@@ -2270,13 +2222,6 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 .toolkit-primary h3 { font-size: clamp(22px, 3vw, 34px); }
 .toolkit-domain h3 svg { flex: none; color: var(--text-muted); }
 .toolkit-primary h3 svg { color: var(--toolkit-accent); }
-.toolkit-primary-focus {
-  color: var(--toolkit-accent);
-  font: 500 .75rem/1.3 var(--font-mono);
-  letter-spacing: .085em;
-  white-space: nowrap;
-}
-
 .toolkit-technologies {
   display: flex;
   flex-wrap: wrap;
@@ -2308,39 +2253,7 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 
 .toolkit-logo { display: grid; place-items: center; flex: none; width: 18px; height: 18px; }
 .toolkit-logo img { display: block; width: 100%; height: 100%; object-fit: contain; filter: var(--toolkit-icon-filter); }
-.toolkit-logo[data-logo="xunit"] { --toolkit-icon-filter: none; opacity: .8; }
 .toolkit-primary [data-emphasis="specialization"] .toolkit-logo { width: 20px; height: 20px; }
-
-.toolkit-domains {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(22px, 3vw, 36px) clamp(28px, 6vw, 84px);
-  margin-top: clamp(30px, 4vw, 48px);
-}
-
-.toolkit-supporting {
-  --toolkit-separator-tail: color-mix(in srgb, var(--text) 6%, transparent);
-  padding-block-end: clamp(14px, 2.3vw, 20px);
-}
-
-.toolkit-supporting::before,
-.toolkit-supporting::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  inset-block-end: 0;
-  height: 1px;
-  pointer-events: none;
-}
-
-.toolkit-supporting::before {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--text) 14%, transparent), var(--toolkit-separator-tail) 65%, transparent);
-}
-
-.toolkit-supporting::after {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--toolkit-accent) 38%, transparent), var(--toolkit-separator-tail) 65%, transparent);
-  opacity: 0;
-}
 
 .toolkit-evidence { position: relative; }
 .toolkit-evidence summary {
@@ -2406,8 +2319,6 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 }
 .toolkit-domain:focus-within h3 { color: var(--text); }
 .toolkit-domain:focus-within h3 svg { color: var(--toolkit-accent); }
-.toolkit-supporting:focus-within::before { opacity: 0; }
-.toolkit-supporting:focus-within::after { opacity: 1; }
 
 @media (any-hover: hover) and (any-pointer: fine) {
   .toolkit-domain:hover {
@@ -2417,8 +2328,6 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   .toolkit-domain:hover h3,
   .toolkit-evidence summary:hover { color: var(--text); }
   .toolkit-domain:hover h3 svg { color: var(--toolkit-accent); }
-  .toolkit-supporting:hover::before { opacity: 0; }
-  .toolkit-supporting:hover::after { opacity: 1; }
   .toolkit-evidence summary:hover .toolkit-evidence-indicator { opacity: 1; }
 }
 
@@ -2428,7 +2337,6 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 
 @media (prefers-reduced-motion: no-preference) {
   .toolkit-domain :is(h3, h3 svg) { transition: color 230ms var(--ease); }
-  .toolkit-supporting::before, .toolkit-supporting::after { transition: opacity 350ms var(--ease); }
   .toolkit-technology-label { transition: color 250ms var(--ease); }
   .toolkit-logo img { transition: filter 350ms var(--ease); }
   .toolkit-evidence-indicator { transition: opacity 200ms var(--ease), color 200ms var(--ease), transform 200ms var(--ease); }
@@ -2438,9 +2346,6 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   .toolkit-primary[data-entered="motion"] { animation: about-rise 480ms var(--ease) 80ms backwards; }
   .toolkit-primary[data-entered="motion"] .toolkit-technologies > li {
     animation: about-rise 360ms var(--ease) calc(115ms + var(--technology-order) * 40ms) backwards;
-  }
-  .toolkit-supporting[data-entered="motion"] {
-    animation: about-rise 400ms var(--ease) calc(var(--domain-order) * 80ms) backwards;
   }
 }
 
@@ -2479,8 +2384,84 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 }
 
 @media (max-width: 640px) {
-  .toolkit-domains { grid-template-columns: minmax(0, 1fr); }
   .toolkit-technology-label, .toolkit-evidence-surface a { min-height: 34px; }
+}
+
+.toolkit-principles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 38px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.toolkit-principles > li {
+  position: relative;
+  display: grid;
+  grid-row: span 3;
+  grid-template-rows: subgrid;
+  align-items: start;
+  min-width: 0;
+  padding: 20px clamp(14px, 2.4vw, 32px) 0;
+  border-block-start: 1px solid var(--border);
+}
+
+.toolkit-principles > li:first-child { padding-inline-start: 0; }
+.toolkit-principles > li:last-child { padding-inline-end: 0; }
+.toolkit-principles > li + li { border-inline-start: 1px solid var(--border); }
+
+.toolkit-principle-number {
+  color: var(--toolkit-accent);
+  font: 500 12px/1.4 var(--font-mono);
+  letter-spacing: .05em;
+}
+
+.toolkit-principles h3 {
+  margin: 7px 0 6px;
+  color: var(--text);
+  font: 700 clamp(17px, 2vw, 20px)/1.3 var(--font-display);
+  letter-spacing: -.018em;
+  overflow-wrap: break-word;
+}
+
+.toolkit-principles p {
+  max-width: 46ch;
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.68;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toolkit-principles[data-entered="motion"] > li { animation: about-rise 400ms var(--ease) backwards; }
+  .toolkit-principles[data-entered="motion"] > li:nth-child(2) { animation-delay: 65ms; }
+  .toolkit-principles[data-entered="motion"] > li:nth-child(3) { animation-delay: 130ms; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .toolkit-principles > li::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: -1px;
+    height: 1px;
+    background: var(--toolkit-accent);
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 400ms var(--ease);
+    pointer-events: none;
+  }
+  .toolkit-principles > li:hover::before { transform: scaleX(1); }
+}
+
+@media (max-width: 680px) {
+  .toolkit-principles { grid-template-columns: minmax(0, 1fr); }
+  .toolkit-principles > li {
+    grid-row: auto;
+    grid-template-rows: auto;
+    padding: 17px 0 20px;
+  }
+  .toolkit-principles > li + li { border-inline-start: 0; }
+  .toolkit-principles > li:last-child { padding-block-end: 0; }
 }
 
 /* Education and continuous learning */
