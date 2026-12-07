@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
+import { LayoutGroup, motion, useReducedMotion } from "framer-motion";
 import { trackAnalytics } from "@/lib/portfolio/analytics";
 import { projects, projectKeys, projectPath, translate, type Locale, type ProjectKey } from "@/lib/portfolio/content";
 import { ArchitectureBlueprint, diagramNodes } from "./architecture-blueprint";
@@ -12,14 +13,34 @@ const previewCaptions: Partial<Record<ProjectKey, string>> = {
   carbon: "Simplified architecture",
 };
 
+function SelectionIndicator() {
+  const reduced = useReducedMotion();
+  if (reduced) return <span className="explorer-selection" aria-hidden="true" />;
+
+  return (
+    <motion.span
+      className="explorer-selection"
+      aria-hidden="true"
+      layout="position"
+      layoutId="project-selection"
+      transition={{ layout: { type: "spring", stiffness: 430, damping: 42 } }}
+    />
+  );
+}
+
 export function ProjectExplorer({ lang }: { lang: Locale }) {
-  const [selection, setSelection] = useState({ index: 0, changed: false });
+  const [selection, setSelection] = useState<{ index: number; previous: number | null }>({ index: 0, previous: null });
   const requestedIndex = useRef(selection.index);
   const selected = selection.index;
   const section = useRef<HTMLElement>(null);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const { reduced } = usePreferences();
   const t = (text: string) => translate(lang, text);
+
+  // Discard an interrupted transition instead of replaying it when motion is reenabled.
+  if (reduced && selection.previous !== null) {
+    setSelection({ index: selected, previous: null });
+  }
 
   useEffect(() => {
     const node = section.current;
@@ -96,8 +117,12 @@ export function ProjectExplorer({ lang }: { lang: Locale }) {
     // Successive activations can arrive before React renders the new selection.
     if (index === requestedIndex.current) return;
     requestedIndex.current = index;
-    setSelection({ index, changed: true });
+    setSelection({ index, previous: reduced || index === selected ? null : selected });
     trackAnalytics({ name: "project_selected", params: { project_id: projectKeys[index], site_language: lang, section: "selected_work" } }, activation);
+  }
+
+  function finishSelection() {
+    setSelection((current) => current === selection ? { index: selected, previous: null } : current);
   }
 
   return (
@@ -108,49 +133,57 @@ export function ProjectExplorer({ lang }: { lang: Locale }) {
           <span>{t("Systems in")}</span>{" "}<span className="explorer-heading-accent">{t("practice")}</span>
         </h2>
       </header>
-      <div
-        className="explorer-layout"
-        data-switching={selection.changed || undefined}
-        style={{ "--selected": selected, "--project-count": projectKeys.length } as CSSProperties}
-      >
-        <div className="explorer-selection" aria-hidden="true" />
+      <div className="explorer-layout" style={{ "--project-count": projectKeys.length } as CSSProperties}>
         <div className="explorer-canvas" aria-hidden="true" />
+        <LayoutGroup id="project-explorer">
+          {projectKeys.map((key, index) => {
+            const project = projects[key];
+            const active = selected === index;
+            return (
+              <h3 key={key} className="explorer-index-heading" style={{ "--row": index + 1 } as CSSProperties}>
+                <button ref={(node) => { buttons.current[index] = node; }} id={`project-index-${key}`} className="explorer-index" type="button"
+                  aria-expanded={active} aria-controls={`project-preview-${key}`} onClick={(event) => select(index, event.nativeEvent)} onKeyDown={(event) => navigate(event, index)}>
+                  {active && (reduced ? <span className="explorer-selection" aria-hidden="true" /> : <SelectionIndicator />)}
+                  <span className="explorer-number">{String(index + 1).padStart(2, "0")}</span>
+                  <span><strong>{project.title}</strong><small>{project.category === "fullstack" ? "FULL STACK" : "BACKEND"}</small></span>
+                </button>
+              </h3>
+            );
+          })}
+        </LayoutGroup>
         {projectKeys.map((key, index) => {
           const project = projects[key];
           const content = project[lang];
           const active = selected === index;
+          const entering = active && selection.previous !== null && !reduced;
+          const exiting = selection.previous === index && !reduced;
           const category = project.category === "fullstack" ? "FULL STACK" : "BACKEND";
           return (
-            <div key={key} className="explorer-item">
-              <h3 className="explorer-index-heading" style={{ "--row": index + 1 } as CSSProperties}>
-                <button ref={(node) => { buttons.current[index] = node; }} id={`project-index-${key}`} className="explorer-index" type="button"
-                  aria-expanded={active} aria-controls={`project-preview-${key}`} onClick={(event) => select(index, event.nativeEvent)} onKeyDown={(event) => navigate(event, index)}>
-                  <span className="explorer-number">{String(index + 1).padStart(2, "0")}</span>
-                  <span><strong>{project.title}</strong><small>{category}</small></span>
-                </button>
-              </h3>
-              <div id={`project-preview-${key}`} className={`explorer-preview${active ? " is-selected" : ""}`} role="region" aria-labelledby={`project-index-${key}`} inert={!active} aria-hidden={!active}>
-                <figure className="explorer-diagram">
-                  <ArchitectureBlueprint id={key} nodes={diagramNodes(content.diagram)} />
-                  <figcaption>{t(previewCaptions[key] ?? "Simplified architecture")}</figcaption>
-                </figure>
-                <div className="explorer-copy">
-                  <div className="explorer-project-heading">
-                    <p className="explorer-category">{category}</p>
-                    <h3>{project.title}</h3>
-                  </div>
-                  <p className="explorer-lead">{content.lead}</p>
-                  <ul className="explorer-tags" aria-label={t("Technology stack")}>{project.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>
-                  <div className="explorer-links">
-                    <TrackedLink className="explorer-case-link" href={projectPath(lang, key)} analytics={{ name: "case_study_opened", params: { project_id: key, site_language: lang, section: "selected_work", link_location: "project_preview" } }}>
-                      {t("Explore case study")} <span aria-hidden="true">➜</span>
+            <div key={key} id={`project-preview-${key}`} className={`explorer-preview${active ? " is-selected" : ""}`}
+              data-entering={entering || undefined} data-exiting={exiting || undefined}
+              role="region" aria-labelledby={`project-index-${key}`} inert={!active} aria-hidden={!active}>
+              <figure className="explorer-diagram">
+                <ArchitectureBlueprint id={key} nodes={diagramNodes(content.diagram)} hoverPulses={false}
+                  onSelectionPulseEnd={entering ? finishSelection : undefined}
+                />
+                <figcaption>{t(previewCaptions[key] ?? "Simplified architecture")}</figcaption>
+              </figure>
+              <div className="explorer-copy">
+                <div className="explorer-project-heading">
+                  <p className="explorer-category">{category}</p>
+                  <h3>{project.title}</h3>
+                </div>
+                <p className="explorer-lead">{content.lead}</p>
+                <ul className="explorer-tags" aria-label={t("Technology stack")}>{project.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>
+                <div className="explorer-links">
+                  <TrackedLink className="explorer-case-link" href={projectPath(lang, key)} analytics={{ name: "case_study_opened", params: { project_id: key, site_language: lang, section: "selected_work", link_location: "project_preview" } }}>
+                    {t("Explore case study")} <span aria-hidden="true">➜</span>
+                  </TrackedLink>
+                  {project.repository && (
+                    <TrackedLink href={project.repository} target="_blank" rel="noopener noreferrer" analytics={{ name: "github_clicked", params: { project_id: key, site_language: lang, section: "selected_work", link_location: "project_preview" } }}>
+                      GitHub <span aria-hidden="true">➜</span>
                     </TrackedLink>
-                    {project.repository && (
-                      <TrackedLink href={project.repository} target="_blank" rel="noopener noreferrer" analytics={{ name: "github_clicked", params: { project_id: key, site_language: lang, section: "selected_work", link_location: "project_preview" } }}>
-                        GitHub <span aria-hidden="true">➜</span>
-                      </TrackedLink>
-                    )}
-                  </div>
+                  )}
                 </div>
               </div>
             </div>

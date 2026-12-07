@@ -1360,18 +1360,15 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 .project-explorer {
   --explorer-accent: var(--accent-1);
   --explorer-muted: var(--text-muted);
-  --selection-duration: 320ms;
   --index-feedback-duration: 200ms;
-  --preview-exit: 120ms;
-  --copy-enter: 220ms;
-  --node-enter: 145ms;
-  --node-level-delay: 68ms;
-  --branch-stagger: 16ms;
-  --connector-draw: 150ms;
-  --pulse-delay: 445ms;
-  --pulse-trunk-duration: 65ms;
-  --pulse-branch-duration: 140ms;
-  --diagram-reconstruction-time: calc(var(--pulse-delay) + var(--pulse-trunk-duration) + var(--pulse-branch-duration));
+  --preview-exit: 110ms;
+  --copy-enter: 230ms;
+  --copy-step: 44ms;
+  --node-enter: 200ms;
+  --node-step: 48ms;
+  --pulse-delay: 395ms;
+  --pulse-trunk-duration: 145ms;
+  --pulse-branch-duration: 505ms;
   --preview-radius: 16px;
   --preview-light-radius: 220px;
   --preview-surface-light: rgb(249 115 22 / 4.5%);
@@ -1383,10 +1380,7 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   --diagram-ambient-light: rgb(249 115 22 / 6%);
   --diagram-primary-halo: rgb(249 115 22 / 8%);
   --diagram-primary-border: rgb(249 115 22 / 35%);
-  --diagram-pulse-color: #f97316;
-  --diagram-pulse-cycle: 6.4s;
-  --diagram-pulse-stagger: 1.35s;
-  --diagram-pulse-hover-delay: 180ms;
+  --diagram-pulse-color: var(--accent-1);
   --diagram-column-gap: 12px;
   --preview-surface: linear-gradient(145deg,
     color-mix(in srgb, var(--surface-strong) 96%, var(--text)), var(--surface-strong) 68%);
@@ -1398,8 +1392,8 @@ html:has(.case-viewer[open]) { overflow: hidden; }
     radial-gradient(ellipse 47% 100px at 50% 42%, var(--diagram-primary-halo), transparent),
     linear-gradient(180deg, color-mix(in srgb, var(--bg) 30%, transparent), transparent);
   --index-height: 4.75rem;
-  --index-tint: rgb(249 115 22 / 7%);
-  --index-selection-border: rgb(249 115 22 / 24%);
+  --index-tint: rgb(249 115 22 / 10%);
+  --index-selection-border: rgb(249 115 22 / 20%);
   --index-selection-edge: rgb(249 115 22 / 78%);
   --index-hover: color-mix(in srgb, var(--text) 6%, transparent);
   --diagram-grid:
@@ -1440,7 +1434,10 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 .contact-heading-accent { color: var(--accent-1); }
 
 .explorer-layout {
+  --preview-column: 2;
+  --preview-row: 1;
   --copy-row: calc(var(--project-count) + 2);
+  --preview-copy-row: var(--copy-row);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
@@ -1452,8 +1449,8 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 
 .explorer-layout::before {
   content: "";
-  grid-column: 2;
-  grid-row: 1 / -1;
+  grid-column: var(--preview-column);
+  grid-row: var(--preview-row) / -1;
   border-radius: var(--preview-radius);
   background: var(--preview-surface);
   box-shadow: var(--preview-shadow);
@@ -1461,8 +1458,8 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 }
 
 .explorer-canvas {
-  grid-column: 2;
-  grid-row: 1 / var(--copy-row);
+  grid-column: var(--preview-column);
+  grid-row: var(--preview-row) / var(--copy-row);
   border-radius: var(--preview-radius) var(--preview-radius) 0 0;
   pointer-events: none;
   margin: 1px 1px 0;
@@ -1470,12 +1467,9 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   background: var(--diagram-surface);
 }
 
-.explorer-canvas,
-.explorer-diagram {
-  position: relative;
-}
+.explorer-canvas { position: relative; }
 
-:is(.explorer-canvas, .explorer-diagram)::before {
+.explorer-canvas::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -1486,12 +1480,10 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   background-position: center;
   mask-image: radial-gradient(ellipse at 50% 40%, #000 10%, transparent 76%);
 }
-.explorer-diagram::before { display: none; }
-
-.explorer-item { display: contents; }
-.explorer-index-heading { grid-column: 1; grid-row: var(--row); margin: 0; z-index: 1; }
+.explorer-index-heading { grid-column: 1; grid-row: var(--row); margin: 0; z-index: 3; }
 .explorer-index {
   position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   gap: 14px;
@@ -1499,8 +1491,6 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   height: 100%;
   padding: 10px 30px 10px 16px;
   text-align: left;
-  border: 1px solid transparent;
-  border-radius: 12px;
   color: var(--text-secondary);
   transition: background-color var(--index-feedback-duration) var(--ease);
 }
@@ -1511,16 +1501,6 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   transition: color var(--index-feedback-duration) var(--ease);
 }
 .explorer-index[aria-expanded="true"] :is(strong, .explorer-number) { color: var(--explorer-accent); }
-.explorer-index-arrow {
-  position: absolute;
-  inset-inline-end: 8px;
-  color: var(--explorer-accent);
-  opacity: 0;
-  transform: translateX(-3.5px);
-  transition: opacity var(--preview-detail-transition) var(--ease), transform var(--preview-detail-transition) var(--ease);
-}
-.explorer-index[aria-expanded="true"] .explorer-index-arrow { opacity: .68; transform: none; }
-
 @media (hover: hover) {
   .explorer-index[aria-expanded="false"]:hover { background-color: var(--index-hover); }
   .explorer-index[aria-expanded="false"]:hover strong { color: var(--text); }
@@ -1528,45 +1508,64 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 }
 
 .explorer-selection {
-  grid-column: 1;
-  grid-row: 1;
-  margin-block: 3px;
-  border-radius: 12px;
-  border: 1px solid var(--index-selection-border);
-  border-left: 2px solid var(--index-selection-edge);
-  background: var(--index-tint);
-  transform: translateY(calc(var(--selected) * var(--index-height)));
-  transition: transform var(--selection-duration) var(--ease);
+  --selection-cut: 10px;
+  position: absolute;
+  z-index: -1;
+  inset: 3px 0;
+  clip-path: polygon(0 0, calc(100% - var(--selection-cut)) 0, 100% var(--selection-cut), 100% 100%, 0 100%);
+  background: linear-gradient(90deg, var(--index-tint), transparent);
+  overflow-anchor: none;
   pointer-events: none;
+}
+
+.explorer-selection::before,
+.explorer-selection::after {
+  content: "";
+  position: absolute;
+}
+
+.explorer-selection::before {
+  inset: 0;
+  border: 1px solid var(--index-selection-border);
+  border-inline-start: 2px solid var(--index-selection-edge);
+}
+
+.explorer-selection::after {
+  inset-block-start: 0;
+  inset-inline-start: calc(100% - var(--selection-cut));
+  width: calc(1.4142 * var(--selection-cut));
+  height: 1px;
+  background: var(--index-selection-border);
+  transform: rotate(45deg);
+  transform-origin: left top;
 }
 
 .explorer-preview {
   position: relative;
-  grid-column: 2;
-  grid-row: 1 / -1;
+  grid-column: var(--preview-column);
+  grid-row: var(--preview-row) / -1;
   display: grid;
   grid-template-rows: subgrid;
   min-width: 0;
   z-index: 1;
+  overflow-anchor: none;
   visibility: hidden;
-  transition: visibility 0s var(--preview-exit);
 }
 
 .explorer-preview.is-selected {
   z-index: 2;
   visibility: visible;
-  transition-delay: 0s;
 }
 
-.explorer-preview:not(.is-selected) :is(.explorer-copy, figcaption) {
-  visibility: hidden;
+.explorer-preview:not(.is-selected) {
+  pointer-events: none;
 }
 
 .explorer-copy {
   position: relative;
   display: flex;
   flex-direction: column;
-  grid-row: var(--copy-row) / -1;
+  grid-row: var(--preview-copy-row) / -1;
   gap: 13px;
   padding: 24px clamp(22px, 3vw, 32px) 20px;
 }
@@ -1600,7 +1599,7 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 .explorer-links a:is(:hover, :focus-visible) { color: var(--text); }
 .explorer-links .explorer-case-link:is(:hover, :focus-visible) { color: var(--accent-2); }
 .explorer-diagram {
-  grid-row: 1 / var(--copy-row);
+  grid-row: 1 / var(--preview-copy-row);
   margin: 0;
   padding: 24px clamp(16px, 3vw, 32px) 18px;
 }
@@ -1667,7 +1666,7 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 }
 .diagram-node-1 strong { font-weight: 600; }
 .explorer-diagram figcaption { color: var(--explorer-muted); font-size: 11px; line-height: 1.45; margin-top: 16px; }
-.diagram-pulse { stroke: var(--accent-1); stroke-dasharray: 5 110; opacity: 0; }
+.diagram-selection-pulse { opacity: 0; }
 .diagram-hover-pulses { display: none; }
 
 @media (any-hover: hover) and (any-pointer: fine) {
@@ -1675,10 +1674,11 @@ html:has(.case-viewer[open]) { overflow: hidden; }
     background-color: color-mix(in srgb, var(--text) 6%, transparent);
     border-color: color-mix(in srgb, var(--text-muted) 38%, transparent);
   }
-  .explorer-links a:hover span { transform: translateX(3px); }
 }
 
 @media (prefers-reduced-motion: no-preference) and (any-hover: hover) and (any-pointer: fine) {
+  .explorer-links a:hover span { transform: translateX(3px); }
+
   .explorer-preview::before,
   .explorer-preview::after {
     content: "";
@@ -1709,24 +1709,18 @@ html:has(.case-viewer[open]) { overflow: hidden; }
     opacity: 0;
     transition: opacity 200ms var(--ease);
   }
-  :is(.is-selected, .case-blueprint) .diagram-hover-pulses { visibility: visible; }
-  .explorer-layout[data-switching="true"] .is-selected .diagram-hover-pulses {
-    /* The hover layer can only show once the reconstruction pulse has finished. */
-    transition: opacity 200ms var(--ease), visibility 0s var(--diagram-reconstruction-time);
-  }
-  .is-selected[data-illuminated] .explorer-diagram:hover .diagram-hover-pulses,
+  .case-blueprint .diagram-hover-pulses { visibility: visible; }
   .case-blueprint:hover .diagram-hover-pulses { opacity: var(--diagram-pulse-opacity, 1); }
   .diagram-hover-pulse {
     opacity: 0;
     stroke: var(--diagram-pulse-color);
     stroke-linecap: round;
   }
-  :is(.is-selected, .case-blueprint) .diagram-hover-pulse {
+  .case-blueprint .diagram-hover-pulse {
     animation: diagram-hover-travel var(--diagram-pulse-cycle) linear
       calc(var(--diagram-pulse-hover-delay) + var(--diagram-pulse-slot) * var(--diagram-pulse-stagger)) infinite;
     animation-play-state: paused;
   }
-  .is-selected[data-illuminated] .explorer-diagram:hover .diagram-hover-pulse,
   .case-blueprint:hover .diagram-hover-pulse { animation-play-state: running; }
   .diagram-hover-head {
     stroke-width: 2.5;
@@ -1737,9 +1731,6 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   .diagram-hover-trail-core { stroke-width: 1.5; stroke-dasharray: 0 105 4 1; opacity: .48; }
 
   :is(.is-selected, .case-blueprint) .explorer-diagram-flow { --diagram-context-strength: 1; }
-  .explorer-layout[data-switching="true"] .is-selected .explorer-diagram-flow {
-    transition: --diagram-context-strength 0s var(--diagram-reconstruction-time);
-  }
   :is(.is-selected[data-illuminated], .case-blueprint) .explorer-diagram-flow:has(.diagram-node:hover) {
     --diagram-pulse-opacity: .4;
     --line-highlight: color-mix(in srgb, var(--diagram-line), var(--diagram-pulse-color) calc(50% * var(--diagram-context-strength)));
@@ -1793,65 +1784,58 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .explorer-preview .diagram-node,
-  .explorer-preview figcaption,
-  .explorer-copy > *,
-  .explorer-preview svg {
+  .explorer-preview[data-exiting] {
+    transition: visibility 0s var(--preview-exit);
+  }
+
+  .explorer-preview :is(.diagram-node, figcaption, .explorer-copy > *, .explorer-diagram-flow > svg) {
     opacity: 0;
-    transition: opacity var(--preview-exit) var(--ease), transform var(--preview-exit) var(--ease);
   }
 
-  .explorer-preview .diagram-node {
-    --node-reveal-duration: var(--preview-exit);
-    --node-reveal-delay: 0ms;
-    transform: translateY(4px);
-    transition: opacity var(--node-reveal-duration) var(--ease) var(--node-reveal-delay),
-      transform var(--node-reveal-duration) var(--ease) var(--node-reveal-delay),
-      border-color var(--diagram-node-transition) var(--ease);
+  .explorer-preview :is(.diagram-node, figcaption, .explorer-copy > *) {
+    translate: 0 5px;
   }
-  .explorer-preview .diagram-node-1 { --node-delay: var(--node-level-delay); }
-  .explorer-preview :is(.diagram-node-2, .diagram-node-3, .diagram-node-4) {
-    --node-delay: calc(2 * var(--node-level-delay));
-  }
-  .explorer-preview .diagram-node-3 { --node-delay: calc(2 * var(--node-level-delay) + var(--branch-stagger)); }
-  .explorer-preview .diagram-node-4 { --node-delay: calc(2 * var(--node-level-delay) + 2 * var(--branch-stagger)); }
 
-  .is-selected .diagram-node {
-    --node-reveal-duration: var(--node-enter);
-    --node-reveal-delay: calc(var(--preview-exit) + var(--node-delay, 0ms));
+  .explorer-preview.is-selected :is(.diagram-node, figcaption, .explorer-copy > *, .explorer-diagram-flow > svg) {
     opacity: 1;
-    transform: none;
-  }
-  .is-selected figcaption, .is-selected .explorer-copy > * {
-    opacity: 1;
-    transition-duration: var(--copy-enter);
-    transition-delay: var(--copy-delay, 0ms);
-  }
-  .is-selected .explorer-lead { --copy-delay: 36ms; }
-  .is-selected .explorer-tags { --copy-delay: 72ms; }
-  .is-selected .explorer-links { --copy-delay: 100ms; }
-  .is-selected figcaption { --copy-delay: 240ms; }
-
-  .explorer-preview .diagram-connector {
-    stroke-dasharray: 100 100;
-    stroke-dashoffset: 100;
-    transition: stroke-dashoffset 0s var(--preview-exit), stroke var(--diagram-node-transition) var(--ease);
-  }
-  .is-selected svg { opacity: 1; }
-  .is-selected .diagram-connector {
-    --connector-delay: calc(var(--preview-exit) + 45ms);
-    stroke-dashoffset: 0;
-    transition: stroke-dashoffset var(--connector-draw) var(--ease) var(--connector-delay),
-      stroke var(--diagram-node-transition) var(--ease);
-  }
-  .is-selected .diagram-branches .diagram-connector {
-    --connector-delay: calc(var(--preview-exit) + var(--node-level-delay) + 45ms);
+    translate: none;
   }
 
-  .explorer-layout[data-switching="true"] .is-selected .diagram-pulse {
-    animation: explorer-data var(--pulse-trunk-duration) var(--ease) var(--pulse-delay) both;
+  .explorer-preview[data-exiting] :is(.diagram-node, figcaption, .explorer-copy > *, .explorer-diagram-flow > svg) {
+    transition: opacity var(--preview-exit) var(--ease), translate var(--preview-exit) var(--ease);
   }
-  .explorer-layout[data-switching="true"] .is-selected .diagram-branches .diagram-pulse {
+
+  .explorer-preview[data-entering] :is(.diagram-node, figcaption, .explorer-copy > *, .explorer-diagram-flow > svg) {
+    --reveal-duration: var(--node-enter);
+    transition:
+      opacity var(--reveal-duration) var(--ease) var(--reveal-delay, 0ms),
+      translate var(--reveal-duration) var(--ease) var(--reveal-delay, 0ms);
+  }
+
+  .explorer-preview[data-entering] :is(.diagram-node-1, .diagram-trunk) { --reveal-delay: var(--node-step); }
+  .explorer-preview[data-entering] :is(.diagram-node-2, .diagram-branches) { --reveal-delay: calc(2 * var(--node-step)); }
+  .explorer-preview[data-entering] .diagram-node-3 { --reveal-delay: calc(3 * var(--node-step)); }
+  .explorer-preview[data-entering] :is(.diagram-node-4, figcaption) { --reveal-delay: calc(4 * var(--node-step)); }
+
+  .explorer-preview[data-entering] .explorer-copy > * {
+    --reveal-duration: var(--copy-enter);
+    --reveal-delay: calc(28ms + var(--copy-index, 0) * var(--copy-step));
+  }
+  .explorer-lead { --copy-index: 1; }
+  .explorer-tags { --copy-index: 2; }
+  .explorer-links { --copy-index: 3; }
+
+  .diagram-selection-pulse {
+    --pulse-length: 18;
+    stroke: var(--accent-1);
+    stroke-width: 1.35;
+    stroke-linecap: round;
+    stroke-dasharray: var(--pulse-length) 120;
+    animation: explorer-data var(--pulse-trunk-duration) linear var(--pulse-delay) both;
+  }
+
+  .diagram-branches .diagram-selection-pulse {
+    --pulse-length: 8;
     animation-duration: var(--pulse-branch-duration);
     animation-delay: calc(var(--pulse-delay) + var(--pulse-trunk-duration));
   }
@@ -1860,59 +1844,36 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   .project-explorer[data-entered="true"] .explorer-layout { animation: explorer-entrance 600ms var(--ease) backwards; }
   .project-explorer[data-entered="true"] .explorer-layout { animation-delay: 160ms; }
 
-  .is-selected .explorer-links:focus-within { opacity: 1; transition: none; }
+  .explorer-preview.is-selected .explorer-links:focus-within { opacity: 1; translate: none; transition: none; }
   .explorer-links a:focus-visible span { transform: translateX(3px); }
 }
 
 @keyframes explorer-data {
-  from { opacity: 0; stroke-dashoffset: 5; }
-  15%, 70% { opacity: .65; }
+  from { opacity: 0; stroke-dashoffset: var(--pulse-length); }
+  12%, 75% { opacity: .68; }
   to { opacity: 0; stroke-dashoffset: -100; }
 }
 @keyframes explorer-entrance { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 @media (max-width: 820px) {
   .project-explorer { width: calc(100% - 40px); padding: 48px 0 72px; }
-  .explorer-layout { display: block; margin-top: 28px; }
-  .explorer-layout::before, .explorer-canvas, .explorer-selection { display: none; }
+  .explorer-layout {
+    --preview-column: 1;
+    --preview-row: calc(var(--project-count) + 2);
+    --copy-row: calc(var(--preview-row) + 1);
+    --preview-copy-row: 2;
+    --index-height: 4rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(var(--project-count), var(--index-height)) 12px auto auto;
+    margin-top: 28px;
+  }
   .explorer-index {
-    min-height: 64px;
     padding-inline-start: 15px;
-    border-bottom-color: var(--border);
-    border-left-width: 2px;
-    border-radius: 10px;
-    transition: border-color var(--selection-duration) var(--ease),
-      background-color var(--index-feedback-duration) var(--ease);
-  }
-  .explorer-index[aria-expanded="true"] {
-    border-color: var(--index-selection-border);
-    border-left-color: var(--index-selection-edge);
-    background: var(--index-tint);
-  }
-  .explorer-index-arrow { rotate: 90deg; }
-  .explorer-preview {
-    display: block;
-    overflow: clip;
-    height: 0;
-    transition-delay: 0s;
-  }
-  .explorer-preview.is-selected {
-    height: auto;
-    margin: 12px 0 16px;
-    border-radius: var(--preview-radius);
-    background: var(--preview-surface);
-    box-shadow: var(--preview-shadow);
+    border-bottom: 1px solid var(--border);
   }
   .explorer-copy { padding: 20px 22px 16px; }
-  .explorer-diagram {
-    margin: 0 1px;
-    padding: 20px 12px 14px;
-    border-bottom: 1px solid var(--border);
-    background: var(--diagram-surface);
-  }
-  .explorer-diagram::before { display: block; }
-  .explorer-diagram-flow, .explorer-diagram figcaption { position: relative; }
-  .diagram-node { font-size: 9px; padding: 10px 5px; }
+  .explorer-diagram { padding: 20px 12px 14px; }
+  .explorer-preview .diagram-node { font-size: 9px; padding: 10px 5px; }
 }
 
 /* About & Engineering Philosophy */

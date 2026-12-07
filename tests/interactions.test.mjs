@@ -288,6 +288,27 @@ test("rapid project selections commit the final activation", async () => {
     });
     assert.equal(selectedProject(), startingProject);
     assert.equal(document.querySelectorAll(".explorer-preview.is-selected:not([inert])").length, 1);
+    assert.equal(document.querySelector(".diagram-selection-pulse"), null);
+
+    await app.click("#project-index-aguia");
+    const outgoingPulse = document.querySelector("#project-preview-aguia .diagram-branches .diagram-selection-pulse");
+    assert(outgoingPulse);
+    await app.click("#project-index-dca");
+    assert.equal(outgoingPulse.isConnected, false);
+    assert.equal(document.querySelector(".explorer-preview[data-exiting]").id, "project-preview-aguia");
+    assert(document.querySelector("#project-preview-aguia").hasAttribute("inert"));
+    assert.equal(document.querySelector(".explorer-selection").closest("button").id, "project-index-dca");
+    assert.equal(document.querySelectorAll(".explorer-selection").length, 1);
+
+    const active = document.querySelector("#project-preview-dca");
+    const pulses = [...active.querySelectorAll(".diagram-selection-pulse")];
+    const connectors = [...active.querySelectorAll('.diagram-connector:is([data-to="1"], [data-to="2"])')];
+    assert.deepEqual(pulses.map((pulse) => pulse.getAttribute("href")), connectors.map((connector) => connector.getAttribute("href")));
+    await app.click("#project-index-dca");
+    assert.equal(active.querySelector(".diagram-selection-pulse"), pulses[0]);
+    await act(async () => pulses[1].dispatchEvent(new Event("animationend", { bubbles: true })));
+    assert.equal(document.querySelector(".diagram-selection-pulse"), null);
+    assert.equal(document.querySelector(".explorer-preview[data-exiting]"), null);
   } finally {
     await app.unmount();
   }
@@ -318,6 +339,9 @@ test("toolkit project disclosures dismiss and restore keyboard focus", async () 
 test("reduced motion never initializes pulse geometry or pointer work", async () => {
   const app = await mount({ reduced: true, fine: true });
   assert.equal(document.querySelector(".data-pulse-trail").getAttribute("d"), null);
+  await app.click("#project-index-carbon");
+  assert.equal(document.querySelector(".explorer-preview.is-selected").id, "project-preview-carbon");
+  assert.equal(document.querySelector(".diagram-selection-pulse, .explorer-preview[data-entering], .explorer-preview[data-exiting]"), null);
   document.dispatchEvent(new MouseEvent("pointermove", { clientX: 100, clientY: 200 }));
   assert.equal(app.frames, 0);
   await app.unmount();

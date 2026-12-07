@@ -12,14 +12,18 @@ export function diagramNodes(diagram: (string[] | string[][])[]): string[][] {
   return [diagram[0], diagram[1], ...(diagram[2] as string[][])] as string[][];
 }
 
-function DiagramConnectors({ id, routes, level, firstSlot, row }: {
+function DiagramConnectors({ id, routes, level, firstSlot, row, hoverPulses, pulseTo, onPulseEnd }: {
   id: string;
   routes: Route[];
   level: "trunk" | "branches";
   firstSlot: number;
   row?: number;
+  hoverPulses: boolean;
+  pulseTo?: number;
+  onPulseEnd?: () => void;
 }) {
   const ids = routes.map((_, index) => `diagram-${id}-${level}-${index}`);
+  const pulseRoute = ids[routes.findIndex(({ to }) => to === pulseTo)];
 
   return (
     <svg className={`diagram-${level}`} style={{ gridRow: row }} viewBox="0 0 600 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -27,31 +31,37 @@ function DiagramConnectors({ id, routes, level, firstSlot, row }: {
         {routes.map(({ path }, index) => <path key={path} id={ids[index]} d={path} pathLength="100" />)}
       </defs>
       {ids.map((route, index) => <use key={route} className="diagram-connector" href={`#${route}`} data-to={routes[index].to} />)}
-      {row === undefined && <use className="diagram-pulse" href={`#${ids[level === "trunk" ? 0 : 1]}`} />}
-      <g className="diagram-hover-pulses">
-        {ids.map((route, index) => (
-          <g key={route} className="diagram-hover-pulse" style={{ "--diagram-pulse-slot": firstSlot + index } as CSSProperties}>
-            <use className="diagram-hover-trail" href={`#${route}`} />
-            <use className="diagram-hover-trail-core" href={`#${route}`} />
-            <use className="diagram-hover-head" href={`#${route}`} />
-          </g>
-        ))}
-      </g>
+      {pulseRoute && <use className="diagram-selection-pulse" href={`#${pulseRoute}`} onAnimationEnd={onPulseEnd} />}
+      {hoverPulses && (
+        <g className="diagram-hover-pulses">
+          {ids.map((route, index) => (
+            <g key={route} className="diagram-hover-pulse" style={{ "--diagram-pulse-slot": firstSlot + index } as CSSProperties}>
+              <use className="diagram-hover-trail" href={`#${route}`} />
+              <use className="diagram-hover-trail-core" href={`#${route}`} />
+              <use className="diagram-hover-head" href={`#${route}`} />
+            </g>
+          ))}
+        </g>
+      )}
     </svg>
   );
 }
 
-export function ArchitectureBlueprint({ id, nodes, linear = false }: {
+export function ArchitectureBlueprint({ id, nodes, linear = false, hoverPulses = true, onSelectionPulseEnd }: {
   id: string;
   nodes: string[][];
   linear?: boolean;
+  hoverPulses?: boolean;
+  onSelectionPulseEnd?: () => void;
 }) {
   return (
     <div className="explorer-diagram-flow" data-topology={linear ? "linear" : undefined}>
       {!linear && (
         <>
-          <DiagramConnectors id={id} level="trunk" routes={trunk} firstSlot={0} />
-          <DiagramConnectors id={id} level="branches" routes={branches} firstSlot={1} />
+          <DiagramConnectors id={id} level="trunk" routes={trunk} firstSlot={0} hoverPulses={hoverPulses}
+            pulseTo={onSelectionPulseEnd ? 1 : undefined} />
+          <DiagramConnectors id={id} level="branches" routes={branches} firstSlot={1} hoverPulses={hoverPulses}
+            pulseTo={onSelectionPulseEnd ? 2 : undefined} onPulseEnd={onSelectionPulseEnd} />
         </>
       )}
       {nodes.map(([title, detail], index) => (
@@ -65,7 +75,7 @@ export function ArchitectureBlueprint({ id, nodes, linear = false }: {
             <strong>{title}</strong><span>{detail}</span>
           </div>
           {linear && index < nodes.length - 1 && (
-            <DiagramConnectors id={`${id}-${index}`} level="trunk" routes={trunk} firstSlot={index} row={index * 2 + 2} />
+            <DiagramConnectors id={`${id}-${index}`} level="trunk" routes={trunk} firstSlot={index} row={index * 2 + 2} hoverPulses={hoverPulses} />
           )}
         </Fragment>
       ))}
