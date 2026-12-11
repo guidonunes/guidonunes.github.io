@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "skills": {
+    "animaxxing": {
+      "source": "johnpolacek/animaxxing-skills",
+      "sourceType": "github",
+      "skillPath": "skills/animaxxing/SKILL.md",
+      "computedHash": "c9e865647a5d03f2184184c9126812ef63e195c32e5ce64c370f039b2350501f"
+    },
+    "frontend-design": {
+      "source": "anthropics/skills",
+      "sourceType": "github",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "computedHash": "89496d5dd00f4810205f351759594fc2742bf8eea85a2f2b2d1de59f4bd91576"
+    },
+    "gsap-core": {
+      "source": "greensock/gsap-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gsap-core/SKILL.md",
+      "computedHash": "c4a01101d9e1aafbf4b49f75d74f9349790d8741981ba0237c990093863035a6"
+    },
+    "gsap-nextjs": {
+      "source": "johnpolacek/animaxxing-skills",
+      "sourceType": "github",
+      "skillPath": "skills/gsap-nextjs/SKILL.md",
+      "computedHash": "19cd1b469f675fb3ad3667e382e7702b21d539c0b0df5efea5be631d10acd323"
+    },
+    "site-motion-excellence-director": {
+      "source": "frankxai/awesome-motion-design-agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/site-motion-excellence-director/SKILL.md",
+      "computedHash": "929c3637df0ad80abddd7d38e30ba759b373ff2cecb495902fd8baab6629b382"
+    }
+  }
+}

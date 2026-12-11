@@ -236,12 +236,14 @@ for (const lang of ["en", "pt"])
     const app = await mount({ lang, fine: true });
     assert.equal(document.querySelectorAll("main > section").length, 6);
     assert(document.querySelector("#work"));
-    assert.equal(document.querySelector(".data-pulse-background").getAttribute("aria-hidden"), "true");
-    assert.equal(document.querySelectorAll(".data-pulse-route").length, 6);
-    const lengths = [...document.querySelectorAll(".data-pulse-leg")].map((leg) => parseFloat(leg.style.width));
-    assert.equal(lengths.length, 12);
-    assert(lengths.every((length) => Number.isFinite(length) && length >= 0));
-    assert(lengths.some((length) => length > 0));
+    const network = document.querySelector(".hero-network");
+    assert.equal(network.getAttribute("aria-hidden"), "true");
+    assert(network.hasAttribute("data-playing"));
+    const toggle = await app.click(".hero-motion-toggle");
+    assert(!network.hasAttribute("data-playing"));
+    assert.equal(toggle.getAttribute("aria-label"), lang === "pt" ? "Retomar animação do fundo" : "Resume background motion");
+    await app.click(toggle);
+    assert(network.hasAttribute("data-playing"));
     assert.equal(document.querySelector('.hero-actions a[href="#work"]').textContent, lang === "pt" ? "Ver Projetos" : "View Work");
     await app.click("#project-index-carbon");
     assert.equal(document.querySelector("#project-index-carbon").getAttribute("aria-expanded"), "true");
@@ -273,9 +275,9 @@ for (const lang of ["en", "pt"])
     assert(drawer.hidden);
     assert(drawer.hasAttribute("inert"));
     assert.equal(menu.getAttribute("aria-expanded"), "false");
-    document.dispatchEvent(new MouseEvent("pointermove", { clientX: 100, clientY: 200 }));
+    network.parentElement.dispatchEvent(new MouseEvent("pointermove", { clientX: 100, clientY: 200 }));
     assert.equal(app.frames, 1, "pointer events coalesce into one frame");
-    document.dispatchEvent(new MouseEvent("pointermove", { clientX: 110, clientY: 210 }));
+    network.parentElement.dispatchEvent(new MouseEvent("pointermove", { clientX: 110, clientY: 210 }));
     assert.equal(app.frames, 1);
     await act(async () => {
       app.media.matches = true;
@@ -374,13 +376,16 @@ test("toolkit project disclosures dismiss and restore keyboard focus", async () 
   await app.unmount();
 });
 
-test("reduced motion never initializes pulse geometry or pointer work", async () => {
+test("reduced motion keeps the hero network static and skips pointer work", async () => {
   const app = await mount({ reduced: true, fine: true });
-  assert.equal(document.querySelector(".data-pulse-leg").style.width, "");
+  const network = document.querySelector(".hero-network");
+  assert(network.querySelector(".hero-network-routes path"));
+  assert(!network.hasAttribute("data-interactive"));
+  assert(!network.hasAttribute("data-playing"));
   await app.click("#project-index-carbon");
   assert.equal(document.querySelector(".explorer-preview.is-selected").id, "project-preview-carbon");
   assert.equal(document.querySelector(".diagram-selection-pulse, .explorer-preview[data-entering], .explorer-preview[data-exiting]"), null);
-  document.dispatchEvent(new MouseEvent("pointermove", { clientX: 100, clientY: 200 }));
+  network.parentElement.dispatchEvent(new MouseEvent("pointermove", { clientX: 100, clientY: 200 }));
   assert.equal(app.frames, 0);
   await app.unmount();
 });
