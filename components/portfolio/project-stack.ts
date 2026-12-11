@@ -82,14 +82,16 @@ export function createProjectStack(work: HTMLElement, {
     viewport = height;
     anchorOffset = header;
     compact = light;
-    pin = header + 32;
-    edge = Number.parseFloat(getComputedStyle(root!).getPropertyValue("--project-edge")) || 0;
+    const styles = getComputedStyle(root!);
+    const pinOffset = Number.parseFloat(styles.getPropertyValue("--project-pin-offset")) || 32;
+    pin = header + pinOffset;
+    edge = Number.parseFloat(styles.getPropertyValue("--project-edge")) || 0;
     cards.forEach((card, index) => { heights[index] = card.offsetHeight; });
     const tallest = Math.max(...heights);
     const shortest = Math.min(...heights);
     stacked = motion && !keyboard && !!window.CSS?.supports("position", "sticky") &&
       shortest > 0 && tallest - shortest <= 32 &&
-      tallest + pin + (cards.length - 1) * edge + 16 <= viewport;
+      tallest + pin + (cards.length - 1) * edge + (pinOffset < 32 ? 8 : 16) <= viewport;
     root!.toggleAttribute("data-stacked", stacked);
 
     deckTop = deck!.getBoundingClientRect().top + scroll;
@@ -166,7 +168,7 @@ export function createProjectStack(work: HTMLElement, {
     if (selected !== dominant) {
       counter!.textContent = String(dominant + 1).padStart(2, "0");
       counterMotion?.cancel();
-      if (stacked) counterMotion = counter!.animate([{ opacity: .55 }, { opacity: 1 }], { duration: 150, easing: "ease-out" });
+      if (stacked) counterMotion = counter!.animate?.([{ opacity: .55 }, { opacity: 1 }], { duration: 150, easing: "ease-out" });
       selected = dominant;
     }
     const nextProgress = ((1 + (stacked ? totalCover : dominant)) / cards.length).toFixed(3);
@@ -175,7 +177,7 @@ export function createProjectStack(work: HTMLElement, {
       progress = nextProgress;
     }
 
-    const ceiling = stacked ? pin - 32 : anchorOffset;
+    const ceiling = anchorOffset;
     const floor = stacked ? Math.min(tops[dominant + 1] ?? viewport, viewport) : viewport;
     const visible = Math.min(tops[dominant] + heights[dominant], floor) - Math.max(tops[dominant], ceiling);
     const isReadable = visible >= .65 * Math.min(heights[dominant], viewport - ceiling);

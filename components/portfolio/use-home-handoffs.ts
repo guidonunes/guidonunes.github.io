@@ -19,7 +19,8 @@ export function useHomeHandoffs(main: RefObject<HTMLElement | null>, lang: Local
     if (!page || !hero || !work) return;
 
     const compact = matchMedia(compactQuery);
-    const motion = !reduced && !matchMedia("(prefers-reduced-motion: reduce)").matches && typeof KeyframeEffect !== "undefined";
+    const allowMotion = !reduced && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const motion = allowMotion && typeof KeyframeEffect !== "undefined";
     const tracks: ScrollTrack[] = [];
     const controller = new AbortController();
     const { signal } = controller;
@@ -134,7 +135,7 @@ export function useHomeHandoffs(main: RefObject<HTMLElement | null>, lang: Local
       needsMeasure = true;
       schedule();
     };
-    const stack = createProjectStack(work, { lang, motion: motion && !paused, seen: seenProjects.current, schedule, invalidate: measure, signal });
+    const stack = createProjectStack(work, { lang, motion: allowMotion && !paused, seen: seenProjects.current, schedule, invalidate: measure, signal });
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
     for (const section of page.children) observer?.observe(section);
     stack?.cards.forEach((card) => observer?.observe(card));
