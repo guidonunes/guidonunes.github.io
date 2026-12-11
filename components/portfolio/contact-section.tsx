@@ -1,7 +1,6 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef } from "react";
 import { contactLinks, resumePath, translate, type Locale } from "@/lib/portfolio/content";
 import { TrackedLink } from "./tracked-link";
 
@@ -12,36 +11,12 @@ const professionalLinks = [
 ] as const;
 
 export function ContactSection({ lang }: { lang: Locale }) {
-  const section = useRef<HTMLElement>(null);
   const t = (value: string) => translate(lang, value);
-
-  useEffect(() => {
-    const target = section.current;
-    if (!target || target.dataset.entered || !("IntersectionObserver" in window)) return;
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) return;
-      target.dataset.entered = reduced.matches ? "still" : "motion";
-      observer.disconnect();
-    }, { threshold: 0.15 });
-    const settle = () => {
-      if (reduced.matches && target.dataset.entered) target.dataset.entered = "still";
-    };
-
-    observer.observe(target);
-    reduced.addEventListener("change", settle);
-    return () => {
-      observer.disconnect();
-      reduced.removeEventListener("change", settle);
-    };
-  }, []);
 
   return (
     <section
       id="contact"
       className="contact-section"
-      ref={section}
       aria-labelledby="contact-title"
       tabIndex={-1}
     >
