@@ -335,6 +335,13 @@ test("the stack reverses, exposes covered links to keyboard focus, and unpins on
     assert(cards.every((card) => !card.hasAttribute("data-covered")));
     await act(async () => document.querySelector(".hero-actions a").focus());
 
+    stack.measure(scroll, 480, 92, true);
+    assert(!root.hasAttribute("data-stacked"));
+    root.style.setProperty("--project-pin-offset", "12px");
+    root.style.setProperty("--project-edge", "4px");
+    stack.measure(scroll, 480, 92, true);
+    assert(root.hasAttribute("data-stacked"), "compact offsets allow a fully visible card to pin");
+
     stack.measure(scroll, 420, 92, true);
     assert(!root.hasAttribute("data-stacked"));
   } finally {
