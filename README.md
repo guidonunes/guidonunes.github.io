@@ -35,7 +35,9 @@ Preview the exported site with `python3 -m http.server 4173 --bind 127.0.0.1 --d
 - `public/assets/`: responsive architecture diagrams, real CarbonHunter pipeline evidence, and social cards.
 - `app/globals.css`: responsive styling and Obsidian design tokens.
 
-The Project Explorer selects a preview, and each case-study link opens a complete page. The language switch preserves the current project or homepage section. Static text, case-study links, and résumé links are available without JavaScript.
+Featured Projects presents four panels in document order, with a native scroll stack when they fit the viewport. Each case-study link opens a complete page. The language switch preserves the current project or homepage section. Static text, case-study links, and résumé links are available without JavaScript.
+
+The project stack adapts the sticky slots and overlap-based scale from React Bits. CSS pins the cards, and the shared home scroll controller updates the deck and progress indicator. The pause control, reduced-motion preference, and keyboard focus allow normal-flow reading. [React Bits Scroll Stack](https://reactbits.dev/components/scroll-stack)
 
 ## Preferences and accessibility
 
@@ -113,7 +115,7 @@ The tag receives canonical portfolio paths without fragments or queries, and onl
 | Event | Recorded when |
 | --- | --- |
 | `view_work_clicked` | The hero's View Work link is activated. |
-| `project_selected` | A visitor changes the Project Explorer selection by click or keyboard. |
+| `project_exposed` | A featured project is dominant and at least 65% of its readable height is visible for 750 ms. Each project counts once per homepage visit after analytics opt-in. Historical `project_selected` data measures manual selection. |
 | `case_study_opened` | A portfolio link to a project is activated from Selected Work, the Toolkit or adjacent case studies. Direct entries are covered by page views. |
 | `resume_clicked` | A résumé link is activated from the hero, About, Contact or a case study. `resume_language` identifies the PDF language (`en` or `pt`). |
 | `github_clicked` | A GitHub profile, repository or project evidence/source link is activated. |

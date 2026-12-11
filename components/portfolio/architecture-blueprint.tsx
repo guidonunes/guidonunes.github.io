@@ -12,18 +12,15 @@ export function diagramNodes(diagram: (string[] | string[][])[]): string[][] {
   return [diagram[0], diagram[1], ...(diagram[2] as string[][])] as string[][];
 }
 
-function DiagramConnectors({ id, routes, level, firstSlot, row, hoverPulses, pulseTo, onPulseEnd }: {
+function DiagramConnectors({ id, routes, level, firstSlot, row, hoverPulses }: {
   id: string;
   routes: Route[];
   level: "trunk" | "branches";
   firstSlot: number;
   row?: number;
   hoverPulses: boolean;
-  pulseTo?: number;
-  onPulseEnd?: () => void;
 }) {
   const ids = routes.map((_, index) => `diagram-${id}-${level}-${index}`);
-  const pulseRoute = ids[routes.findIndex(({ to }) => to === pulseTo)];
 
   return (
     <svg className={`diagram-${level}`} style={{ gridRow: row }} viewBox="0 0 600 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -31,7 +28,6 @@ function DiagramConnectors({ id, routes, level, firstSlot, row, hoverPulses, pul
         {routes.map(({ path }, index) => <path key={path} id={ids[index]} d={path} pathLength="100" />)}
       </defs>
       {ids.map((route, index) => <use key={route} className="diagram-connector" href={`#${route}`} data-to={routes[index].to} />)}
-      {pulseRoute && <use className="diagram-selection-pulse" href={`#${pulseRoute}`} onAnimationEnd={onPulseEnd} />}
       {hoverPulses && (
         <g className="diagram-hover-pulses">
           {ids.map((route, index) => (
@@ -47,21 +43,18 @@ function DiagramConnectors({ id, routes, level, firstSlot, row, hoverPulses, pul
   );
 }
 
-export function ArchitectureBlueprint({ id, nodes, linear = false, hoverPulses = true, onSelectionPulseEnd }: {
+export function ArchitectureBlueprint({ id, nodes, linear = false, hoverPulses = true }: {
   id: string;
   nodes: string[][];
   linear?: boolean;
   hoverPulses?: boolean;
-  onSelectionPulseEnd?: () => void;
 }) {
   return (
     <div className="explorer-diagram-flow" data-topology={linear ? "linear" : undefined}>
       {!linear && (
         <>
-          <DiagramConnectors id={id} level="trunk" routes={trunk} firstSlot={0} hoverPulses={hoverPulses}
-            pulseTo={onSelectionPulseEnd ? 1 : undefined} />
-          <DiagramConnectors id={id} level="branches" routes={branches} firstSlot={1} hoverPulses={hoverPulses}
-            pulseTo={onSelectionPulseEnd ? 2 : undefined} onPulseEnd={onSelectionPulseEnd} />
+          <DiagramConnectors id={id} level="trunk" routes={trunk} firstSlot={0} hoverPulses={hoverPulses} />
+          <DiagramConnectors id={id} level="branches" routes={branches} firstSlot={1} hoverPulses={hoverPulses} />
         </>
       )}
       {nodes.map(([title, detail], index) => (

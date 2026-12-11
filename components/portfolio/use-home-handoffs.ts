@@ -1,4 +1,6 @@
-import { useEffect, type RefObject } from "react";
+import { useEffect, useRef, type RefObject } from "react";
+import type { Locale, ProjectKey } from "@/lib/portfolio/content";
+import { createProjectStack } from "./project-stack";
 import { addSectionHandoffs, type AddTrack, type Layout, type ScrollTrack } from "./section-handoffs";
 import { usePreferences } from "./preferences";
 
@@ -6,19 +8,21 @@ const compactQuery = "(max-width: 820px), (max-width: 1024px) and (orientation: 
 const duration = 1000;
 const ease = "cubic-bezier(.33, 0, .35, 1)";
 
-export function useHomeHandoffs(main: RefObject<HTMLElement | null>) {
+export function useHomeHandoffs(main: RefObject<HTMLElement | null>, lang: Locale, paused: boolean) {
   const { reduced } = usePreferences();
+  const seenProjects = useRef(new Set<ProjectKey>());
 
   useEffect(() => {
-    if (reduced || matchMedia("(prefers-reduced-motion: reduce)").matches || typeof KeyframeEffect === "undefined") return;
-
     const page = main.current;
     const hero = page?.querySelector<HTMLElement>(".hero-stage");
     const work = page?.querySelector<HTMLElement>("#work");
     if (!page || !hero || !work) return;
 
     const compact = matchMedia(compactQuery);
+    const motion = !reduced && !matchMedia("(prefers-reduced-motion: reduce)").matches && typeof KeyframeEffect !== "undefined";
     const tracks: ScrollTrack[] = [];
+    const controller = new AbortController();
+    const { signal } = controller;
     let frame = 0;
     let compactTracks: boolean | undefined;
     let needsMeasure = true;
@@ -32,10 +36,10 @@ export function useHomeHandoffs(main: RefObject<HTMLElement | null>) {
       const scroll = window.scrollY;
 
       // Build effects only after the visitor moves away from the top.
-      if (scroll <= 0 && !tracks.length) return;
+      if (scroll <= 0 && compactTracks === undefined) return;
       if (compactTracks !== compact.matches) {
         compactTracks = compact.matches;
-        configure(compactTracks);
+        if (motion) configure(compactTracks);
         needsMeasure = true;
       }
 
@@ -49,9 +53,11 @@ export function useHomeHandoffs(main: RefObject<HTMLElement | null>) {
           heroTop: bounds.top + scroll,
           heroHeight: Math.max(1, bounds.height),
         };
+        stack?.measure(scroll, viewport, layout.anchorOffset, compactTracks);
         for (const track of tracks) track.range = track.measure(layout);
         needsMeasure = false;
       }
+      stack?.render(scroll);
 
       for (const track of tracks) {
         const { start, end, holdFrom = start, holdUntil = end } = track.range;
@@ -103,30 +109,22 @@ export function useHomeHandoffs(main: RefObject<HTMLElement | null>) {
         ]);
       }
 
-      // Continue revealing each element after it crosses the bottom of the viewport.
-      track(work.querySelector(".explorer-eyebrow"), light ? [.043, .174] : [.062, .23], [{ opacity: .44 }, { opacity: 1 }], true);
-      if (!light) {
-        track(work.querySelector(".explorer-eyebrow > span"), [.067, .25], [
-          { transform: "scaleX(.3)" }, { transform: "none" },
-        ], true);
+      if (!paused) {
+        // Continue the hero's departure as the exhibition heading enters.
+        track(work.querySelector(".work-eyebrow"), light ? [.043, .174] : [.062, .23], [{ opacity: .44 }, { opacity: 1 }], true);
+        if (!light) {
+          track(work.querySelector(".work-eyebrow > span"), [.067, .25], [
+            { transform: "scaleX(.3)" }, { transform: "none" },
+          ], true);
+        }
+        track(work.querySelector("#work-title"), light ? [.08, .272] : [.12, .4], light
+          ? [{ opacity: .58, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }]
+          : [
+            { opacity: .32, transform: "translateY(12px)", clipPath: "inset(-.12em -.12em .65em)" },
+            { opacity: 1, transform: "none", clipPath: "inset(-.12em)" },
+          ], true);
       }
-      track(work.querySelector("#work-title"), light ? [.08, .272] : [.12, .4], light
-        ? [{ opacity: .58, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }]
-        : [
-          { opacity: .32, transform: "translateY(12px)", clipPath: "inset(-.12em -.12em .65em)" },
-          { opacity: 1, transform: "none", clipPath: "inset(-.12em)" },
-        ], true);
-      track(work.querySelector(".explorer-layout"), light ? [.164, .372] : [.218, .48], [
-        { opacity: light ? .8 : .6, transform: `translateY(${light ? 3 : 8}px)` },
-        { opacity: 1, transform: "none" },
-      ], true);
-      if (!light) {
-        work.querySelectorAll(".explorer-index-heading").forEach((row, index) => {
-          const delay = index * .013;
-          track(row, [.226 + delay, .405 + delay], [{ opacity: .73 }, { opacity: 1 }], true);
-        });
-      }
-      addSectionHandoffs(page, work, light, addTrack);
+      addSectionHandoffs(page, work, light, addTrack, !paused);
     };
 
     const schedule = () => {
@@ -136,23 +134,30 @@ export function useHomeHandoffs(main: RefObject<HTMLElement | null>) {
       needsMeasure = true;
       schedule();
     };
-    const controller = new AbortController();
-    const { signal } = controller;
+    const stack = createProjectStack(work, { lang, motion: motion && !paused, seen: seenProjects.current, schedule, invalidate: measure, signal });
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
     for (const section of page.children) observer?.observe(section);
+    stack?.cards.forEach((card) => observer?.observe(card));
     observer?.observe(page);
     compact.addEventListener("change", schedule, { signal });
     window.addEventListener("scroll", schedule, { passive: true, signal });
     window.addEventListener("resize", measure, { signal });
     window.addEventListener("pageshow", measure, { signal });
-    if (window.scrollY > 12) hero.toggleAttribute("data-intro-settled", true);
-    measure();
+    document.addEventListener("visibilitychange", () => {
+      stack?.visibilityChanged();
+      schedule();
+    }, { signal });
+    if (window.scrollY > 0) {
+      if (motion && window.scrollY > 12) hero.toggleAttribute("data-intro-settled", true);
+      measure();
+    }
 
     return () => {
       controller.abort();
       observer?.disconnect();
       cancelAnimationFrame(frame);
+      stack?.dispose();
       tracks.forEach(({ animation }) => animation?.cancel());
     };
-  }, [main, reduced]);
+  }, [main, lang, reduced, paused]);
 }

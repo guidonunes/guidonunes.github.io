@@ -16,7 +16,8 @@ The portfolio initializes Google Analytics 4 only on allowlisted production page
 | Event | Trigger | Other parameters |
 | --- | --- | --- |
 | `view_work_clicked` | Hero Work call to action | `section=hero`, `link_location=primary_action` |
-| `project_selected` | A different preview is selected in the Project Explorer by pointer or keyboard | `project_id`, `section=selected_work` |
+| `project_selected` | Historical manual selection in the Project Explorer | `project_id`, `section=selected_work` |
+| `project_exposed` | A dominant featured panel is visible for 750 ms at 65% of its readable height. The event is eligible once per project per homepage visit after consent. | `project_id`, `section=selected_work` |
 | `case_study_opened` | Case-study link from the Explorer, a Toolkit association, or adjacent case navigation | Destination `project_id`, `section`, `link_location` |
 | `resume_clicked` | Résumé link in Hero, About, Contact, or a case study | `resume_language`, `section`, `link_location`, optional case `project_id` |
 | `github_clicked` | GitHub profile, project repository, or GitHub evidence/source link | `section`, `link_location`, optional `project_id` |

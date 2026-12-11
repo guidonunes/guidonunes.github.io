@@ -121,7 +121,21 @@ for (const [path, document] of documents)
       assert.equal(document.querySelector("#work").nextElementSibling.id, "about");
       const workTitle = document.querySelector("#work-title");
       assert.equal(workTitle.textContent, pt ? "Sistemas na prática" : "Systems in practice");
-      assert.equal(workTitle.querySelector(".explorer-heading-accent").textContent, pt ? "prática" : "practice");
+      assert.equal(workTitle.querySelector(".work-heading-accent").textContent, pt ? "prática" : "practice");
+      const work = document.querySelector("#work");
+      assert.equal(work.querySelector(".work-eyebrow").textContent, pt ? "Projetos em destaque" : "Featured Projects");
+      assert.equal(work.querySelector(".project-progress-count").textContent, "01 / 04");
+      const projects = [...work.querySelectorAll("article")];
+      assert.deepEqual(projects.map((card) => card.dataset.project), keys);
+      assert.deepEqual(projects.map((card) => card.querySelector("h3").textContent), ["P1Grid", "CarbonHunter", "AguiaX", "Crypto DCA Simulator"]);
+      assert(!work.querySelector("button, [inert], [data-stacked]"));
+      for (const card of projects) {
+        const key = card.dataset.project;
+        assert.equal(card.querySelector(".project-case-link").getAttribute("href"), `${pt ? "/pt" : ""}/projects/${key}/`);
+        assert.equal(card.querySelectorAll('.project-links a[href^="https://github.com/"]').length, key === "p1grid" ? 0 : 1);
+        assert.equal(card.querySelectorAll(".diagram-node").length, 5);
+        assert.equal(card.querySelectorAll(".diagram-connector").length, 4);
+      }
       const about = document.querySelector("#about");
       const toolkit = about.nextElementSibling;
       assert.equal(toolkit.id, "toolkit");

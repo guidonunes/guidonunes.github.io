@@ -1,9 +1,9 @@
 "use client";
-import { Fragment, useRef } from "react";
+import { Fragment, useRef, useState } from "react";
 import Image from "next/image";
 import { contactLinks, translate, resumePath, type Locale } from "@/lib/portfolio/content";
 import { HeroBackground } from "./hero-background";
-import { ProjectExplorer } from "./project-explorer";
+import { FeaturedProjects } from "./featured-projects";
 import { AboutSection } from "./about-section";
 import { TechnicalToolkit } from "./technical-toolkit";
 import { EducationSection } from "./education-section";
@@ -14,7 +14,8 @@ import { useHomeHandoffs } from "./use-home-handoffs";
 // Local brand assets from GitHub, LinkedIn and Google Workspace.
 export function Home({ lang }: { lang: Locale }) {
   const main = useRef<HTMLElement>(null);
-  useHomeHandoffs(main);
+  const [paused, setPaused] = useState(false);
+  useHomeHandoffs(main, lang, paused);
   const t = (value: string) => translate(lang, value);
 
   const headlineLine1 =
@@ -102,9 +103,9 @@ export function Home({ lang }: { lang: Locale }) {
           </TrackedLink>
         </div>
       </div>
-      <HeroBackground lang={lang} />
+      <HeroBackground lang={lang} paused={paused} onToggleMotion={() => setPaused(value => !value)} />
       </section>
-      <ProjectExplorer lang={lang} />
+      <FeaturedProjects lang={lang} />
       <AboutSection lang={lang} />
       <TechnicalToolkit lang={lang} />
       <EducationSection lang={lang} />

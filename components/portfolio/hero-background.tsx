@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import type { Locale } from "@/lib/portfolio/content";
 import { usePreferences } from "./preferences";
 
@@ -58,10 +58,9 @@ function MobileHeroNetwork() {
   );
 }
 
-export function HeroBackground({ lang }: { lang: Locale }) {
+export function HeroBackground({ lang, paused, onToggleMotion }: { lang: Locale; paused: boolean; onToggleMotion: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const { reduced } = usePreferences();
-  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     const network = ref.current;
@@ -134,8 +133,8 @@ export function HeroBackground({ lang }: { lang: Locale }) {
     };
   }, [paused, reduced]);
 
-  const pauseLabel = lang === "pt" ? "Pausar animação do fundo" : "Pause background motion";
-  const playLabel = lang === "pt" ? "Retomar animação do fundo" : "Resume background motion";
+  const pauseLabel = lang === "pt" ? "Pausar animações do fundo e dos projetos" : "Pause background and project motion";
+  const playLabel = lang === "pt" ? "Retomar animações do fundo e dos projetos" : "Resume background and project motion";
 
   return (
     <>
@@ -193,7 +192,7 @@ export function HeroBackground({ lang }: { lang: Locale }) {
         className="hero-motion-toggle"
         aria-label={paused ? playLabel : pauseLabel}
         title={paused ? playLabel : pauseLabel}
-        onClick={() => setPaused((value) => !value)}
+        onClick={onToggleMotion}
       >
         <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
           <path d={paused ? "M5.5 3.5 12 8l-6.5 4.5z" : "M6 4v8m4-8v8"} />
