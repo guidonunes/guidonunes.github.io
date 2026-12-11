@@ -231,6 +231,8 @@ for (const [path, document] of documents)
         ["about-copy", "about-journey", "about-resume"],
       );
       const portrait = document.querySelector("#about img");
+      assert.equal(about.querySelector("canvas"), null);
+      assert.equal(portrait.alt, pt ? "Retrato de Guilherme Nunes" : "Portrait of Guilherme Nunes");
       assert.equal(portrait.getAttribute("src"), "/assets/about-640.webp");
       assert.equal(portrait.getAttribute("loading"), "lazy");
       assert.equal(portrait.width, 1071);
