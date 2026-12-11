@@ -609,7 +609,8 @@ html[lang="pt-BR"] .hero-headline {
 .hero-network-registers { stroke: currentColor; opacity: .22; }
 .hero-network-junctions { fill: var(--bg); stroke: currentColor; opacity: .56; }
 
-.hero-network-signal { opacity: 0; }
+.hero-network-signal,
+.hero-network-handoff { opacity: 0; }
 
 .hero-motion-toggle {
   position: absolute;
@@ -638,10 +639,6 @@ html[lang="pt-BR"] .hero-headline {
   .headline-word-mask:nth-child(2) > span { animation-delay: calc(1.7 * var(--hero-beat)); }
   .headline-word-mask:nth-child(3) > span { animation-delay: calc(2.4 * var(--hero-beat)); }
 
-  .headline-accent-mask {
-    animation: hero-accent-cut calc(8.2 * var(--hero-beat)) cubic-bezier(.55, .12, .19, 1) calc(3.1 * var(--hero-beat)) backwards;
-  }
-
   .headline-accent {
     animation: hero-accent-shift calc(8.8 * var(--hero-beat)) var(--ease) calc(3.1 * var(--hero-beat)) backwards;
   }
@@ -662,7 +659,7 @@ html[lang="pt-BR"] .hero-headline {
   .hero-links > a:nth-child(3) { --hero-control-delay: calc(9.9 * var(--hero-beat)); }
 
   .hero-stage[data-intro-settled] :is(
-    .headline-word-mask > span, .headline-accent-mask, .headline-accent,
+    .headline-word-mask > span, .headline-accent,
     .hero-desc, .hero-actions > a, .hero-links > a, .hero-network-remote, .hero-network-near
   ) {
     animation: none;
@@ -699,28 +696,49 @@ html[lang="pt-BR"] .hero-headline {
   .hero-network-signal:nth-of-type(3) { --route-duration: 10.8s; --route-delay: calc(14 * var(--hero-beat)); }
   .hero-network-mobile-end .hero-network-signal { --route-duration: 12.8s; --route-delay: calc(10 * var(--hero-beat)); }
   .hero-network[data-playing] .hero-network-signal { animation-play-state: running; }
+
+  .hero-network-handoff {
+    stroke: var(--accent-2);
+    stroke-width: 1.6;
+    stroke-dasharray: 4 106;
+  }
+
+  .hero-network:not([data-playing]) .hero-network-handoff { opacity: 0 !important; }
+  .hero-network[data-paused] { transform: none !important; }
+
+  .hero-inner:has(:focus-visible),
+  .project-explorer:has(.explorer-layout :focus-visible) :is(.explorer-eyebrow, #work-title, .explorer-layout, .explorer-index-heading) {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+
+  .about-resume:focus-visible,
+  .toolkit-primary:has(.toolkit-evidence[open], :focus-visible),
+  :is(.contact-actions, .contact-links):focus-within {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  :is(.explorer-eyebrow, .about-eyebrow, .toolkit-eyebrow, .education-eyebrow, .contact-eyebrow) > span {
+    transform-origin: left;
+  }
 }
 
 @keyframes hero-word-rise {
-  from { translate: 0 118%; }
-}
-
-@keyframes hero-accent-cut {
-  from { clip-path: polygon(-12% -12%, -4% -12%, -12% 112%, -12% 112%); }
-  to { clip-path: polygon(-12% -12%, 110% -12%, 102% 112%, -12% 112%); }
+  from { translate: 0 .09em; }
 }
 
 @keyframes hero-accent-shift {
-  from { translate: -.23em .27em; }
+  from { translate: -.08em .08em; }
 }
 
 @keyframes hero-description-rise {
-  from { clip-path: inset(-8% -4% 100%); translate: 0 .5rem; }
-  to { clip-path: inset(-8% -4% -8%); translate: 0 0; }
+  from { translate: 0 .24rem; }
 }
 
 @keyframes hero-control-rise {
-  from { opacity: 0; translate: 0 .48rem; }
+  from { opacity: .88; translate: 0 .24rem; }
 }
 
 @keyframes hero-network-arrive {
@@ -1927,10 +1945,6 @@ html:has(.case-viewer[open]) { overflow: hidden; }
     animation-delay: calc(var(--pulse-delay) + var(--pulse-trunk-duration));
   }
 
-  .project-explorer[data-entered="true"] .explorer-heading,
-  .project-explorer[data-entered="true"] .explorer-layout { animation: explorer-entrance 600ms var(--ease) backwards; }
-  .project-explorer[data-entered="true"] .explorer-layout { animation-delay: 160ms; }
-
   .explorer-preview.is-selected .explorer-links:focus-within { opacity: 1; translate: none; transition: none; }
   .explorer-links a:focus-visible span { transform: translateX(3px); }
 }
@@ -1940,8 +1954,6 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   12%, 75% { opacity: .68; }
   to { opacity: 0; stroke-dashoffset: -100; }
 }
-@keyframes explorer-entrance { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-
 @media (max-width: 820px) {
   .project-explorer { width: calc(100% - 40px); padding: 48px 0 72px; }
   .explorer-layout {
@@ -2041,9 +2053,6 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   --about-photo-edge-fade: 6%;
   --about-photo-bottom-fade: 22%;
   --about-reading-width: 65ch;
-  --about-eyebrow-duration: 300ms;
-  --about-mask-duration: 650ms;
-  --about-heading-stagger: 80ms;
   --about-copy-duration: 450ms;
   --about-connector-duration: 600ms;
   --about-pulse-duration: 1200ms;
@@ -2221,11 +2230,6 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .about-heading[data-entered="motion"] .about-eyebrow { animation: about-fade var(--about-eyebrow-duration) var(--ease) both; }
-  .about-heading[data-entered="motion"] h2 span { animation: about-heading-reveal var(--about-mask-duration) var(--ease) both; }
-  .about-heading[data-entered="motion"] .about-heading-accent { animation-delay: var(--about-heading-stagger); }
-  .about-portrait[data-entered="motion"] .about-photo { animation: about-portrait-reveal var(--about-mask-duration) var(--ease) both; }
-  .about-copy[data-entered="motion"] { animation: about-rise var(--about-copy-duration) var(--ease) both; }
   .about-journey[data-entered="motion"] .about-journey-track::before { animation: about-connector var(--about-connector-duration) var(--ease) both; }
   .about-journey[data-entered="motion"] .about-journey-pulse { animation: about-pulse var(--about-pulse-duration) var(--ease) var(--about-pulse-delay) both; }
   .about-journey[data-entered="motion"] .about-journey-steps li:last-child::before {
@@ -2233,10 +2237,6 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   }
 }
 
-@keyframes about-fade { from { opacity: .62; } }
-@keyframes about-rise { from { opacity: .72; transform: translateY(7px); } }
-@keyframes about-heading-reveal { from { opacity: .75; clip-path: inset(0 0 16%); transform: translateY(7px); } to { clip-path: inset(0); } }
-@keyframes about-portrait-reveal { from { opacity: .7; } }
 @keyframes about-connector { from { transform: scaleX(0); } }
 @keyframes about-pulse {
   0% { left: 0; opacity: 0; }
@@ -2422,13 +2422,6 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   .toolkit-technology-label { transition: color 250ms var(--ease); }
   .toolkit-logo img { transition: filter 350ms var(--ease); }
   .toolkit-evidence-indicator { transition: opacity 200ms var(--ease), color 200ms var(--ease), transform 200ms var(--ease); }
-  .toolkit-heading[data-entered="motion"] .toolkit-eyebrow { animation: about-fade 300ms var(--ease) backwards; }
-  .toolkit-heading[data-entered="motion"] h2 span { animation: about-heading-reveal 640ms var(--ease) 45ms backwards; }
-  .toolkit-heading[data-entered="motion"] .toolkit-heading-accent { animation-delay: 115ms; }
-  .toolkit-primary[data-entered="motion"] { animation: about-rise 480ms var(--ease) 80ms backwards; }
-  .toolkit-primary[data-entered="motion"] .toolkit-technologies > li {
-    animation: about-rise 360ms var(--ease) calc(115ms + var(--technology-order) * 40ms) backwards;
-  }
 }
 
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
@@ -2511,12 +2504,6 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   color: var(--text-secondary);
   font-size: 15px;
   line-height: 1.68;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .toolkit-principles[data-entered="motion"] > li { animation: about-rise 400ms var(--ease) backwards; }
-  .toolkit-principles[data-entered="motion"] > li:nth-child(2) { animation-delay: 65ms; }
-  .toolkit-principles[data-entered="motion"] > li:nth-child(3) { animation-delay: 130ms; }
 }
 
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -2718,9 +2705,6 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 
 @media (prefers-reduced-motion: no-preference) {
   .education-logo { transition: filter 400ms var(--ease), opacity 400ms var(--ease); }
-  .education-heading[data-entered="motion"] .education-eyebrow { animation: about-fade 300ms var(--ease) backwards; }
-  .education-heading[data-entered="motion"] h2 span { animation: about-heading-reveal 640ms var(--ease) 45ms backwards; }
-  .education-heading[data-entered="motion"] .education-heading-accent { animation-delay: 115ms; }
   .education-records[data-entered="motion"]::before { animation: education-rail-reveal 560ms var(--ease) backwards; }
   .education-records[data-entered="motion"]::after { animation: education-pulse-up 1200ms var(--ease) 560ms both; }
   .education-records[data-entered="motion"] [aria-current="step"] .education-node { animation: education-node-arrive 350ms var(--ease) 1690ms; }
@@ -2961,19 +2945,7 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   @media (any-hover: hover) {
     .footer-top:hover svg { transform: translateY(-2px); }
   }
-
-  .contact-section[data-entered="motion"] .contact-eyebrow { animation: about-fade 300ms var(--ease) backwards; }
-  .contact-section[data-entered="motion"] h2 span { animation: about-heading-reveal 640ms var(--ease) 45ms backwards; }
-  .contact-section[data-entered="motion"] .contact-heading-accent { animation-delay: 110ms; }
-  .contact-section[data-entered="motion"] .contact-atmosphere { animation: contact-atmosphere-arrive 900ms var(--ease) 90ms backwards; }
-  .contact-section[data-entered="motion"] .contact-description { animation: about-rise 350ms var(--ease) 130ms backwards; }
-  .contact-section[data-entered="motion"] .contact-actions { animation: about-rise 400ms var(--ease) 195ms backwards; }
-  .contact-section[data-entered="motion"] .contact-links li { animation: about-rise 400ms var(--ease) 235ms backwards; }
-  .contact-section[data-entered="motion"] .contact-links li:nth-child(2) { animation-delay: 295ms; }
-  .contact-section[data-entered="motion"] .contact-links li:nth-child(3) { animation-delay: 355ms; }
 }
-
-@keyframes contact-atmosphere-arrive { from { opacity: 0; } }
 
 @media (max-width: 820px) {
   .contact-section,

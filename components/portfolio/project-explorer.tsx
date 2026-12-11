@@ -94,19 +94,6 @@ export function ProjectExplorer({ lang }: { lang: Locale }) {
   }, [accordion, reduced, selected]);
 
   useEffect(() => {
-    const node = section.current;
-    if (!node || !("IntersectionObserver" in window)) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        node.dataset.entered = "true";
-        observer.disconnect();
-      }
-    }, { threshold: 0.1 });
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
     if (selected === null || reduced) return;
     const preview = section.current?.querySelector<HTMLDivElement>(`#project-preview-${projectKeys[selected]}`);
     if (!preview) return;

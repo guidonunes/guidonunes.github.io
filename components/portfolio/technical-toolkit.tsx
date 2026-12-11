@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { ArrowUpRight, ChevronDown, Server } from "lucide-react";
-import { useEffect, useRef, type CSSProperties, type Ref } from "react";
+import { useEffect, useRef, type Ref } from "react";
 import { projectPath, projects, translate, type Locale } from "@/lib/portfolio/content";
 import { backendTechnologies, type Technology } from "@/lib/portfolio/toolkit";
 import { usePreferences } from "./preferences";
@@ -132,17 +132,15 @@ function BackendEngineering({ lang, panelRef }: {
       className="toolkit-domain toolkit-primary"
       aria-labelledby="toolkit-backend"
       ref={panelRef}
-      data-toolkit-reveal
     >
       <div className="toolkit-domain-heading">
         <h3 id="toolkit-backend"><Server size={23} strokeWidth={1.65} aria-hidden="true" />{translate(lang, "Backend Engineering")}</h3>
       </div>
       <ul className="toolkit-technologies" role="list">
-        {backendTechnologies.map((technology, index) => (
+        {backendTechnologies.map((technology) => (
           <li
             key={technology.name}
             data-emphasis={technology.emphasis}
-            style={{ "--technology-order": index } as CSSProperties}
           >
             <TechnologyLabel technology={technology} lang={lang} />
           </li>
@@ -157,35 +155,6 @@ export function TechnicalToolkit({ lang }: { lang: Locale }) {
   const panel = useRef<HTMLElement>(null);
   const { reduced } = usePreferences();
   const t = (value: string) => translate(lang, value);
-
-  useEffect(() => {
-    const targets = section.current?.querySelectorAll<HTMLElement>("[data-toolkit-reveal]");
-    if (!targets || !("IntersectionObserver" in window)) return;
-
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const observer = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting) continue;
-        (target as HTMLElement).dataset.entered = media.matches ? "still" : "motion";
-        observer.unobserve(target);
-      }
-    }, { threshold: 0.1 });
-    const settle = () => {
-      if (!media.matches) return;
-      for (const target of targets) {
-        if (target.dataset.entered) target.dataset.entered = "still";
-      }
-    };
-
-    for (const target of targets) {
-      if (!target.dataset.entered) observer.observe(target);
-    }
-    media.addEventListener("change", settle);
-    return () => {
-      observer.disconnect();
-      media.removeEventListener("change", settle);
-    };
-  }, []);
 
   useEffect(() => {
     const node = panel.current;
@@ -255,14 +224,14 @@ export function TechnicalToolkit({ lang }: { lang: Locale }) {
 
   return (
     <section id="toolkit" className="technical-toolkit" ref={section} aria-labelledby="toolkit-title" tabIndex={-1}>
-      <header className="toolkit-heading" data-toolkit-reveal>
+      <header className="toolkit-heading">
         <p className="toolkit-eyebrow">{t("TECHNICAL TOOLKIT")}<span aria-hidden="true" /></p>
         <h2 id="toolkit-title">
           <span>{t("Tools with")}</span>{" "}<span className="toolkit-heading-accent">{t("purpose")}</span>
         </h2>
       </header>
       <BackendEngineering lang={lang} panelRef={panel} />
-      <ol className="toolkit-principles" role="list" data-toolkit-reveal>
+      <ol className="toolkit-principles" role="list">
         {principles.map(({ title, description }, index) => (
           <li key={title}>
             <span className="toolkit-principle-number" aria-hidden="true">0{index + 1}</span>

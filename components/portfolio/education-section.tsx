@@ -101,7 +101,7 @@ export function EducationSection({ lang }: { lang: Locale }) {
 
   return (
     <section id="education" className="education-section" ref={section} aria-labelledby="education-title" tabIndex={-1}>
-      <header className="education-heading" data-education-reveal>
+      <header className="education-heading">
         <p className="education-eyebrow">{t("EDUCATION & DEVELOPMENT")}<span aria-hidden="true" /></p>
         <h2 id="education-title"><span>{t("Continuous")}</span>{" "}<span className="education-heading-accent">{t("learning")}</span></h2>
       </header>

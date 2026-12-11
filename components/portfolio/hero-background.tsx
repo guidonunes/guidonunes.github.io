@@ -139,7 +139,7 @@ export function HeroBackground({ lang }: { lang: Locale }) {
 
   return (
     <>
-      <div className="hero-network" ref={ref} aria-hidden="true">
+      <div className="hero-network" ref={ref} aria-hidden="true" data-paused={paused || undefined}>
         <svg className="hero-network-desktop hero-network-remote" viewBox="0 0 1440 900" preserveAspectRatio="none" fill="none">
           <g className="hero-network-contours">
             <path d="M-62 397 H3 C65 397 72 367 93 299 S140 190 209 179 C282 167 291 97 389 97 H468 C505 97 539 80 561 46 L604 -18" />
@@ -182,6 +182,7 @@ export function HeroBackground({ lang }: { lang: Locale }) {
           {signalRoutes.map((route) => (
             <path className="hero-network-signal" key={route} d={route} pathLength="100" />
           ))}
+          <path className="hero-network-handoff" d={signalRoutes[1]} pathLength="100" />
         </svg>
 
         <MobileHeroNetwork />

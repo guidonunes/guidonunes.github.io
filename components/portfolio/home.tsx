@@ -1,5 +1,5 @@
 "use client";
-import { Fragment } from "react";
+import { Fragment, useRef } from "react";
 import Image from "next/image";
 import { contactLinks, translate, resumePath, type Locale } from "@/lib/portfolio/content";
 import { HeroBackground } from "./hero-background";
@@ -9,9 +9,12 @@ import { TechnicalToolkit } from "./technical-toolkit";
 import { EducationSection } from "./education-section";
 import { ContactSection } from "./contact-section";
 import { TrackedLink } from "./tracked-link";
+import { useHomeHandoffs } from "./use-home-handoffs";
 
 // Local brand assets from GitHub, LinkedIn and Google Workspace.
 export function Home({ lang }: { lang: Locale }) {
+  const main = useRef<HTMLElement>(null);
+  useHomeHandoffs(main);
   const t = (value: string) => translate(lang, value);
 
   const headlineLine1 =
@@ -19,7 +22,7 @@ export function Home({ lang }: { lang: Locale }) {
   const headlineLine2 = lang === "pt" ? "Além do Código" : "Beyond Code";
 
   return (
-    <main id="main" tabIndex={-1}>
+    <main id="main" ref={main} tabIndex={-1}>
       <section
         className="hero-stage"
         aria-labelledby="hero-title"

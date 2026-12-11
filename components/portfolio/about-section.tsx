@@ -14,31 +14,24 @@ const narrative = [
 const journey = ["Law", "Software Development", "Software Engineering"];
 
 export function AboutSection({ lang }: { lang: Locale }) {
-  const section = useRef<HTMLElement>(null);
+  const journeyRef = useRef<HTMLDivElement>(null);
   const t = (key: string) => translate(lang, key);
 
   useEffect(() => {
-    const targets = section.current?.querySelectorAll<HTMLElement>("[data-about-reveal]");
-    if (!targets || !("IntersectionObserver" in window)) return;
+    const target = journeyRef.current;
+    if (!target || target.dataset.entered || !("IntersectionObserver" in window)) return;
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const observer = new IntersectionObserver((entries) => {
-      for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting) continue;
-        target.setAttribute("data-entered", reduced.matches ? "still" : "motion");
-        observer.unobserve(target);
-      }
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      target.dataset.entered = reduced.matches ? "still" : "motion";
+      observer.disconnect();
     }, { threshold: 0.1 });
 
     const settle = () => {
-      if (!reduced.matches) return;
-      for (const target of targets) {
-        if (target.dataset.entered) target.dataset.entered = "still";
-      }
+      if (reduced.matches && target.dataset.entered) target.dataset.entered = "still";
     };
-    for (const target of targets) {
-      if (!target.dataset.entered) observer.observe(target);
-    }
+    observer.observe(target);
     reduced.addEventListener("change", settle);
     return () => {
       observer.disconnect();
@@ -47,8 +40,8 @@ export function AboutSection({ lang }: { lang: Locale }) {
   }, []);
 
   return (
-    <section id="about" className="about-section" ref={section} aria-labelledby="about-title" tabIndex={-1}>
-      <header className="about-heading" data-about-reveal>
+    <section id="about" className="about-section" aria-labelledby="about-title" tabIndex={-1}>
+      <header className="about-heading">
         <p className="about-eyebrow">{t("ABOUT")}<span aria-hidden="true" /></p>
         <h2 id="about-title">
           <span>{t("A different path to")}</span>{" "}
@@ -57,7 +50,7 @@ export function AboutSection({ lang }: { lang: Locale }) {
       </header>
 
       <div className="about-intro">
-        <figure className="about-portrait" data-about-reveal>
+        <figure className="about-portrait">
           <div className="about-portrait-media">
             {/* The static export ships the available sizes as pre-encoded WebP files. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -77,12 +70,12 @@ export function AboutSection({ lang }: { lang: Locale }) {
         </figure>
 
         <div className="about-narrative">
-          <div className="about-copy" data-about-reveal>
+          <div className="about-copy">
             <p className="about-opening"><strong>{t("My background brings together law and software engineering")}</strong></p>
             {narrative.map((paragraph) => <p key={paragraph}>{t(paragraph)}</p>)}
           </div>
 
-          <div className="about-journey" data-about-reveal>
+          <div className="about-journey" ref={journeyRef}>
             <div className="about-journey-track" aria-hidden="true"><span className="about-journey-pulse" /></div>
             <ol className="about-journey-steps" aria-label={t("Professional journey")}>
               {journey.map((stage) => <li key={stage}>{t(stage)}</li>)}
