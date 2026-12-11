@@ -335,12 +335,13 @@ const stitchTexture = (anisotropy: number) => {
 
 const backTexture = (image: HTMLImageElement, anisotropy: number) => {
   const canvas = document.createElement('canvas');
-  canvas.width = 320;
+  canvas.width = 512;
   canvas.height = Math.round(canvas.width * card.height / card.width);
   const ctx = canvas.getContext('2d')!;
   ctx.fillStyle = '#000000';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
-  const logoSize = 136;
+  ctx.imageSmoothingQuality = 'high';
+  const logoSize = canvas.width * 0.425;
   ctx.drawImage(image, (canvas.width - logoSize) / 2, (canvas.height - logoSize) / 2, logoSize, logoSize);
   return makeCanvasTexture(canvas, anisotropy);
 };
@@ -600,7 +601,7 @@ export function mountLanyard(
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.NeutralToneMapping;
 
-  const anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
   const scene = new THREE.Scene();
   const environment = studioTexture(studio);
   scene.environment = environment;
@@ -777,14 +778,15 @@ export function mountLanyard(
     needsResize = false;
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
-    const dpr = Math.min(window.devicePixelRatio || 1, matchMedia('(pointer: coarse)').matches ? 1.25 : 1.5);
-    if (!w || !h || (w === width && h === height && dpr === pixelRatio)) return;
+    if (!w || !h) return;
+    // Supersample standard displays and cap the pixel cost of larger canvases.
+    const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1.5), 2, Math.sqrt(800_000 / (w * h)));
+    if (w === width && h === height && dpr === pixelRatio) return;
     const firstSize = width === 0;
     width = w;
     height = h;
     pixelRatio = dpr;
-    renderer.setPixelRatio(dpr);
-    renderer.setSize(w, h, false);
+    renderer.setDrawingBufferSize(w, h, dpr);
 
     const aspect = w / h;
     // Leave room in the gutter and below the print for the natural swing.

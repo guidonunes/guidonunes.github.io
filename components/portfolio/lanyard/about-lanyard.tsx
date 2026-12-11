@@ -46,8 +46,12 @@ export default function AboutLanyard({ photo, label }: {
           }
         } else if (!loading) {
           loading = true;
+          const posterSrc = poster.currentSrc || poster.src;
+          const portrait = window.devicePixelRatio >= 1.5
+            ? loadTexture("/assets/about-1071.webp").catch(() => loadTexture(posterSrc))
+            : loadTexture(posterSrc);
           Promise.all([
-            loadTexture(poster.currentSrc || poster.src),
+            portrait,
             loadTexture("/eagle-logo.webp"),
             loadTexture("/assets/about-studio.png"),
           ]).then((images) => {
