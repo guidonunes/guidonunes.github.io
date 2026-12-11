@@ -1,6 +1,8 @@
 "use client";
+import { Fragment } from "react";
 import Image from "next/image";
 import { contactLinks, translate, resumePath, type Locale } from "@/lib/portfolio/content";
+import { HeroBackground } from "./hero-background";
 import { ProjectExplorer } from "./project-explorer";
 import { AboutSection } from "./about-section";
 import { TechnicalToolkit } from "./technical-toolkit";
@@ -18,13 +20,30 @@ export function Home({ lang }: { lang: Locale }) {
 
   return (
     <main id="main" tabIndex={-1}>
-      <section className="hero-stage" aria-labelledby="hero-title">
+      <section
+        className="hero-stage"
+        aria-labelledby="hero-title"
+        onAnimationEnd={(event) => {
+          if (
+            event.animationName === "hero-control-rise" &&
+            event.target instanceof Element &&
+            event.target.matches(".hero-links > a:last-child")
+          ) {
+            event.currentTarget.toggleAttribute("data-intro-settled", true);
+          }
+        }}
+      >
       <div className="hero-inner">
         <h1 id="hero-title" className="hero-headline">
-          <span className="headline-mask">
-            <span className="headline-line">{headlineLine1}</span>
-          </span>
-          <span className="headline-mask">
+          <span className="headline-line">
+            {headlineLine1.split(" ").map((word, index) => (
+              <Fragment key={word}>
+                {index > 0 && " "}
+                <span className="headline-word-mask"><span>{word}</span></span>
+              </Fragment>
+            ))}
+          </span>{" "}
+          <span className="headline-accent-mask">
             <span className="headline-accent">{headlineLine2}</span>
           </span>
         </h1>
@@ -80,6 +99,7 @@ export function Home({ lang }: { lang: Locale }) {
           </TrackedLink>
         </div>
       </div>
+      <HeroBackground lang={lang} />
       </section>
       <ProjectExplorer lang={lang} />
       <AboutSection lang={lang} />

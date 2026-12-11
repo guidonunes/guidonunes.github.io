@@ -17,7 +17,6 @@ import {
 } from "@/lib/portfolio/navigation";
 import { PreferencesProvider, usePreferences } from "./preferences";
 import { Icon, IconDefinitions } from "./icons";
-import { DataPulseBackground } from "./data-pulse-background";
 import { useHomeNavigation } from "./use-home-navigation";
 import { TrackedLink } from "./tracked-link";
 
@@ -124,12 +123,12 @@ function ShellContent({
   return (
     <div className={`stage ${projectKey ? "stage-case" : "stage-home"}`}>
       <IconDefinitions />
-      <div className="stage-atmosphere" aria-hidden="true">
-        <div className="atmosphere-glow" />
-        <div className="atmosphere-grid">
-          {!projectKey && <DataPulseBackground />}
+      {projectKey && (
+        <div className="stage-atmosphere" aria-hidden="true">
+          <div className="atmosphere-glow" />
+          <div className="atmosphere-grid" />
         </div>
-      </div>
+      )}
 
       <a href="#main" className="skip-link">
         {t("Skip to content")}
