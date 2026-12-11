@@ -50,13 +50,13 @@ function readingHeight({ viewport, anchorOffset }: Layout) {
   return Math.max(1, Math.min(900, viewport - anchorOffset));
 }
 
-export function addSectionHandoffs(page: HTMLElement, work: HTMLElement, compact: boolean, addTrack: AddTrack) {
+export function addSectionHandoffs(page: HTMLElement, work: HTMLElement, compact: boolean, addTrack: AddTrack, projectMotion: boolean) {
   const motion = compact ? .55 : 1;
 
-  const enter = (target: HTMLElement, keyframes: Keyframe[], span: number, delay = 0) => {
+  const enter = (target: HTMLElement, keyframes: Keyframe[], span: number, delay = 0, origin = target) => {
     addTrack(target, keyframes, (layout) => {
       const unit = readingHeight(layout);
-      const holdFrom = documentTop(target) - layout.viewport - timing.lead;
+      const holdFrom = documentTop(origin) - layout.viewport - timing.lead;
       const start = holdFrom + delay * unit;
       // A short last section can run out of scroll before it reaches the reading area.
       const end = Math.min(start + span * unit * (compact ? .76 : 1), layout.scrollLimit);
@@ -75,8 +75,14 @@ export function addSectionHandoffs(page: HTMLElement, work: HTMLElement, compact
     });
   };
 
-  const explorer = work.querySelector<HTMLElement>(".explorer-layout");
-  if (explorer) exit(explorer, .93);
+  const deck = work.querySelector<HTMLElement>(".project-deck");
+  const firstProject = deck?.querySelector<HTMLElement>(".project-card-body");
+  if (projectMotion && deck && firstProject) {
+    enter(firstProject, [
+      { opacity: compact ? .85 : .68, transform: `translateY(${compact ? 4 : 10}px)` },
+      { opacity: 1, transform: "none" },
+    ], .26, 0, deck);
+  }
 
   for (const { id, strength, content, departing } of sections) {
     const section = page.querySelector<HTMLElement>(`#${id}`);

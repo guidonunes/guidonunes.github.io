@@ -7,7 +7,7 @@ type LinkContext = { section: Section; link_location: LinkLocation };
 type ProjectContext = { project_id: ProjectKey };
 type EventParameters = {
   view_work_clicked: LinkContext;
-  project_selected: ProjectContext & { section: "selected_work" };
+  project_exposed: ProjectContext & { section: "selected_work" };
   case_study_opened: LinkContext & ProjectContext;
   resume_clicked: LinkContext & Partial<ProjectContext> & { resume_language: Locale };
   github_clicked: LinkContext & Partial<ProjectContext>;
@@ -180,18 +180,22 @@ export function saveAnalyticsConsent(choice: ConsentChoice) {
   applyConsent(choice);
 }
 
-export function trackAnalytics({ name, params }: AnalyticsEvent, activation: Event) {
+export function trackAnalytics({ name, params }: AnalyticsEvent, activation?: Event): boolean {
   const gaId = measurementId();
   if (!gaId || snapshot?.choice !== "accepted" || !tagLoaded || window.location.search || window[`ga-disable-${gaId}`] ||
-      !window.dataLayer || typeof window.gtag !== "function") return;
-  const sent = submitted.get(activation) ?? new Set();
-  if (sent.has(name)) return;
-  sent.add(name);
-  submitted.set(activation, sent);
+      !window.dataLayer || typeof window.gtag !== "function") return false;
+  if (activation) {
+    const sent = submitted.get(activation) ?? new Set();
+    if (sent.has(name)) return false;
+    sent.add(name);
+    submitted.set(activation, sent);
+  }
 
   try {
     queueGoogleCommand("event", name, { ...params, send_to: gaId });
+    return true;
   } catch {
     // Analytics failures must never block navigation.
+    return false;
   }
 }

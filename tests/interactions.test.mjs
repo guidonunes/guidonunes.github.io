@@ -7,13 +7,12 @@ import { Shell } from "../components/portfolio/shell.tsx";
 import { Home } from "../components/portfolio/home.tsx";
 import { CaseChapters } from "../components/portfolio/case-chapters.tsx";
 import { siteOrigin } from "../lib/portfolio/content.ts";
+import { createProjectStack } from "../components/portfolio/project-stack.ts";
 
 async function mount({
   lang = "en",
   reduced = false,
-  userOff = false,
   fine = false,
-  accordion = false,
   content,
 } = {}) {
   const dom = new JSDOM(
@@ -29,6 +28,7 @@ async function mount({
     "document",
     "navigator",
     "HTMLElement",
+    "Node",
     "HTMLDialogElement",
     "localStorage",
     "history",
@@ -67,7 +67,7 @@ async function mount({
     },
   };
   win.matchMedia = (query) => query.includes("prefers-reduced-motion") ? media : {
-    matches: query === "(max-width: 820px)" ? accordion : fine,
+    matches: fine,
     addEventListener() {},
     removeEventListener() {},
   };
@@ -133,7 +133,6 @@ async function mount({
       },
     },
   });
-  if (userOff) localStorage.setItem("portfolio-motion", "off");
   const root = createRoot(document.getElementById("root"));
   await act(async () => {
     root.render(
@@ -232,7 +231,7 @@ test("case chapters reconcile with the reading position after fragment navigatio
 });
 
 for (const lang of ["en", "pt"])
-  test(`${lang}: project explorer homepage, controls and animation cleanup`, async () => {
+  test(`${lang}: featured projects, navigation and animation cleanup`, async () => {
     const app = await mount({ lang, fine: true });
     assert.equal(document.querySelectorAll("main > section").length, 6);
     assert(document.querySelector("#work"));
@@ -241,19 +240,18 @@ for (const lang of ["en", "pt"])
     assert(network.hasAttribute("data-playing"));
     const toggle = await app.click(".hero-motion-toggle");
     assert(!network.hasAttribute("data-playing"));
-    assert.equal(toggle.getAttribute("aria-label"), lang === "pt" ? "Retomar animação do fundo" : "Resume background motion");
+    assert.equal(toggle.getAttribute("aria-label"), lang === "pt" ? "Retomar animações do fundo e dos projetos" : "Resume background and project motion");
     await app.click(toggle);
     assert(network.hasAttribute("data-playing"));
     assert.equal(document.querySelector('.hero-actions a[href="#work"]').textContent, lang === "pt" ? "Ver Projetos" : "View Work");
-    await app.click("#project-index-carbon");
-    assert.equal(document.querySelector("#project-index-carbon").getAttribute("aria-expanded"), "true");
-    assert.equal(document.querySelectorAll(".explorer-preview.is-selected").length, 1);
-    assert.equal(document.querySelector("#project-preview-carbon a").getAttribute("href"), `${lang === "pt" ? "/pt" : ""}/projects/carbon/`);
-    await act(async () => document.querySelector("#project-index-carbon").dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })));
-    assert.equal(document.activeElement.id, "project-index-aguia");
-    assert.equal(document.querySelector("#project-index-aguia").getAttribute("aria-expanded"), "true");
-    await act(async () => document.activeElement.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true })));
-    assert.equal(document.activeElement.id, "project-index-p1grid");
+    const cards = [...document.querySelectorAll("#work article")];
+    assert.deepEqual(cards.map((card) => card.dataset.project), ["p1grid", "carbon", "aguia", "dca"]);
+    for (const card of cards) {
+      assert.equal(card.hasAttribute("inert"), false);
+      assert.equal(card.querySelector(".project-case-link").getAttribute("href"),
+        `${lang === "pt" ? "/pt" : ""}/projects/${card.dataset.project}/`);
+      assert.equal(card.querySelectorAll(".diagram-node").length, 5);
+    }
     assert.equal(document.querySelector(".language-toggle").getAttribute("href"), lang === "pt" ? "/" : "/pt/");
     assert.equal(document.querySelector(".hero-actions .resume-link").getAttribute("href"), `/resume-${lang}.pdf`);
     assert.equal(document.querySelectorAll(".hero-links a").length, 3);
@@ -287,69 +285,61 @@ for (const lang of ["en", "pt"])
     await app.unmount();
   });
 
-test("rapid project selections commit the final activation", async () => {
-  const app = await mount({ lang: "pt" });
+test("the stack reverses, exposes covered links to keyboard focus, and unpins on short screens", async () => {
+  const app = await mount();
+  const work = document.querySelector("#work");
+  const root = work.querySelector(".project-stack");
+  const deck = work.querySelector(".project-deck");
+  const cards = [...deck.querySelectorAll("article")];
+  const slots = [...deck.querySelectorAll(".project-slot")];
+  const counter = () => work.querySelector("[data-project-count]").textContent;
+  const controller = new AbortController();
+  const stack = createProjectStack(work, { lang: "en", motion: true, seen: new Set(),
+    schedule() {}, invalidate() {}, signal: controller.signal });
+  let scroll = 0;
+  window.CSS = { supports: () => true };
+  root.style.setProperty("--project-edge", "10px");
+  deck.style.rowGap = "90px";
+  deck.getBoundingClientRect = () => ({ top: 900 - scroll });
+  Object.defineProperty(deck, "offsetHeight", { value: 1840 });
+  cards.forEach((card, index) => {
+    Object.defineProperty(card, "offsetHeight", { value: 350 });
+    Object.defineProperty(card.firstElementChild, "offsetHeight", { value: 348 });
+    Object.defineProperty(slots[index], "offsetHeight", { value: 350 + (cards.length - index - 1) * 10 });
+  });
+  const move = (top) => { scroll = top; stack.render(scroll); };
   try {
-    const selectedProject = () => document.querySelector('.explorer-index[aria-expanded="true"]').id;
-    const startingProject = selectedProject();
-    await act(async () => {
-      document.getElementById("project-index-aguia").click();
-      document.getElementById("project-index-dca").click();
-      document.getElementById(startingProject).click();
-    });
-    assert.equal(selectedProject(), startingProject);
-    assert.equal(document.querySelectorAll(".explorer-preview.is-selected:not([inert])").length, 1);
-    assert.equal(document.querySelector(".diagram-selection-pulse"), null);
+    stack.measure(scroll, 900, 92, false);
+    assert(root.hasAttribute("data-stacked"));
+    move(800);
+    assert.equal(counter(), "01");
+    move(1236);
+    assert.equal(counter(), "02");
+    assert(cards[0].hasAttribute("data-covered"));
+    assert.match(cards[0].style.transform, /^scale\(0\.98/);
+    move(2140);
+    assert.equal(counter(), "04");
+    assert.equal(cards.filter((card) => card.hasAttribute("data-covered")).length, 3);
+    move(800);
+    assert.equal(counter(), "01");
+    assert.equal(cards[0].style.transform, "");
 
-    await app.click("#project-index-aguia");
-    const outgoingPulse = document.querySelector("#project-preview-aguia .diagram-branches .diagram-selection-pulse");
-    assert(outgoingPulse);
-    await app.click("#project-index-dca");
-    assert.equal(outgoingPulse.isConnected, false);
-    assert.equal(document.querySelector(".explorer-preview[data-exiting]").id, "project-preview-aguia");
-    assert(document.querySelector("#project-preview-aguia").hasAttribute("inert"));
-    assert.equal(document.querySelector(".explorer-selection").closest("button").id, "project-index-dca");
-    assert.equal(document.querySelectorAll(".explorer-selection").length, 1);
+    move(2140);
+    const link = cards[0].querySelector("a");
+    let revealed = false;
+    link.scrollIntoView = () => { revealed = true; };
+    link.matches = () => true;
+    await act(async () => link.focus());
+    assert(revealed);
+    assert(!root.hasAttribute("data-stacked"));
+    assert(cards.every((card) => !card.hasAttribute("data-covered")));
+    await act(async () => document.querySelector(".hero-actions a").focus());
 
-    const active = document.querySelector("#project-preview-dca");
-    const pulses = [...active.querySelectorAll(".diagram-selection-pulse")];
-    const connectors = [...active.querySelectorAll('.diagram-connector:is([data-to="1"], [data-to="2"])')];
-    assert.deepEqual(pulses.map((pulse) => pulse.getAttribute("href")), connectors.map((connector) => connector.getAttribute("href")));
-    await app.click("#project-index-dca");
-    assert.equal(active.querySelector(".diagram-selection-pulse"), pulses[0]);
-    await act(async () => pulses[1].dispatchEvent(new Event("animationend", { bubbles: true })));
-    assert.equal(document.querySelector(".diagram-selection-pulse"), null);
-    assert.equal(document.querySelector(".explorer-preview[data-exiting]"), null);
+    stack.measure(scroll, 420, 92, true);
+    assert(!root.hasAttribute("data-stacked"));
   } finally {
-    await app.unmount();
-  }
-});
-
-test("the mobile Explorer opens one inline panel and can close and reopen it", async () => {
-  const app = await mount({ lang: "pt", accordion: true });
-  const openPanels = () => [...document.querySelectorAll(".explorer-preview:not([inert])")].map((panel) => panel.id);
-  try {
-    assert.deepEqual(openPanels(), ["project-preview-p1grid"]);
-    const carbon = document.getElementById("project-index-carbon");
-    const carbonPanel = document.getElementById(carbon.getAttribute("aria-controls"));
-    assert.equal(carbon.closest("h3").nextElementSibling, carbonPanel.parentElement);
-
-    await app.click(carbon);
-    assert.deepEqual(openPanels(), [carbonPanel.id]);
-    assert.equal(document.querySelector(".diagram-selection-pulse").closest(".explorer-preview"), carbonPanel);
-    await app.click(carbon);
-    assert.equal(carbon.getAttribute("aria-expanded"), "false");
-    assert.equal(carbonPanel.getAttribute("aria-hidden"), "true");
-    assert.deepEqual(openPanels(), []);
-    assert.equal(document.querySelector(".diagram-selection-pulse"), null);
-
-    await app.click(carbon);
-    assert.equal(carbon.getAttribute("aria-expanded"), "true");
-    assert.deepEqual(openPanels(), [carbonPanel.id]);
-    await act(async () => carbon.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })));
-    assert.deepEqual(openPanels(), ["project-preview-aguia"]);
-    assert.equal(document.activeElement.id, "project-index-aguia");
-  } finally {
+    controller.abort();
+    stack.dispose();
     await app.unmount();
   }
 });
@@ -382,9 +372,8 @@ test("reduced motion keeps the hero network static and skips pointer work", asyn
   assert(network.querySelector(".hero-network-routes path"));
   assert(!network.hasAttribute("data-interactive"));
   assert(!network.hasAttribute("data-playing"));
-  await app.click("#project-index-carbon");
-  assert.equal(document.querySelector(".explorer-preview.is-selected").id, "project-preview-carbon");
-  assert.equal(document.querySelector(".diagram-selection-pulse, .explorer-preview[data-entering], .explorer-preview[data-exiting]"), null);
+  assert.equal(document.querySelector("#work [data-stacked], #work [data-reading]"), null);
+  assert.equal(document.querySelectorAll("#work article:not([inert])").length, 4);
   network.parentElement.dispatchEvent(new MouseEvent("pointermove", { clientX: 100, clientY: 200 }));
   assert.equal(app.frames, 0);
   await app.unmount();

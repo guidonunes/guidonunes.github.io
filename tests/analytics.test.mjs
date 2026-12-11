@@ -12,6 +12,7 @@ import { TrackedLink } from "../components/portfolio/tracked-link.tsx";
 const require = createRequire(import.meta.url);
 const { analyticsConsentKey, getAnalyticsSnapshot, subscribeAnalytics, trackAnalytics } =
   require("../lib/portfolio/analytics.ts");
+const { createProjectStack } = require("../components/portfolio/project-stack.ts");
 
 const site = "https://guidonunes.com";
 const gaId = "G-TEST000001";
@@ -29,6 +30,7 @@ function installBrowser(dom) {
     document: win.document,
     AbortController: win.AbortController,
     matchMedia: win.matchMedia,
+    getComputedStyle: win.getComputedStyle.bind(win),
     IS_REACT_ACT_ENVIRONMENT: true,
   };
   const previousGlobals = Object.keys(globals).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
@@ -86,6 +88,7 @@ test("localized opt-in, single tag, typed events, storage sync, and withdrawal",
   const dom = new JSDOM('<div id="root"></div>', {
     url: `${site}/`,
     referrer: `${site}/projects/carbon/?secret=private#about`,
+    pretendToBeVisual: true,
     runScripts: "dangerously",
     virtualConsole,
   });
@@ -249,6 +252,58 @@ test("localized opt-in, single tag, typed events, storage sync, and withdrawal",
   assert.equal(win[disableFlag], false);
   assert.equal(document.querySelectorAll(`script[src="${tagSrc}"]`).length, 1);
   assert.equal(queue("config").length, 1, "re-acceptance does not initialize a second tag");
+
+  const work = document.createElement("section");
+  work.innerHTML = `<div class="project-stack"><span data-project-count></span><span class="project-progress-fill"></span>
+    <div class="project-deck" style="row-gap:60px">${["p1grid", "carbon"].map((key) =>
+      `<div class="project-slot"><article class="project-card" data-project="${key}"><div class="project-card-body"></div></article></div>`
+    ).join("")}</div></div>`;
+  document.body.append(work);
+  const deck = work.querySelector(".project-deck");
+  deck.getBoundingClientRect = () => ({ top: 100 });
+  Object.defineProperty(deck, "offsetHeight", { value: 760 });
+  work.querySelectorAll(".project-card, .project-slot").forEach((node) => Object.defineProperty(node, "offsetHeight", { value: 350 }));
+  const timers = new Map();
+  let id = 0;
+  const setTimeout = win.setTimeout;
+  const clearTimeout = win.clearTimeout;
+  win.setTimeout = (callback, delay) => {
+    assert.equal(delay, 750);
+    timers.set(++id, callback);
+    return id;
+  };
+  win.clearTimeout = (key) => timers.delete(key);
+  const settle = () => {
+    const pending = [...timers.values()];
+    timers.clear();
+    pending.forEach((callback) => callback());
+  };
+  const controller = new win.AbortController();
+  const stack = createProjectStack(work, {
+    lang: "pt", motion: false, seen: new Set(), schedule() {}, invalidate() {}, signal: controller.signal,
+  });
+  try {
+    stack.measure(0, 420, 92, true);
+    stack.render(0);
+    stack.render(410);
+    settle();
+    stack.render(0);
+    settle();
+    stack.render(410);
+    settle();
+    const exposures = () => queue("event").filter(([, name]) => name === "project_exposed").map(([, , params]) => params);
+    assert.deepEqual(exposures(), [
+      { project_id: "carbon", site_language: "pt", section: "selected_work", send_to: gaId },
+      { project_id: "p1grid", site_language: "pt", section: "selected_work", send_to: gaId },
+    ], "rapid and reverse scroll should only emit sustained exposures once");
+  } finally {
+    stack.dispose();
+    controller.abort();
+    win.setTimeout = setTimeout;
+    win.clearTimeout = clearTimeout;
+    work.remove();
+  }
+
   await act(async () => {
     win.localStorage.setItem(analyticsConsentKey, "declined");
     win.dispatchEvent(new win.StorageEvent("storage", { key: analyticsConsentKey }));
