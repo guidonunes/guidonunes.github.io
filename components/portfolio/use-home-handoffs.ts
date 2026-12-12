@@ -89,26 +89,17 @@ export function useHomeHandoffs(main: RefObject<HTMLElement | null>, lang: Local
         });
       }
 
-      // Keep the copy and its actions on one plane. Let the circuit plane move more slowly with the page.
+      // Keep the copy and its actions on one plane as the particle field recedes.
       track(hero.querySelector(".hero-inner"), [.02, light ? .6 : .54], [
         { opacity: 1, transform: "none" },
         { opacity: light ? .74 : .64, transform: light ? "translateY(-5px) scale(.991)" : "translateY(-14px) scale(.976)", offset: .38 },
         { opacity: .2, transform: light ? "translateY(-12px) scale(.98)" : "translateY(-34px) scale(.947)" },
       ]);
-      track(hero.querySelector(".hero-network"), [.03, 1.04], [
-        { opacity: light ? .8 : 1, transform: "none" },
-        { opacity: light ? .64 : .8, transform: `translateY(${light ? 4 : 19}px)`, offset: .48 },
-        { opacity: 0, transform: `translateY(${light ? 10 : 42}px)` },
+      track(hero.querySelector(".hero-stardust"), [.025, light ? .88 : .9], [
+        { opacity: 1 },
+        { opacity: .56, offset: .48 },
+        { opacity: 0 },
       ]);
-
-      if (!light) {
-        track(hero.querySelector(".hero-network-handoff"), [.095, .71], [
-          { opacity: 0, strokeDashoffset: -48, easing: "linear" },
-          { opacity: .74, strokeDashoffset: -60, offset: .23, easing: "linear" },
-          { opacity: .48, strokeDashoffset: -87, offset: .75, easing: "linear" },
-          { opacity: 0, strokeDashoffset: -100 },
-        ]);
-      }
 
       if (!paused) {
         // Continue the hero's departure as the exhibition heading enters.

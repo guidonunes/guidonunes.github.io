@@ -91,7 +91,8 @@ for (const [path, document] of documents)
     assert.equal(new Set(ids).size, ids.length, "duplicate IDs");
     const home = pt ? "/pt/" : "/";
     const homepage = path === home;
-    assert.equal(Boolean(document.querySelector('.hero-stage .hero-network[aria-hidden="true"] svg')), homepage);
+    assert.equal(Boolean(document.querySelector('.hero-stage .hero-stardust[aria-hidden="true"]')), homepage);
+    assert.equal(document.querySelector(".hero-stardust canvas"), null);
     const header = document.querySelector(".site-header");
     const brandLogo = header.querySelector(".brand img");
     assert.equal(brandLogo.getAttribute("src"), "/eagle-logo.webp");

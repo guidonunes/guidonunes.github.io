@@ -14,6 +14,7 @@ async function mount({
   reduced = false,
   fine = false,
   content,
+  observeHero = false,
 } = {}) {
   const dom = new JSDOM(
     '<!doctype html><html data-motion="on"><head></head><body><div id="root"></div></body></html>',
@@ -52,10 +53,11 @@ async function mount({
     addEventListener: win.addEventListener.bind(win),
     removeEventListener: win.removeEventListener.bind(win),
   });
-  let frames = new Map(),
-    id = 0,
-    clipboard = "",
-    draws = 0;
+  const frames = new Map();
+  let id = 0;
+  let clipboard = "";
+  let contextAttempts = 0;
+  let enterHero;
   const media = {
     matches: reduced,
     listeners: new Set(),
@@ -67,7 +69,7 @@ async function mount({
     },
   };
   win.matchMedia = (query) => query.includes("prefers-reduced-motion") ? media : {
-    matches: fine,
+    matches: query.includes("any-pointer") && fine,
     addEventListener() {},
     removeEventListener() {},
   };
@@ -90,28 +92,21 @@ async function mount({
   win.HTMLDialogElement.prototype.close = function () {
     this.open = false;
   };
-  const drawing = new Proxy(
-    {
-      createRadialGradient() {
-        return { addColorStop() {} };
-      },
-    },
-    {
-      get(target, key) {
-        return (
-          target[key] ||
-          (() => {
-            draws++;
-          })
-        );
-      },
-      set(target, key, value) {
-        target[key] = value;
-        return true;
-      },
-    },
-  );
-  win.HTMLCanvasElement.prototype.getContext = () => drawing;
+  globalThis.IntersectionObserver = observeHero ? class {
+    constructor(callback) {
+      this.callback = callback;
+    }
+    observe(target) {
+      if (target.matches(".hero-stage")) {
+        enterHero = () => this.callback([{ isIntersecting: true, intersectionRatio: 1 }]);
+      }
+    }
+    disconnect() {}
+  } : undefined;
+  win.HTMLCanvasElement.prototype.getContext = (type) => {
+    if (type === "webgl2") contextAttempts++;
+    return null;
+  };
   win.HTMLElement.prototype.animate = function () {
     let end;
     const result = {
@@ -173,8 +168,9 @@ async function mount({
     get clipboard() {
       return clipboard;
     },
-    get draws() {
-      return draws;
+    enterHero,
+    get contextAttempts() {
+      return contextAttempts;
     },
     get frames() {
       return frames.size;
@@ -235,14 +231,13 @@ for (const lang of ["en", "pt"])
     const app = await mount({ lang, fine: true });
     assert.equal(document.querySelectorAll("main > section").length, 6);
     assert(document.querySelector("#work"));
-    const network = document.querySelector(".hero-network");
-    assert.equal(network.getAttribute("aria-hidden"), "true");
-    assert(network.hasAttribute("data-playing"));
+    const stardust = document.querySelector(".hero-stardust");
+    assert.equal(stardust.getAttribute("aria-hidden"), "true");
+    assert(stardust.hasAttribute("data-enhanced"));
     const toggle = await app.click(".hero-motion-toggle");
-    assert(!network.hasAttribute("data-playing"));
     assert.equal(toggle.getAttribute("aria-label"), lang === "pt" ? "Retomar animações do fundo e dos projetos" : "Resume background and project motion");
     await app.click(toggle);
-    assert(network.hasAttribute("data-playing"));
+    assert.equal(toggle.getAttribute("aria-label"), lang === "pt" ? "Pausar animações do fundo e dos projetos" : "Pause background and project motion");
     assert.equal(document.querySelector('.hero-actions a[href="#work"]').textContent, lang === "pt" ? "Ver Projetos" : "View Work");
     const cards = [...document.querySelectorAll("#work article")];
     assert.deepEqual(cards.map((card) => card.dataset.project), ["p1grid", "carbon", "aguia", "dca"]);
@@ -273,15 +268,12 @@ for (const lang of ["en", "pt"])
     assert(drawer.hidden);
     assert(drawer.hasAttribute("inert"));
     assert.equal(menu.getAttribute("aria-expanded"), "false");
-    network.parentElement.dispatchEvent(new MouseEvent("pointermove", { clientX: 100, clientY: 200 }));
-    assert.equal(app.frames, 1, "pointer events coalesce into one frame");
-    network.parentElement.dispatchEvent(new MouseEvent("pointermove", { clientX: 110, clientY: 210 }));
-    assert.equal(app.frames, 1);
     await act(async () => {
       app.media.matches = true;
       app.media.listeners.forEach((fn) => fn());
     });
-    assert.equal(app.frames, 0, "reduced motion cancels pending interaction");
+    assert(!stardust.hasAttribute("data-enhanced"));
+    assert.equal(app.frames, 0, "reduced motion clears the background animation");
     await app.unmount();
   });
 
@@ -373,15 +365,35 @@ test("toolkit project disclosures dismiss and restore keyboard focus", async () 
   await app.unmount();
 });
 
-test("reduced motion keeps the hero network static and skips pointer work", async () => {
-  const app = await mount({ reduced: true, fine: true });
-  const network = document.querySelector(".hero-network");
-  assert(network.querySelector(".hero-network-routes path"));
-  assert(!network.hasAttribute("data-interactive"));
-  assert(!network.hasAttribute("data-playing"));
-  assert.equal(document.querySelector("#work [data-stacked], #work [data-reading]"), null);
-  assert.equal(document.querySelectorAll("#work article:not([inert])").length, 4);
-  network.parentElement.dispatchEvent(new MouseEvent("pointermove", { clientX: 100, clientY: 200 }));
-  assert.equal(app.frames, 0);
-  await app.unmount();
+test("the hero uses its static fallback when WebGL2 is unavailable", async () => {
+  const app = await mount({ observeHero: true });
+  try {
+    const stardust = document.querySelector(".hero-stardust");
+    assert.equal(app.contextAttempts, 0, "the renderer waits for the hero to enter view");
+    app.enterHero();
+    for (let attempt = 0; attempt < 100 && !stardust.hasAttribute("data-static"); attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    }
+    assert(stardust.hasAttribute("data-static"));
+    assert.equal(app.contextAttempts, 1);
+    assert.equal(stardust.querySelector("canvas"), null);
+    assert.equal(document.querySelector('.hero-actions a[href="#work"]').textContent, "View Work");
+  } finally {
+    await app.unmount();
+  }
+});
+
+test("reduced motion skips WebGL entirely and keeps all projects available", async () => {
+  const app = await mount({ reduced: true, fine: true, observeHero: true });
+  try {
+    const stardust = document.querySelector(".hero-stardust");
+    assert(!stardust.hasAttribute("data-enhanced"));
+    assert.equal(stardust.querySelector("canvas"), null);
+    assert.equal(app.contextAttempts, 0);
+    assert.equal(document.querySelector("#work [data-stacked], #work [data-reading]"), null);
+    assert.equal(document.querySelectorAll("#work article:not([inert])").length, 4);
+    assert.equal(app.frames, 0);
+  } finally {
+    await app.unmount();
+  }
 });
