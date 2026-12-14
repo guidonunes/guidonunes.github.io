@@ -835,14 +835,57 @@ html[lang="pt-BR"] .hero-headline {
 }
 
 @media (max-width: 520px) {
-  .hero-actions,
+  .hero-actions { gap: 12px; }
+
+  :where(.hero-actions) > :is(.btn-primary, .btn-secondary) {
+    --key-depth: 0px;
+    min-block-size: 48px;
+    min-inline-size: min(100%, 104px);
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    box-shadow: none;
+  }
+
+  .hero-actions > .btn-primary {
+    --key-fill: #303136;
+    --key-pressed-fill: #292a2f;
+    --key-rim: #747780;
+  }
+
+  .hero-actions > .btn-secondary {
+    --key-fill: #202126;
+    --key-pressed-fill: #1b1c21;
+    --key-rim: #62646c;
+    --key-lip: inset 0 -1px rgb(0 0 0 / 22%);
+  }
+
+  :where(.hero-actions) > :is(.btn-primary, .btn-secondary) > span {
+    padding: 8px 16px;
+    border-radius: inherit;
+    background-image: linear-gradient(rgb(244 243 239 / 6%), transparent 70%);
+    box-shadow: inset 0 var(--key-depth) rgb(12 13 16 / 36%), var(--key-lip);
+  }
+
+  /* Embedded mobile browsers can report hover capability during touch input. */
+  :where(.hero-actions) > :is(.btn-primary, .btn-secondary):is(:hover, :focus-visible) > span {
+    border-color: var(--key-rim);
+    background-color: var(--key-fill);
+  }
+
+  :where(.hero-actions) > :is(.btn-primary, .btn-secondary):is(:active, [data-pressed]) > span {
+    background-color: var(--key-pressed-fill);
+    translate: none;
+  }
+
   .contact-actions {
+    align-items: flex-start;
     flex-direction: column;
     gap: 9px;
   }
 
-  .contact-actions { align-items: flex-start; }
-  :is(.hero-actions, .contact-actions) > :is(.btn-primary, .btn-secondary) {
+  .contact-actions > :is(.btn-primary, .btn-secondary) {
     inline-size: min(100%, 207px);
   }
 }
