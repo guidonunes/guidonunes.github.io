@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { ArrowUpRight } from "lucide-react";
 import { resumePath, translate, type Locale } from "@/lib/portfolio/content";
 import { AboutPortrait } from "./about-portrait";
-import { TrackedLink } from "./tracked-link";
+import { ActionLink } from "./action-link";
 
 const narrative = [
   "My experience in law has shaped how I analyze complex problems, evaluate alternatives and approach decision-making.",
@@ -65,7 +64,8 @@ export function AboutSection({ lang }: { lang: Locale }) {
               {journey.map((stage) => <li key={stage}>{t(stage)}</li>)}
             </ol>
           </div>
-          <TrackedLink
+          <ActionLink
+            variant="tertiary"
             className="about-resume resume-link"
             href={resumePath(lang)}
             analytics={{ name: "resume_clicked", params: { site_language: lang, resume_language: lang, section: "about", link_location: "biography" } }}
@@ -73,8 +73,8 @@ export function AboutSection({ lang }: { lang: Locale }) {
             rel="noopener noreferrer"
             aria-label={t("View résumé (PDF)")}
           >
-            {t("View résumé")} <ArrowUpRight size={15} aria-hidden="true" />
-          </TrackedLink>
+            {t("View résumé")}
+          </ActionLink>
         </div>
       </div>
     </section>

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { contactLinks, resumePath, translate, type Locale } from "@/lib/portfolio/content";
+import { ActionLink } from "./action-link";
 import { TrackedLink } from "./tracked-link";
 
 const professionalLinks = [
@@ -29,11 +30,12 @@ export function ContactSection({ lang }: { lang: Locale }) {
         {t("Open to software engineering opportunities, technical conversations and collaboration.")}
       </p>
       <div className="contact-actions">
-        <TrackedLink className="btn-primary contact-primary" href={contactLinks.email} analytics={{ name: "email_clicked", params: { site_language: lang, section: "contact", link_location: "primary_action" } }}>
-          <span>{t("Get in touch")}</span>
-        </TrackedLink>
-        <TrackedLink
-          className="btn-secondary contact-resume resume-link"
+        <ActionLink variant="primary" className="contact-primary" href={contactLinks.email} analytics={{ name: "email_clicked", params: { site_language: lang, section: "contact", link_location: "primary_action" } }}>
+          {t("Get in touch")}
+        </ActionLink>
+        <ActionLink
+          variant="secondary"
+          className="contact-resume resume-link"
           href={resumePath(lang)}
           analytics={{ name: "resume_clicked", params: { site_language: lang, resume_language: lang, section: "contact", link_location: "primary_action" } }}
           target="_blank"
@@ -41,7 +43,7 @@ export function ContactSection({ lang }: { lang: Locale }) {
           aria-label={t("View résumé (PDF)")}
         >
           {t("View résumé")}
-        </TrackedLink>
+        </ActionLink>
       </div>
       <nav aria-label={t("Professional links")}>
         <ul className="contact-links" role="list">

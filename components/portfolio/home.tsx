@@ -2,6 +2,7 @@
 import { Fragment, useRef, useState } from "react";
 import Image from "next/image";
 import { contactLinks, translate, resumePath, type Locale } from "@/lib/portfolio/content";
+import { ActionLink } from "./action-link";
 import { HeroBackground } from "./hero-background";
 import { FeaturedProjects } from "./featured-projects";
 import { AboutSection } from "./about-section";
@@ -59,20 +60,21 @@ export function Home({ lang }: { lang: Locale }) {
         </p>
 
         <div className="hero-actions">
-          <TrackedLink className="btn-primary" href="#work" analytics={{ name: "view_work_clicked", params: { site_language: lang, section: "hero", link_location: "primary_action" } }}>
-            <span>{t("View Work")}</span>
-          </TrackedLink>
+          <ActionLink variant="primary" href="#work" analytics={{ name: "view_work_clicked", params: { site_language: lang, section: "hero", link_location: "primary_action" } }}>
+            {t("View Work")}
+          </ActionLink>
 
-          <TrackedLink
-            className="btn-secondary resume-link"
+          <ActionLink
+            variant="secondary"
+            className="resume-link"
             href={resumePath(lang)}
             analytics={{ name: "resume_clicked", params: { site_language: lang, resume_language: lang, section: "hero", link_location: "primary_action" } }}
             target="_blank"
             rel="noopener noreferrer"
             aria-label={t("View résumé (PDF)")}
           >
-            <span>{t("Résumé")}</span>
-          </TrackedLink>
+            {t("Résumé")}
+          </ActionLink>
         </div>
 
         <div className="hero-links" role="group" aria-label={t("Social links")}>
