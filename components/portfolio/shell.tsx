@@ -143,7 +143,7 @@ function ShellContent({
             onClick={() => setMenuOpen(false)}
           >
             <span className="brand-logo" aria-hidden="true">
-              <Image src="/eagle-logo.webp" alt="" width={36} height={36} loading="eager" unoptimized />
+              <Image src="/gn-shiplap.svg" alt="" width={32} height={26} loading="eager" unoptimized />
             </span>
             <span className="brand-name">Guilherme Nunes</span>
           </a>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <title>GN</title>
+  <style>@media(prefers-color-scheme:dark){.face{fill:#f4f3ef}}</style>
+  <path class="face" fill="#0c0d10" d="M1 3h20l-3.5 3.5H5V19h5v-4H8v-4h9v3.5h-3.5V23H1zm18.5 6.5h3l4.5 6v-8h4V28h-4l-7-9.33V28h-4V17h3.5z"/>
+  <path fill="#f97316" d="M14.5 11H17v3.5h-2.5z"/>
+</svg>

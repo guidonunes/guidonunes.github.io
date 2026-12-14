@@ -2,6 +2,7 @@
 // https://github.com/DavidHDev/react-bits/blob/c58b18c20c0ef0e22a22b01fec3ae2ff59f5d5e3/src/ts-default/Components/Lanyard/Lanyard.tsx
 // See LICENSE.md in this directory.
 import * as THREE from "three";
+import { CARD, CARD_BEVEL as BEVEL, CARD_FACE_Z, CARD_THICKNESS as THICKNESS, LANYARD_FOV, STIFFNESS_PER_JOINT, lanyardFraming } from "./framing";
 
 interface PathLike {
   moveTo(x: number, y: number): unknown;
@@ -47,14 +48,11 @@ interface Simulation {
 }
 
 
-const THICKNESS = 0.018;
-const BEVEL = 0.007;
 const JOINTS = 4;
 const NODE_WEIGHT = 1 / 0.05;
 const MAX_STEP = 1 / 960;
 const ITERATIONS = 2;
 const SAMPLES = 44;
-const FOV = 24;
 const STRAP_WIDTH = 0.36;
 const RING_RADIUS = 0.095;
 const RING_TUBE = 0.0135;
@@ -64,12 +62,11 @@ const BAND_COLUMNS = [0, 0.07, 0.93, 1];
 const BAND_BEND = [-0.95, -0.28, 0.28, 0.95];
 const FLIP_SPIN = 9;
 
+const ringY = CARD.height / 2 - 0.032;
 const card = {
-  width: 1.6,
-  height: 1.6 * 1469 / 1071,
-  radius: 0.049,
-  get ringY() { return this.height / 2 - 0.032; },
-  get hangY() { return this.ringY + RING_RADIUS; },
+  ...CARD,
+  ringY,
+  hangY: ringY + RING_RADIUS,
 };
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -82,7 +79,7 @@ const damping = 0.78;
 const physics = {
   gravity,
   hold: gravity * mix(2.2, 5.5, elasticity),
-  stiffness: gravity * 10 * JOINTS,
+  stiffness: gravity * STIFFNESS_PER_JOINT * JOINTS,
   spring: gravity * mix(0.1, 0.4, elasticity) * JOINTS,
   bandDamping: gravity * mix(0.3, 0.08, elasticity) * JOINTS,
   linearDrag: 0.25 * Math.pow(16, damping),
@@ -333,7 +330,7 @@ const stitchTexture = (anisotropy: number) => {
   return texture;
 };
 
-const backTexture = (image: HTMLImageElement, anisotropy: number) => {
+const backTexture = (logo: HTMLImageElement, anisotropy: number) => {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = Math.round(canvas.width * card.height / card.width);
@@ -341,8 +338,9 @@ const backTexture = (image: HTMLImageElement, anisotropy: number) => {
   ctx.fillStyle = '#000000';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.imageSmoothingQuality = 'high';
-  const logoSize = canvas.width * 0.425;
-  ctx.drawImage(image, (canvas.width - logoSize) / 2, (canvas.height - logoSize) / 2, logoSize, logoSize);
+  const logoWidth = canvas.width * 0.425;
+  const logoHeight = logoWidth * logo.naturalHeight / logo.naturalWidth;
+  ctx.drawImage(logo, (canvas.width - logoWidth) / 2, (canvas.height - logoHeight) / 2, logoWidth, logoHeight);
   return makeCanvasTexture(canvas, anisotropy);
 };
 
@@ -583,19 +581,12 @@ const stepSimulation = (sim: Simulation, dt: number) => {
 
 export function mountLanyard(
   canvas: HTMLCanvasElement,
+  context: WebGL2RenderingContext,
   portrait: HTMLImageElement,
-  eagle: HTMLImageElement,
+  logo: HTMLImageElement,
   studio: HTMLImageElement,
   onFailure: () => void,
 ) {
-  const context = canvas.getContext('webgl2', {
-    alpha: true,
-    antialias: true,
-    powerPreference: 'low-power',
-    failIfMajorPerformanceCaveat: true,
-  });
-  if (!context) throw new Error('WebGL 2 is unavailable');
-
   const renderer = new THREE.WebGLRenderer({ canvas, context });
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -605,7 +596,7 @@ export function mountLanyard(
   const scene = new THREE.Scene();
   const environment = studioTexture(studio);
   scene.environment = environment;
-  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 40);
+  const camera = new THREE.PerspectiveCamera(LANYARD_FOV, 1, 0.1, 40);
   const keyLight = new THREE.DirectionalLight(0xffffff, 1.6);
   keyLight.position.set(-2.5, 4, 6);
   const fillLight = new THREE.DirectionalLight(0xffffff, 0.35);
@@ -616,7 +607,7 @@ export function mountLanyard(
   photo.colorSpace = THREE.SRGBColorSpace;
   photo.anisotropy = anisotropy;
   photo.needsUpdate = true;
-  const reverse = backTexture(eagle, anisotropy);
+  const reverse = backTexture(logo, anisotropy);
   const strap = stitchTexture(anisotropy);
   const grain = buildGrainTexture();
   const weave = buildWeaveTexture();
@@ -647,7 +638,7 @@ export function mountLanyard(
   const bodyMesh = new THREE.Mesh(geometry.body, edgeMaterial);
   const frontMesh = new THREE.Mesh(geometry.face, frontMaterial);
   const backMesh = new THREE.Mesh(geometry.face, backMaterial);
-  frontMesh.position.z = THICKNESS / 2 + BEVEL + 0.0006;
+  frontMesh.position.z = CARD_FACE_Z;
   backMesh.position.z = -frontMesh.position.z;
   backMesh.rotation.y = Math.PI;
   const ring = new THREE.Mesh(new THREE.TorusGeometry(RING_RADIUS, RING_TUBE, 10, 32), metalMaterial);
@@ -766,7 +757,6 @@ export function mountLanyard(
   let dragged = false;
   let active = false;
   let resting = true;
-  let painted = false;
   let needsResize = true;
   let raf = 0;
   let last = 0;
@@ -788,15 +778,13 @@ export function mountLanyard(
     pixelRatio = dpr;
     renderer.setDrawingBufferSize(w, h, dpr);
 
-    const aspect = w / h;
     // Leave room in the gutter and below the print for the natural swing.
-    const viewHeight = Math.max(card.height / 0.74, card.width / (0.67 * aspect));
-    camera.aspect = aspect;
-    camera.position.z = viewHeight / (2 * Math.tan(THREE.MathUtils.degToRad(FOV / 2)));
+    const { viewHeight, cameraZ, cardTop } = lanyardFraming(w, h);
+    camera.aspect = w / h;
+    camera.position.z = cameraZ;
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     const anchorY = viewHeight / 2 + 0.16;
-    const cardTop = viewHeight * 0.33;
     const hangTop = cardTop + card.hangY - card.height / 2;
     const delta = hangTop - (sim.anchor.y - sim.rest * JOINTS);
     sim.anchor.set(0, anchorY, 0);
@@ -811,6 +799,38 @@ export function mountLanyard(
     for (let i = 1; i <= JOINTS; i++) sim.nodes[i].y += delta;
     sim.nodes[0].copy(sim.anchor);
     for (let i = 0; i < JOINTS; i++) sim.lengths[i] = sim.nodes[i].distanceTo(sim.nodes[i + 1]);
+  }
+
+  function drawFrame() {
+    cardGroup.position.copy(sim.body.position);
+    cardGroup.quaternion.copy(sim.body.quaternion);
+    updateBand();
+    renderer.render(scene, camera);
+    return renderer.info.render.calls > 0 && !renderer.getContext().isContextLost();
+  }
+
+  function prepareFirstFrame() {
+    if (needsResize) resize();
+    if (!width || !height || !drawFrame()) return false;
+
+    // A submitted draw can still leave the portrait texture black. Sample the
+    // upper half of the card before letting the canvas replace the poster.
+    const sample = new THREE.Vector3(0, 0, CARD_FACE_Z);
+    const project = () => sample.applyMatrix4(cardGroup.matrixWorld).project(camera);
+    const center = project();
+    const x = Math.floor((center.x + 1) * context.drawingBufferWidth / 2);
+    const y = Math.floor((center.y + 1) * context.drawingBufferHeight / 2);
+    sample.set(0, card.height * 0.4, CARD_FACE_Z);
+    const top = Math.floor((project().y + 1) * context.drawingBufferHeight / 2);
+    const length = top - y;
+    if (length < 1) return false;
+
+    const pixels = new Uint8Array(length * 4);
+    context.readPixels(x, y, 1, length, context.RGBA, context.UNSIGNED_BYTE, pixels);
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i + 3] > 0 && pixels[i] + pixels[i + 1] + pixels[i + 2] > 225) return true;
+    }
+    return false;
   }
 
   function tick(now: number) {
@@ -834,18 +854,14 @@ export function mountLanyard(
       resting = sim.calm > 1.2 && !sim.grab;
     }
     last = now;
-    cardGroup.position.copy(sim.body.position);
-    cardGroup.quaternion.copy(sim.body.quaternion);
-    updateBand();
     try {
-      renderer.render(scene, camera);
+      if (!drawFrame()) {
+        onFailure();
+        return;
+      }
     } catch {
       onFailure();
       return;
-    }
-    if (!painted && !renderer.getContext().isContextLost()) {
-      painted = true;
-      canvas.parentElement?.setAttribute('data-ready', '');
     }
     if (!resting) start();
   }
@@ -970,7 +986,6 @@ export function mountLanyard(
     event.preventDefault();
     if (!press) flip();
   }, { signal });
-  canvas.addEventListener('webglcontextlost', onFailure, { signal });
   window.addEventListener('blur', cancelPointer, { signal });
 
   function requestResize() {
@@ -987,7 +1002,7 @@ export function mountLanyard(
     active = next;
     last = 0;
     if (active) {
-      if (!resting || needsResize) start();
+      start();
     } else {
       cancelAnimationFrame(raf);
       raf = 0;
@@ -996,12 +1011,12 @@ export function mountLanyard(
   };
 
   return {
+    prepareFirstFrame,
     setActive,
     dispose() {
       setActive(false);
       listeners.abort();
       observer.disconnect();
-      canvas.parentElement?.removeAttribute('data-ready');
       canvas.setAttribute('aria-pressed', 'false');
       [geometry.body, geometry.face, ring.geometry, clampMesh.geometry, eyelet.geometry, bandGeometry].forEach(item => item.dispose());
       [frontMaterial, backMaterial, edgeMaterial, metalMaterial, bandMaterial].forEach(material => material.dispose());
