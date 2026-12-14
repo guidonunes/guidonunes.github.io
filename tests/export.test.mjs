@@ -27,11 +27,13 @@ function alternateUrls(document) {
 
 function assertFavicon(document) {
   const icons = [...document.head.querySelectorAll('link[rel="icon"]')];
-  assert.equal(icons.length, 1);
-  const [icon] = icons;
-  assert.equal(icon.getAttribute("href"), "/eagle-favicon.png");
-  assert.equal(icon.type, "image/png");
-  assert.equal(icon.getAttribute("sizes"), "32x32");
+  assert.deepEqual(
+    icons.map((icon) => [icon.getAttribute("href"), icon.type, icon.getAttribute("sizes")]),
+    [
+      ["/gn-favicon-16.svg", "image/svg+xml", "16x16"],
+      ["/gn-favicon-32.svg", "image/svg+xml", "32x32"],
+    ],
+  );
 }
 
 for (const [path, document] of documents)
@@ -95,11 +97,12 @@ for (const [path, document] of documents)
     assert.equal(document.querySelector(".hero-stardust canvas"), null);
     const header = document.querySelector(".site-header");
     const brandLogo = header.querySelector(".brand img");
-    assert.equal(brandLogo.getAttribute("src"), "/eagle-logo.webp");
+    assert.equal(brandLogo.getAttribute("src"), "/gn-shiplap.svg");
+    assert.equal(brandLogo.getAttribute("alt"), "");
     assert.equal(brandLogo.getAttribute("loading"), "eager");
     assert.equal(brandLogo.getAttribute("srcset"), null);
-    assert.equal(brandLogo.width, 36);
-    assert.equal(brandLogo.height, 36);
+    assert.equal(brandLogo.width, 32);
+    assert.equal(brandLogo.height, 26);
     const idsInOrder = ["work", "about", "toolkit", "education", "contact"];
     const labels = pt ? ["Projetos", "Sobre", "Stack", "Formação", "Contato"] : ["Work", "About", "Stack", "Education", "Contact"];
     for (const nav of header.querySelectorAll("nav")) {
@@ -334,8 +337,8 @@ test("the static export serves both localized résumé PDFs as supplied", () => 
     assert.deepEqual(pdf, readFileSync(new URL(`../public/${name}`, import.meta.url)));
   }
 });
-test("the static export serves the supplied eagle assets unchanged", () => {
-  for (const name of ["eagle-logo.webp", "eagle-favicon.png"]) {
+test("the static export serves the Shiplap SVGs", () => {
+  for (const name of ["gn-shiplap.svg", "gn-favicon-16.svg", "gn-favicon-32.svg"]) {
     assert.deepEqual(readFileSync(join(output, name)), readFileSync(new URL(`../public/${name}`, import.meta.url)));
   }
 });

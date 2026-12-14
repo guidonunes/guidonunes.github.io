@@ -227,15 +227,9 @@ svg {
 .brand-logo {
   width: 36px;
   height: 36px;
-  overflow: hidden;
-  border-radius: 10px;
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
-}
-
-.brand-logo img {
-  display: block;
-  width: 100%;
-  height: 100%;
 }
 
 .brand-name {
@@ -1783,8 +1777,6 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   --about-accent: var(--accent-1);
   --about-accent-bright: var(--accent-2);
   --about-muted: var(--text-muted);
-  --about-photo-edge-fade: 6%;
-  --about-photo-bottom-fade: 22%;
   --about-reading-width: 65ch;
   --about-copy-duration: 450ms;
   --about-connector-duration: 600ms;
@@ -1829,25 +1821,40 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   position: relative;
   aspect-ratio: 1071 / 1469;
 }
+.about-portrait-frame {
+  position: absolute;
+  inset: -12px -18px -16px;
+  container-type: size;
+}
 .about-photo {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  mask-image:
-    linear-gradient(to bottom, transparent, #000 4%, #000 calc(100% - var(--about-photo-bottom-fade)), transparent),
-    linear-gradient(to right, transparent, #000 var(--about-photo-edge-fade), #000 calc(100% - var(--about-photo-edge-fade)), transparent);
-  mask-composite: intersect;
+  top: 17%;
+  left: 50%;
+  width: 67%;
+  height: auto;
+  transform: translateX(-50%);
+  border-radius: 3%;
+}
+@supports (width: 1cqw) {
+  .about-photo {
+    top: calc(var(--lanyard-poster-top) + var(--lanyard-poster-width) * var(--lanyard-poster-stretch));
+    width: var(--lanyard-poster-width);
+    border-radius: calc(var(--lanyard-poster-width) * var(--lanyard-poster-radius));
+  }
 }
 
 .about-lanyard {
   position: absolute;
-  inset: -12px -18px -16px;
+  inset: 0;
   visibility: hidden;
 }
 .about-lanyard[data-ready] { visibility: visible; }
-.about-portrait-media:has(.about-lanyard[data-ready]) .about-photo { opacity: 0; }
+.about-lanyard[data-ready][data-crossfade] { animation: about-lanyard-reveal 180ms ease-out both; }
+.about-portrait-frame:has(.about-lanyard[data-ready]) > .about-photo { opacity: 0; }
+.about-portrait-frame:has(.about-lanyard[data-ready][data-crossfade]) > .about-photo {
+  transition: opacity 0s linear 180ms;
+}
+@keyframes about-lanyard-reveal { from { opacity: 0; } to { opacity: 1; } }
 .about-lanyard canvas {
   display: block;
   width: 100%;
@@ -1857,15 +1864,6 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 }
 .about-lanyard canvas:focus { outline: none; }
 .about-lanyard canvas:focus-visible { filter: drop-shadow(0 0 4px var(--accent-1)); }
-
-@media (any-hover: hover) and (any-pointer: fine) {
-  .about-photo {
-    filter: grayscale(1);
-    transition: filter 350ms var(--ease);
-  }
-
-  .about-portrait:hover .about-photo { filter: grayscale(0); }
-}
 
 .about-portrait figcaption {
   display: grid;
@@ -2002,7 +2000,7 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   .about-section { width: calc(100% - 40px); }
   .about-intro { grid-template-columns: 1fr; row-gap: 28px; }
   .about-portrait { width: min(100%, 285px); }
-  .about-lanyard {
+  .about-portrait-frame {
     inset-inline: clamp(-16px, calc(50vw - 220px), 26px) auto;
     width: min(calc(100vw - 8px), 400px);
   }

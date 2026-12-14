@@ -9,7 +9,10 @@ import {
 } from "./content";
 
 export const siteIcons = {
-  icon: { url: "/eagle-favicon.png", type: "image/png", sizes: "32x32" },
+  icon: [
+    { url: "/gn-favicon-16.svg", type: "image/svg+xml", sizes: "16x16" },
+    { url: "/gn-favicon-32.svg", type: "image/svg+xml", sizes: "32x32" },
+  ],
 } satisfies Metadata["icons"];
 
 export function pageMetadata(lang: Locale, key?: ProjectKey): Metadata {
