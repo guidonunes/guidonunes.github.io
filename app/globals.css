@@ -735,108 +735,138 @@ html[lang="pt-BR"] .hero-headline {
   justify-content: center;
 }
 
+/* Recessed key actions. Only the keycap moves, keeping the link target fixed. */
 .btn-primary,
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 52px;
-  color: var(--text);
-  font-size: 14.5px;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-  transition: color 220ms var(--ease);
+.btn-secondary,
+.btn-tertiary {
+  --key-housing: #0c0d10;
+  --key-ink: #f4f3ef;
+  display: inline-grid;
+  max-inline-size: 100%;
+  min-inline-size: 48px;
+  color: var(--key-ink);
+  font-size: 1rem;
+  line-height: 1.2;
 }
 
-:is(.btn-primary, .btn-secondary):focus-visible { outline-color: var(--text); }
-
-.btn-primary {
+.btn-primary,
+.btn-secondary {
+  --key-fill: color-mix(in srgb, var(--key-ink) 10%, var(--key-housing));
+  --key-rim: color-mix(in srgb, var(--key-ink) 32%, var(--key-housing));
+  --key-bezel: color-mix(in srgb, var(--key-ink) 43%, var(--key-housing));
+  --key-lip: inset 0 -1px rgb(244 243 239 / 15%);
+  --key-depth: 1px;
+  min-block-size: 52px;
+  padding: 3px 4px 5px;
+  border: 1px solid var(--key-bezel);
+  border-radius: 9px;
+  background: var(--key-housing);
+  box-shadow: inset 0 2px 3px rgb(0 0 0 / 65%);
   font-weight: 600;
 }
 
-.btn-primary > span {
-  --chamfer: 12px;
-  --inner-chamfer: calc(var(--chamfer) - 0.6px);
-  --rail: 4px;
-  position: relative;
-  isolation: isolate;
-  align-self: stretch;
+.btn-primary {
+  --key-fill: color-mix(in srgb, var(--key-ink) 21%, var(--key-housing));
+  --key-rim: color-mix(in srgb, var(--key-ink) 54%, var(--key-housing));
+  --key-bezel: color-mix(in srgb, var(--key-ink) 52%, var(--key-housing));
+  --key-lip: inset 0 -2px var(--accent-1);
+  font-weight: 650;
+}
+
+:is(.btn-primary, .btn-secondary) > span {
   display: grid;
   place-items: center;
-  padding-inline: 34px;
-  transition: transform 220ms var(--ease);
+  padding: 8px 22px;
+  border: 1px solid var(--key-rim);
+  border-radius: 4px;
+  background: var(--key-fill);
+  box-shadow: inset 0 var(--key-depth) rgb(12 13 16 / 62%), var(--key-lip);
+  text-align: center;
+  overflow-wrap: anywhere;
+  transition:
+    background-color 140ms var(--ease),
+    border-color 140ms var(--ease),
+    box-shadow 140ms var(--ease),
+    translate 160ms var(--ease);
 }
 
-/* The layered cuts leave a 1px border and a 4px rail across the left edge. */
-.btn-primary > span::before,
-.btn-primary > span::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
+.btn-tertiary {
+  place-items: center;
+  min-block-size: 48px;
+  border-radius: 6px;
+  font-weight: 550;
+  text-decoration: underline double;
+  text-decoration-color: rgb(244 243 239 / 55%);
+  text-underline-offset: .35em;
+  transition: background-color 140ms var(--ease), text-decoration-color 140ms var(--ease);
 }
 
-.btn-primary > span::before {
-  z-index: -2;
-  inset: 0;
-  background-color: var(--accent-1);
-  clip-path: polygon(
-    0 0, calc(100% - var(--chamfer)) 0, 100% var(--chamfer),
-    100% 100%, var(--chamfer) 100%, 0 calc(100% - var(--chamfer))
-  );
+:is(.btn-primary, .btn-secondary, .btn-tertiary):focus-visible {
+  outline-color: var(--key-ink);
+  outline-offset: 4px;
 }
 
-.btn-primary > span::after {
-  --rail-chamfer: calc(var(--inner-chamfer) - var(--rail) + 1px);
-  z-index: -1;
-  inset: 1px 1px 1px var(--rail);
-  background-color: var(--bg);
-  clip-path: polygon(
-    0 0, calc(100% - var(--inner-chamfer)) 0, 100% var(--inner-chamfer),
-    100% 100%, var(--rail-chamfer) 100%, 0 calc(100% - var(--rail-chamfer))
-  );
-  transition: background-color 220ms var(--ease);
+:is(.btn-primary, .btn-secondary):focus-visible > span {
+  background-color: color-mix(in srgb, var(--key-fill), var(--key-ink) 5%);
+  border-color: color-mix(in srgb, var(--key-rim), var(--key-ink) 12%);
 }
 
-.btn-secondary {
-  position: relative;
-  padding-inline: 9px;
-  font-weight: 500;
+.btn-tertiary:focus-visible { text-decoration-color: var(--accent-1); }
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.btn-primary, .btn-secondary):hover > span {
+    background-color: color-mix(in srgb, var(--key-fill), var(--key-ink) 5%);
+    border-color: color-mix(in srgb, var(--key-rim), var(--key-ink) 12%);
+  }
+
+  .btn-tertiary:hover { text-decoration-color: var(--accent-1); }
 }
 
-.btn-secondary::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  inset-block-start: calc(50% + 0.9em);
-  border-block-end: 1px solid var(--text-muted);
-  pointer-events: none;
-  transition: border-color 220ms var(--ease), transform 220ms var(--ease);
+:is(.btn-primary, .btn-secondary):is(:active, [data-pressed]) > span {
+  --key-depth: 3px;
+  background-color: color-mix(in srgb, var(--key-fill), var(--key-housing) 12%);
+  transition-duration: 70ms;
 }
 
-@media (hover: hover) {
-  .btn-primary:hover { color: var(--btn-primary-text); }
-  .btn-primary:hover > span::after { background-color: var(--accent-1); }
-  .btn-secondary:hover { color: #fff; }
-  .btn-secondary:hover::after { border-color: var(--accent-1); }
-}
+.btn-tertiary:is(:active, [data-pressed]) { background-color: rgb(244 243 239 / 5%); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .btn-primary:active > span { transform: translateY(2px); }
+  :is(.btn-primary, .btn-secondary):is(:active, [data-pressed]) > span { translate: 0 2px; }
+}
 
-  @media (hover: hover) {
-    .btn-secondary:hover::after { transform: scaleX(1.08); }
+@media (max-width: 520px) {
+  .hero-actions,
+  .contact-actions {
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .contact-actions { align-items: flex-start; }
+  :is(.hero-actions, .contact-actions) > :is(.btn-primary, .btn-secondary) {
+    inline-size: min(100%, 207px);
   }
 }
 
 @media (forced-colors: active) {
-  :is(.btn-primary, .btn-secondary):focus-visible { outline-color: Highlight; }
+  :is(.btn-primary, .btn-secondary, .btn-tertiary):focus-visible { outline-color: Highlight; }
 
-  .btn-primary > span::before,
-  .btn-primary > span::after { forced-color-adjust: none; }
+  :is(.btn-primary, .btn-secondary) {
+    border-color: LinkText;
+    background-color: Canvas;
+    box-shadow: none;
+  }
 
-  .btn-primary > span::before { background-color: LinkText; }
-  .btn-primary > span::after,
-  .btn-primary:hover > span::after { background-color: Canvas; }
+  :is(.btn-primary, .btn-secondary) > span,
+  :is(.btn-primary, .btn-secondary):is(:hover, :focus-visible) > span {
+    border-color: LinkText;
+    background-color: Canvas;
+    box-shadow: none;
+  }
+
+  .btn-primary > span { border-block-end-width: 2px; }
+  :is(.btn-primary, .btn-secondary):is(:active, [data-pressed]) > span { background-color: Highlight; color: HighlightText; }
+  .btn-tertiary { text-decoration-color: LinkText; }
+  .btn-tertiary:is(:active, [data-pressed]) { background-color: Highlight; color: HighlightText; }
 }
 
 .hero-links {
@@ -1885,19 +1915,7 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 .about-copy p + p { margin-top: 15px; }
 .about-opening { color: var(--text); font: 600 clamp(19px, 2.1vw, 24px)/1.42 var(--font-display); letter-spacing: -.02em; }
 .about-opening strong { font-weight: inherit; }
-.about-resume {
-  display: inline-flex;
-  gap: 7px;
-  align-items: center;
-  margin-top: 18px;
-  padding-block: 3px;
-  color: var(--about-accent);
-  font-size: 14px;
-  font-weight: 600;
-}
-.about-resume svg { transition: transform 300ms var(--ease); }
-.about-resume:hover svg { transform: translate(2px, -2px); }
-.about-resume:focus-visible { outline-color: var(--about-accent); }
+.about-resume { margin-top: 10px; }
 
 .about-journey { position: relative; max-width: var(--about-reading-width); margin-top: 27px; }
 .about-journey-track {
