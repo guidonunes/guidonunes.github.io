@@ -6,7 +6,8 @@ import { JSDOM } from "jsdom";
 import { Shell } from "../components/portfolio/shell.tsx";
 import { Home } from "../components/portfolio/home.tsx";
 import { CaseChapters } from "../components/portfolio/case-chapters.tsx";
-import { siteOrigin } from "../lib/portfolio/content.ts";
+import { projects, siteOrigin } from "../lib/portfolio/content.ts";
+import { backendTechnologies } from "../lib/portfolio/toolkit.ts";
 import { createProjectStack } from "../components/portfolio/project-stack.ts";
 
 async function mount({
@@ -368,27 +369,44 @@ test("the stack reverses, exposes covered links to keyboard focus, and unpins on
   }
 });
 
-test("toolkit project disclosures dismiss and restore keyboard focus", async () => {
-  const app = await mount();
-  const evidence = document.querySelector(".toolkit-evidence");
-  const summary = evidence.querySelector("summary");
-  await app.click(summary);
-  assert(evidence.open);
-  await act(async () => {
-    const link = evidence.querySelector("a");
-    link.focus();
-    link.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+for (const lang of ["en", "pt"]) {
+  test(`${lang}: toolkit popovers display project evidence and restore focus`, async () => {
+    const app = await mount({ lang, reduced: true });
+    try {
+      for (const technology of backendTechnologies) {
+        const trigger = document.querySelector(`.logoloop__content[aria-label="${technology.name}"]`);
+        const evidence = document.getElementById(trigger.getAttribute("aria-controls"));
+        await app.click(trigger);
+        assert(!evidence.hidden);
+        assert.equal(document.activeElement, evidence);
+        assert.equal(evidence.querySelector("h4").textContent, technology.name);
+        assert.equal(evidence.querySelector(".toolkit-evidence-applied").textContent, lang === "pt" ? "Aplicado em" : "Applied in");
+        const description = evidence.querySelector(".toolkit-evidence-description")?.textContent;
+        if (technology.description) {
+          assert(description?.includes(technology.id === "docker" ? "Docker Compose" : "P1Grid"));
+          assert.equal(description === technology.description, lang === "en");
+        } else assert.equal(description, undefined);
+        const links = [...evidence.querySelectorAll("a")];
+        assert.deepEqual(links.map((link) => link.getAttribute("href")), technology.projects.map((key) => `${lang === "pt" ? "/pt" : ""}/projects/${key}/`));
+        assert.deepEqual(links.map((link) => link.textContent), technology.projects.map((key) => projects[key].title));
+        await act(async () => {
+          links[0].focus();
+          links[0].dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+        });
+        assert(evidence.hidden);
+        assert.equal(document.activeElement, trigger);
+        await app.click(trigger);
+        assert(!evidence.hidden);
+        await act(async () => {
+          document.body.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
+        });
+        assert(evidence.hidden);
+      }
+    } finally {
+      await app.unmount();
+    }
   });
-  assert(!evidence.open);
-  assert.equal(document.activeElement, summary);
-  await app.click(summary);
-  assert(evidence.open);
-  await act(async () => {
-    document.body.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true }));
-  });
-  assert(!evidence.open);
-  await app.unmount();
-});
+}
 
 test("the hero uses its static fallback when WebGL2 is unavailable", async () => {
   const app = await mount({ observeHero: true });

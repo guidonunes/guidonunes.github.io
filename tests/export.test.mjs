@@ -150,26 +150,25 @@ for (const [path, document] of documents)
       assert.equal(toolkit.querySelector("h2").textContent, pt ? "Tecnologia com propósito" : "Tools with purpose");
       assert.equal(toolkit.querySelector("#toolkit-backend").textContent, pt ? "Engenharia Backend" : "Backend Engineering");
       assert.equal(toolkit.querySelector(".toolkit-intro, .toolkit-domain-description"), null);
-      assert.deepEqual(
-        [...toolkit.querySelectorAll('[data-emphasis="specialization"] summary')].map((summary) => summary.textContent),
-        ["Java", "Spring Boot"],
-      );
-      const spring = [...toolkit.querySelectorAll("details")].find((details) => details.querySelector("summary").textContent === "Spring Boot");
-      assert.equal(spring.querySelector("p").textContent, pt ? "Aplicado em" : "Applied in");
-      assert.deepEqual(
-        [...spring.querySelectorAll("a")].map((link) => link.getAttribute("href")),
-        ["aguia", "dca"].map((key) => `${pt ? "/pt" : ""}/projects/${key}/`),
-      );
       const backend = toolkit.querySelector(".toolkit-primary");
       assert.equal(toolkit.querySelectorAll(".toolkit-domain").length, 1);
-      const list = backend.querySelector(".toolkit-technologies");
-      assert.deepEqual([...list.querySelectorAll("details summary")].map((summary) => summary.textContent), backendTechnologies.map(({ name }) => name));
-      for (const technology of backendTechnologies) {
-        const disclosure = [...list.querySelectorAll("details")].find((details) => details.querySelector("summary").textContent === technology.name);
-        const links = [...disclosure.querySelectorAll("a")];
-        assert.deepEqual(links.map((link) => link.getAttribute("href")), technology.projects.map((key) => `${pt ? "/pt" : ""}/projects/${key}/`));
-        for (const link of links) assert.equal(link.textContent.trim(), documents.get(link.getAttribute("href")).querySelector("h1").textContent.trim());
+      assert.equal(backend.querySelector("[data-emphasis]"), null);
+      const logos = [...backend.querySelectorAll(".logoloop__list button")];
+      assert.deepEqual(logos.map((button) => button.getAttribute("aria-label")), [
+        "Java", "Spring Boot", "Kotlin", "C# / .NET", "Ruby on Rails", "PostgreSQL", "Docker",
+      ]);
+      assert.equal(backend.querySelector(".logoloop__tip").textContent, "Java");
+      assert.equal(backend.querySelectorAll('.logoloop__list button[tabindex="0"]').length, 1);
+      assert(backend.querySelector(`button[aria-label="${pt ? "Próxima tecnologia" : "Next technology"}"]`));
+      assert(backend.querySelector(`button[aria-label="${pt ? "Pausar rotação de tecnologias" : "Pause technology spotlight"}"]`));
+      for (const [index, technology] of backendTechnologies.entries()) {
+        const logo = logos[index];
+        const dialog = document.getElementById(logo.getAttribute("aria-controls"));
+        assert.equal(logo.querySelector("img").getAttribute("src"), `/assets/toolkit/${technology.icon}.svg`);
+        assert(dialog.matches('[role="dialog"][hidden]'));
+        assert.equal(logo.getAttribute("aria-expanded"), "false");
       }
+      assert.equal(backend.querySelectorAll('[role="dialog"]').length, 1);
       const principles = backend.nextElementSibling;
       assert(principles.matches("ol.toolkit-principles"));
       assert.deepEqual([...principles.children].map((item) => [

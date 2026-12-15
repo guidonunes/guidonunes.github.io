@@ -109,7 +109,7 @@ export function Home({ lang }: { lang: Locale }) {
       </section>
       <FeaturedProjects lang={lang} />
       <AboutSection lang={lang} />
-      <TechnicalToolkit lang={lang} />
+      <TechnicalToolkit lang={lang} paused={paused} />
       <EducationSection lang={lang} />
       <ContactSection lang={lang} />
     </main>

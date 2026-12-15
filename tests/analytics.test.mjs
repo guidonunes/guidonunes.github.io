@@ -220,8 +220,8 @@ test("localized opt-in, single tag, typed events, storage sync, and withdrawal",
   trackAnalytics(resumeEvent, activation);
   trackAnalytics(resumeEvent, activation);
   assert.equal(queue("event").length, 3, "one event per name and activation");
-  await click(".toolkit-technologies > li:nth-child(2) summary");
-  await click('.toolkit-evidence[open] a[href="/pt/projects/aguia/"]');
+  await click('.logoloop__content[aria-label="Spring Boot"]');
+  await click('.toolkit-evidence-panel:not([hidden]) a[href="/pt/projects/aguia/"]');
   const toolkitContext = { project_id: "aguia", site_language: "pt", section: "technical_toolkit", link_location: "technology_association", send_to: gaId };
   assert.deepEqual(queue("event").slice(3), [
     ["event", "case_study_opened", toolkitContext],
