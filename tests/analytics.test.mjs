@@ -4,12 +4,13 @@ import { test } from "node:test";
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { JSDOM, VirtualConsole } from "jsdom";
-import { AnalyticsConsent } from "../components/portfolio/analytics-consent.tsx";
-import { PreferencesProvider } from "../components/portfolio/preferences.tsx";
-import { TechnicalToolkit } from "../components/portfolio/technical-toolkit.tsx";
-import { TrackedLink } from "../components/portfolio/tracked-link.tsx";
 
+// Load the provider and its consumers through the same tsx module cache.
 const require = createRequire(import.meta.url);
+const { AnalyticsConsent } = require("../components/portfolio/analytics-consent.tsx");
+const { PreferencesProvider } = require("../components/portfolio/preferences.tsx");
+const { TechnicalToolkit } = require("../components/portfolio/technical-toolkit.tsx");
+const { TrackedLink } = require("../components/portfolio/tracked-link.tsx");
 const { analyticsConsentKey, getAnalyticsSnapshot, subscribeAnalytics, trackAnalytics } =
   require("../lib/portfolio/analytics.ts");
 const { createProjectStack } = require("../components/portfolio/project-stack.ts");

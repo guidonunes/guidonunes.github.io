@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { createContext, useContext, useEffect, useRef } from "react";
 import type { Locale } from "@/lib/portfolio/content";
 import type { mountAntigravity } from "./antigravity/scene";
 import { usePreferences } from "./preferences";
 
 type LoadScene = typeof mountAntigravity;
+
+export const HeroObscuredContext = createContext(false);
 
 function checkGraphics(signal: AbortSignal): Promise<boolean> {
   if (typeof Worker === "undefined" || typeof OffscreenCanvas === "undefined") return Promise.resolve(true);
@@ -38,13 +40,14 @@ export function HeroBackground({ lang, paused, onToggleMotion }: {
   onToggleMotion: () => void;
 }) {
   const layerRef = useRef<HTMLDivElement>(null);
-  const playback = useRef<{ paused: boolean; sync?: () => void }>({ paused });
+  const obscured = useContext(HeroObscuredContext);
+  const playback = useRef<{ paused: boolean; sync?: () => void }>({ paused: paused || obscured });
   const { reduced } = usePreferences();
 
   useEffect(() => {
-    playback.current.paused = paused;
+    playback.current.paused = paused || obscured;
     playback.current.sync?.();
-  }, [paused]);
+  }, [paused, obscured]);
 
   useEffect(() => {
     const layer = layerRef.current;

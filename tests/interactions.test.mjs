@@ -13,6 +13,7 @@ async function mount({
   lang = "en",
   reduced = false,
   fine = false,
+  mobile = false,
   content,
   observeHero = false,
 } = {}) {
@@ -58,8 +59,8 @@ async function mount({
   let clipboard = "";
   let contextAttempts = 0;
   let enterHero;
-  const media = {
-    matches: reduced,
+  const makeMedia = (matches) => ({
+    matches,
     listeners: new Set(),
     addEventListener(_, fn) {
       this.listeners.add(fn);
@@ -67,12 +68,12 @@ async function mount({
     removeEventListener(_, fn) {
       this.listeners.delete(fn);
     },
-  };
-  win.matchMedia = (query) => query.includes("prefers-reduced-motion") ? media : {
-    matches: query.includes("any-pointer") && fine,
-    addEventListener() {},
-    removeEventListener() {},
-  };
+  });
+  const media = makeMedia(reduced);
+  const mobileHeader = makeMedia(mobile);
+  win.matchMedia = (query) => query.includes("prefers-reduced-motion") ? media
+    : query === "(max-width: 800px)" ? mobileHeader
+    : makeMedia(query.includes("any-pointer") && fine);
   globalThis.matchMedia = win.matchMedia;
   globalThis.getComputedStyle = win.getComputedStyle.bind(win);
   globalThis.ResizeObserver = class { observe() {} disconnect() {} };
@@ -165,6 +166,7 @@ async function mount({
       });
     },
     media,
+    mobileHeader,
     get clipboard() {
       return clipboard;
     },
@@ -183,6 +185,7 @@ async function mount({
         0,
         "media listener must be cleaned up",
       );
+      assert.equal(mobileHeader.listeners.size, 0, "mobile breakpoint listener must be cleaned up");
       dom.window.close();
     },
   };
@@ -228,7 +231,7 @@ test("case chapters reconcile with the reading position after fragment navigatio
 
 for (const lang of ["en", "pt"])
   test(`${lang}: featured projects, navigation and animation cleanup`, async () => {
-    const app = await mount({ lang, fine: true });
+    const app = await mount({ lang, fine: true, mobile: true });
     assert.equal(document.querySelectorAll("main > section").length, 6);
     assert(document.querySelector("#work"));
     const stardust = document.querySelector(".hero-stardust");
@@ -250,28 +253,50 @@ for (const lang of ["en", "pt"])
     assert.equal(document.querySelector(".language-toggle").getAttribute("href"), lang === "pt" ? "/" : "/pt/");
     assert.equal(document.querySelector(".hero-actions .resume-link").getAttribute("href"), `/resume-${lang}.pdf`);
     assert.equal(document.querySelectorAll(".hero-links a").length, 3);
-    const drawer = document.querySelector("#mobile-nav-drawer");
+    const curtain = document.querySelector("#mobile-navigation");
     const menu = await app.click("#mobile-menu-toggle");
-    assert(!drawer.hidden);
-    assert(!drawer.hasAttribute("inert"));
+    assert.equal(curtain.dataset.phase, "open");
+    assert(!curtain.hasAttribute("inert"));
+    assert.equal(curtain.querySelector("[aria-current=location]"), null, "the hero has no active section");
+    assert.equal(curtain.querySelector(".curtain-language-label").textContent, lang === "pt" ? "Idioma" : "Language");
+    assert.equal(curtain.querySelector(".curtain-language [aria-current]").textContent, lang === "pt" ? "Português" : "English");
+    assert(document.querySelector("main").hasAttribute("inert"));
+    assert(document.documentElement.hasAttribute("data-curtain-lock"));
     assert.equal(menu.getAttribute("aria-expanded"), "true");
     await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" })));
-    assert(drawer.hidden);
+    assert.equal(curtain.dataset.phase, "closed");
     assert.equal(document.activeElement.id, "mobile-menu-toggle");
     await app.click("#mobile-menu-toggle");
-    const contactLink = drawer.querySelector(".nav-contact");
-    contactLink.addEventListener("click", (event) => event.preventDefault(), { once: true });
+    const contactLink = curtain.querySelector('a[href$="#contact"]');
+    document.addEventListener("click", (event) => {
+      assert(!document.documentElement.hasAttribute("data-curtain-lock"), "native link activation can scroll immediately");
+      event.preventDefault();
+    }, { once: true });
     await app.click(contactLink);
-    assert(drawer.hidden);
+    assert.equal(curtain.dataset.phase, "closed");
     await app.click("#mobile-menu-toggle");
-    await act(async () => document.body.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true })));
-    assert(drawer.hidden);
-    assert(drawer.hasAttribute("inert"));
+    contactLink.focus();
+    await act(async () => {
+      app.mobileHeader.matches = false;
+      app.mobileHeader.listeners.forEach((fn) => fn());
+    });
+    assert.equal(curtain.dataset.phase, "closed");
+    assert(curtain.hasAttribute("inert"));
+    assert(!document.querySelector("main").hasAttribute("inert"));
+    assert(!document.documentElement.hasAttribute("data-curtain-lock"));
+    assert(document.activeElement.matches(".nav-rail .nav-contact"));
+    await act(async () => {
+      document.activeElement.blur();
+      app.mobileHeader.matches = true;
+      app.mobileHeader.listeners.forEach((fn) => fn());
+    });
+    assert.equal(document.activeElement, menu, "focus follows navigation even when the browser already blurred the hidden link");
     assert.equal(menu.getAttribute("aria-expanded"), "false");
     await act(async () => {
       app.media.matches = true;
       app.media.listeners.forEach((fn) => fn());
     });
+    await app.renderFrame();
     assert(!stardust.hasAttribute("data-enhanced"));
     assert.equal(app.frames, 0, "reduced motion clears the background animation");
     await app.unmount();
