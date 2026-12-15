@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import Image from "next/image";
 import {
@@ -16,7 +16,9 @@ import {
   projectSection,
 } from "@/lib/portfolio/navigation";
 import { PreferencesProvider, usePreferences } from "./preferences";
-import { Icon, IconDefinitions } from "./icons";
+import { HeroObscuredContext } from "./hero-background";
+import { IconDefinitions } from "./icons";
+import { MobileNavigation } from "./mobile-navigation";
 import { useHomeNavigation } from "./use-home-navigation";
 import { TrackedLink } from "./tracked-link";
 
@@ -30,52 +32,12 @@ function ShellContent({
   projectKey?: ProjectKey;
 }) {
   const { reduced } = usePreferences();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [heroObscured, setHeroObscured] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
-  const menuRef = useRef<HTMLDivElement>(null);
-  const menuButtonRef = useRef<HTMLButtonElement>(null);
   const position = useHomeNavigation(headerRef, !projectKey);
   const active = projectKey ? projectSection : position.active;
   const t = (value: string) => translate(lang, value);
-
-  useEffect(() => {
-    // Match the header breakpoint so focus follows its visible navigation.
-    const mobile = window.matchMedia("(max-width: 800px)");
-    const onChange = () => {
-      const focused = document.activeElement;
-      if (mobile.matches && navRef.current?.contains(focused)) {
-        menuButtonRef.current?.focus();
-      } else if (!mobile.matches && (menuRef.current?.contains(focused) || focused === menuButtonRef.current)) {
-        const nav = navRef.current;
-        const matchingLink = Array.from(nav?.querySelectorAll("a") ?? [])
-          .find((link) => link.getAttribute("href") === focused?.getAttribute("href"));
-        (matchingLink ?? nav?.querySelector<HTMLAnchorElement>("a[aria-current]") ?? nav?.querySelector("a"))?.focus();
-      }
-      setMenuOpen(false);
-    };
-    mobile.addEventListener("change", onChange);
-    return () => mobile.removeEventListener("change", onChange);
-  }, []);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const closeOutside = (event: Event) => {
-      if (!headerRef.current?.contains(event.target as Node)) setMenuOpen(false);
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== "Escape") return;
-      event.preventDefault();
-      setMenuOpen(false);
-      menuButtonRef.current?.focus({ preventScroll: true });
-    };
-    const controller = new AbortController();
-    const { signal } = controller;
-    document.addEventListener("keydown", onKeyDown, { signal });
-    document.addEventListener("pointerdown", closeOutside, { signal });
-    document.addEventListener("focusin", closeOutside, { signal });
-    return () => controller.abort();
-  }, [menuOpen]);
 
   const other = lang === "pt" ? "en" : "pt";
   const otherHref = projectKey
@@ -86,7 +48,9 @@ function ShellContent({
       ? "Idioma atual: Português. Mudar para inglês"
       : "Current language: English. Switch to Portuguese";
 
-  const sectionLinks = (mobile = false) => homeNavigation.map(({ id, label }) => {
+  const languageAnalytics = { name: "language_changed", params: { site_language: other, previous_language: lang, section: "header", link_location: "language_selector" } } as const;
+
+  const sectionLinks = homeNavigation.map(({ id, label }) => {
     const current = active === id;
     return (
       <a
@@ -94,11 +58,10 @@ function ShellContent({
         className={`nav-item nav-${id}`}
         href={homeSectionPath(lang, id)}
         aria-current={current ? "location" : undefined}
-        onClick={mobile ? () => setMenuOpen(false) : undefined}
       >
         <span className="nav-label">
           {label[lang]}
-          {mobile || reduced ? (
+          {reduced ? (
             current && <span className="nav-indicator" aria-hidden="true" />
           ) : (
             <AnimatePresence initial={false}>
@@ -135,12 +98,19 @@ function ShellContent({
       </a>
 
       <header className="site-header" data-content={projectKey || position.scrolled ? "" : undefined} ref={headerRef}>
-        <div className="header-inner">
+        <MobileNavigation
+          lang={lang}
+          active={active}
+          header={headerRef}
+          desktopNav={navRef}
+          otherHref={otherHref}
+          languageAnalytics={languageAnalytics}
+          onObscuredChange={setHeroObscured}
+        >
           <a
             className="brand"
             href={projectKey ? homePath(lang) : `${homePath(lang)}#top`}
             aria-label={t("Guilherme Nunes, home")}
-            onClick={() => setMenuOpen(false)}
           >
             <span className="brand-logo" aria-hidden="true">
               <Image src="/gn-shiplap.svg" alt="" width={32} height={26} loading="eager" unoptimized />
@@ -150,18 +120,17 @@ function ShellContent({
 
           <LayoutGroup id="header-nav">
             <nav className="nav-rail" aria-label={t("Main navigation")} ref={navRef}>
-              {sectionLinks()}
+              {sectionLinks}
             </nav>
           </LayoutGroup>
 
           <TrackedLink
             className="language-toggle"
             href={otherHref}
-            analytics={{ name: "language_changed", params: { site_language: other, previous_language: lang, section: "header", link_location: "language_selector" } }}
+            analytics={languageAnalytics}
             hrefLang={other === "pt" ? "pt-BR" : "en"}
             aria-label={langSwitchLabel}
             title={langSwitchLabel}
-            onClick={() => setMenuOpen(false)}
           >
             {(["en", "pt"] as const).map((locale) => (
               <span key={locale} className="lang-opt" aria-current={lang === locale ? "true" : undefined}>
@@ -171,29 +140,10 @@ function ShellContent({
             ))}
           </TrackedLink>
 
-          <button
-            ref={menuButtonRef}
-            id="mobile-menu-toggle"
-            type="button"
-            className="mobile-menu-btn"
-            aria-expanded={menuOpen}
-            aria-controls="mobile-nav-drawer"
-            aria-label={menuOpen ? t("Close menu") : t("Open menu")}
-            onClick={() => setMenuOpen((open) => !open)}
-          >
-            <Icon name="menu" />
-            <Icon name="close" />
-          </button>
-        </div>
-
-        <div id="mobile-nav-drawer" className="mobile-drawer" hidden={!menuOpen} inert={!menuOpen} ref={menuRef}>
-          <nav className="mobile-drawer-nav" aria-label={t("Main navigation")}>
-            {sectionLinks(true)}
-          </nav>
-        </div>
+        </MobileNavigation>
       </header>
 
-      {children}
+      <HeroObscuredContext.Provider value={heroObscured}>{children}</HeroObscuredContext.Provider>
     </div>
   );
 }

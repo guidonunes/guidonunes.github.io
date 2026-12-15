@@ -107,14 +107,18 @@ for (const [path, document] of documents)
     const labels = pt ? ["Projetos", "Sobre", "Stack", "Formação", "Contato"] : ["Work", "About", "Stack", "Education", "Contact"];
     for (const nav of header.querySelectorAll("nav")) {
       assert.deepEqual([...nav.querySelectorAll("a")].map((link) => link.getAttribute("href")), idsInOrder.map((id) => `${home}#${id}`));
-      assert.deepEqual([...nav.querySelectorAll("a")].map((link) => link.textContent), labels);
+      assert.deepEqual([...nav.querySelectorAll(".nav-label, .curtain-label")].map((label) => label.textContent), labels);
       assert.equal(nav.querySelector("svg"), null);
       assert.deepEqual([...nav.querySelectorAll('a[aria-current="location"]')].map((link) => link.getAttribute("href")), homepage ? [] : [`${home}#work`]);
     }
     assert.equal(header.querySelector(".brand").getAttribute("href"), homepage ? `${home}#top` : home);
     assert.equal(header.hasAttribute("data-content"), !homepage);
-    assert(header.querySelector(".mobile-drawer").hasAttribute("hidden"));
-    assert(header.querySelector(".mobile-drawer").hasAttribute("inert"));
+    const curtain = header.querySelector("#mobile-navigation");
+    assert.equal(header.querySelector("#mobile-menu-toggle").getAttribute("aria-controls"), curtain.id);
+    assert.equal(curtain.dataset.phase, "closed");
+    assert(curtain.hasAttribute("inert"));
+    assert.equal(curtain.querySelector(".curtain-language-link").getAttribute("href"), languageToggle.getAttribute("href"));
+    assert.deepEqual([...curtain.querySelectorAll(".curtain-number")].map((number) => number.textContent), ["01", "02", "03", "04", "05"]);
     const [footer] = document.querySelectorAll("footer");
     assert.equal(document.querySelectorAll("footer").length, 1);
     assert.match(footer.querySelector("small").textContent, /^© \d{4} Guilherme Nunes$/);

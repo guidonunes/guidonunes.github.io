@@ -4,6 +4,7 @@ import type { Locale } from "@/lib/portfolio/content";
 import { Footer } from "./footer";
 import { AnalyticsConsent } from "./analytics-consent";
 import "@/app/globals.css";
+import "@/app/mobile-navigation.css";
 
 const jakarta = localFont({
   src: "../../app/fonts/plusjakartasans-latin.woff2",
