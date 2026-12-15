@@ -2173,10 +2173,9 @@ html:has(.case-viewer[open]) { overflow: hidden; }
 
 .toolkit-spotlight-caption {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
-  align-items: center;
-  inline-size: min(100%, 230px);
-  margin-inline: auto;
+  justify-items: center;
+  gap: 24px;
+  margin-block-start: 14px;
   text-align: center;
 }
 
@@ -2184,6 +2183,27 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   color: var(--text-secondary);
   font: 500 .8125rem/1.2 var(--font-mono);
 }
+
+.toolkit-spotlight-progress {
+  display: flex;
+  gap: 5px;
+  /* Reserve the active segment's extra 7px so the rail stays centered. */
+  padding-inline-end: 7px;
+}
+
+.toolkit-spotlight-segment {
+  inline-size: 8px;
+  block-size: 2px;
+  background: #41434b;
+  transform-origin: left center;
+}
+
+.toolkit-spotlight-segment[data-active] {
+  background: var(--toolkit-accent);
+  scale: 1.875 1;
+}
+
+.toolkit-spotlight-segment[data-active] ~ .toolkit-spotlight-segment { translate: 7px; }
 
 .toolkit-spotlight-control {
   inline-size: 44px;
@@ -2272,7 +2292,11 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   .toolkit-domain h3 { transition: color 230ms var(--ease); }
   .toolkit-spotlight-control { transition: color 180ms var(--ease); }
   .logoloop__node { transition: opacity 260ms var(--ease); }
+  .logoloop__tip > span { animation: toolkit-spotlight-label 180ms var(--ease); }
+  .toolkit-spotlight-segment { transition: translate 220ms ease-in-out, scale 220ms ease-in-out, background-color 220ms ease-in-out; }
 }
+
+@keyframes toolkit-spotlight-label { from { opacity: .55; } }
 
 @media (min-width: 641px) and (prefers-reduced-motion: no-preference) and (any-hover: hover) and (any-pointer: fine) {
   .toolkit-primary::before,

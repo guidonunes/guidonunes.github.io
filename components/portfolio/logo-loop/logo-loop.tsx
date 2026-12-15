@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createSpotlight, spotlight } from "./spotlight";
 
@@ -8,14 +8,13 @@ import { createSpotlight, spotlight } from "./spotlight";
 export function LogoLoop({ logos, heading, labels, paused, reduced, dialogId, expanded, onSelect }: {
   logos: readonly { id: string; title: string; visual: ReactNode }[];
   heading: ReactNode;
-  labels: { region: string; previous: string; next: string; pause: string; resume: string };
+  labels: { region: string; pause: string; resume: string };
   paused: boolean;
   reduced: boolean;
   dialogId: string;
   expanded: number | null;
   onSelect: (index: number, anchor: HTMLButtonElement) => void;
 }) {
-  const root = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLUListElement>(null);
   const engine = useRef<ReturnType<typeof createSpotlight>>(null);
   const [active, setActive] = useState(0);
@@ -24,7 +23,7 @@ export function LogoLoop({ logos, heading, labels, paused, reduced, dialogId, ex
   const pauseLabel = manualPause ? labels.resume : labels.pause;
 
   useEffect(() => {
-    const loop = createSpotlight(root.current!, rail.current!, setActive);
+    const loop = createSpotlight(rail.current!, setActive);
     engine.current = loop;
     return () => {
       loop.destroy();
@@ -39,12 +38,7 @@ export function LogoLoop({ logos, heading, labels, paused, reduced, dialogId, ex
   return (
     <div
       className="toolkit-spotlight"
-      ref={root}
       style={{ "--spotlight-dim": 1 - spotlight.muted * 0.6 } as CSSProperties}
-      onFocusCapture={(event) => setAnnounce(event.target.matches(":focus-visible"))}
-      onBlurCapture={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setAnnounce(false);
-      }}
     >
       <div className="toolkit-domain-heading">
         {heading}
@@ -60,7 +54,15 @@ export function LogoLoop({ logos, heading, labels, paused, reduced, dialogId, ex
         </button>
       </div>
       <div className="logoloop logoloop--horizontal" role="region" aria-label={labels.region}>
-        <ul className="logoloop__list" ref={rail} role="list">
+        <ul
+          className="logoloop__list"
+          ref={rail}
+          role="list"
+          onFocusCapture={(event) => setAnnounce(event.target.matches(":focus-visible"))}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setAnnounce(false);
+          }}
+        >
           {logos.map(({ id, title, visual }, index) => (
             <li
               className="logoloop__item"
@@ -91,13 +93,14 @@ export function LogoLoop({ logos, heading, labels, paused, reduced, dialogId, ex
           ))}
         </ul>
         <div className="toolkit-spotlight-caption">
-          <button type="button" className="toolkit-spotlight-control" aria-label={labels.previous} onClick={() => engine.current?.step(-1)}>
-            <ChevronLeft size={17} aria-hidden="true" />
-          </button>
-          <span className="logoloop__tip" aria-live={announce ? "polite" : "off"} aria-atomic="true">{logos[active].title}</span>
-          <button type="button" className="toolkit-spotlight-control" aria-label={labels.next} onClick={() => engine.current?.step(1)}>
-            <ChevronRight size={17} aria-hidden="true" />
-          </button>
+          <span className="logoloop__tip" aria-live={announce ? "polite" : "off"} aria-atomic="true">
+            <span key={logos[active].id}>{logos[active].title}</span>
+          </span>
+          <div className="toolkit-spotlight-progress" aria-hidden="true">
+            {logos.map(({ id }, index) => (
+              <span key={id} className="toolkit-spotlight-segment" data-active={active === index ? "" : undefined} />
+            ))}
+          </div>
         </div>
       </div>
     </div>
