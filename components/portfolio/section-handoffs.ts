@@ -50,7 +50,10 @@ function readingHeight({ viewport, anchorOffset }: Layout) {
   return Math.max(1, Math.min(900, viewport - anchorOffset));
 }
 
-export function addSectionHandoffs(page: HTMLElement, work: HTMLElement, compact: boolean, addTrack: AddTrack, projectMotion: boolean) {
+export function addSectionHandoffs(
+  page: HTMLElement, work: HTMLElement, compact: boolean, addTrack: AddTrack, projectMotion: boolean,
+  assemblyStart: (() => number) | null = null,
+) {
   const motion = compact ? .55 : 1;
 
   const enter = (target: HTMLElement, keyframes: Keyframe[], span: number, delay = 0, origin = target) => {
@@ -64,14 +67,15 @@ export function addSectionHandoffs(page: HTMLElement, work: HTMLElement, compact
     });
   };
 
-  const exit = (target: HTMLElement, strength: number) => {
+  const exit = (target: HTMLElement, strength: number, recedeWithAssembly = false) => {
     addTrack(target, [
       { opacity: 1, transform: "none" },
       { opacity: 1 - .32 * strength * motion, transform: `translateY(${-10 * strength * motion}px)` },
     ], (layout) => {
       const bottom = documentTop(target) + target.offsetHeight;
       const end = bottom - layout.anchorOffset;
-      return { start: end - readingHeight(layout) * timing.exit, end, holdUntil: bottom };
+      const start = end - readingHeight(layout) * timing.exit;
+      return { start: recedeWithAssembly && assemblyStart ? Math.min(start, assemblyStart()) : start, end, holdUntil: bottom };
     });
   };
 
@@ -90,22 +94,31 @@ export function addSectionHandoffs(page: HTMLElement, work: HTMLElement, compact
     const title = section?.querySelector<HTMLElement>("header > h2");
     if (!section || !eyebrow || !title) continue;
 
-    enter(eyebrow, [{ opacity: 1 - .55 * strength * motion }, { opacity: 1 }], timing.eyebrow);
-    const rule = eyebrow.querySelector<HTMLElement>("span");
-    if (rule && !compact) enter(rule, [{ transform: `scaleX(${1 - .72 * strength})` }, { transform: "none" }], timing.rule);
-
-    const titleStart: Keyframe = {
-      opacity: 1 - .65 * strength * motion,
-      transform: `translateY(${12 * strength * motion}px)`,
-    };
-    const titleEnd: Keyframe = { opacity: 1, transform: "none" };
-    if (!compact) {
-      titleStart.clipPath = `inset(-.12em -.12em ${.64 * strength}em)`;
-      titleEnd.clipPath = "inset(-.12em)";
+    if (!projectMotion && id === "about") continue;
+    if (!projectMotion && id === "toolkit") {
+      section.querySelectorAll<HTMLElement>(".toolkit-principles > li").forEach((target) => exit(target, strength));
+      continue;
     }
-    enter(title, [titleStart, titleEnd], timing.title);
 
-    section.querySelectorAll<HTMLElement>(content).forEach((target, index) => {
+    if (id !== "toolkit" || !assemblyStart) {
+      enter(eyebrow, [{ opacity: 1 - .55 * strength * motion }, { opacity: 1 }], timing.eyebrow);
+      const rule = eyebrow.querySelector<HTMLElement>("span");
+      if (rule && !compact) enter(rule, [{ transform: `scaleX(${1 - .72 * strength})` }, { transform: "none" }], timing.rule);
+
+      const titleStart: Keyframe = {
+        opacity: 1 - .65 * strength * motion,
+        transform: `translateY(${12 * strength * motion}px)`,
+      };
+      const titleEnd: Keyframe = { opacity: 1, transform: "none" };
+      if (!compact) {
+        titleStart.clipPath = `inset(-.12em -.12em ${.64 * strength}em)`;
+        titleEnd.clipPath = "inset(-.12em)";
+      }
+      enter(title, [titleStart, titleEnd], timing.title);
+    }
+
+    const incoming = id === "toolkit" && assemblyStart ? ".toolkit-principles > li" : content;
+    section.querySelectorAll<HTMLElement>(incoming).forEach((target, index) => {
       const travel = 10 * strength * motion;
       const from = target.classList.contains("about-portrait") && !compact
         ? `translate(${-travel}px, ${travel / 2}px)`
@@ -113,8 +126,7 @@ export function addSectionHandoffs(page: HTMLElement, work: HTMLElement, compact
       enter(target, [{ opacity: 1 - .44 * strength * motion, transform: from }, { opacity: 1, transform: "none" }],
         timing.content, compact ? 0 : index * timing.stagger);
     });
-
-    if (departing) section.querySelectorAll<HTMLElement>(departing).forEach((target) => exit(target, strength));
+    if (departing) section.querySelectorAll<HTMLElement>(departing).forEach((target) => exit(target, strength, id === "about"));
   }
 
   const contactAtmosphere = page.querySelector<HTMLElement>(".contact-atmosphere");

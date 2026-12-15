@@ -2021,6 +2021,40 @@ html:has(.case-viewer[open]) { overflow: hidden; }
   scroll-margin-top: var(--home-anchor-offset);
 }
 
+.toolkit-heading { position: relative; }
+
+.toolkit-assembly {
+  position: absolute;
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.toolkit-assembly-guides,
+.toolkit-assembly-marks,
+.toolkit-assembly-edge,
+.toolkit-assembly-corner {
+  fill: none;
+  stroke-width: 1;
+}
+
+.toolkit-assembly-guides { stroke: #393b43; }
+.toolkit-assembly-marks { stroke: #62646c; }
+.toolkit-assembly-face,
+.toolkit-assembly-shell { fill: color-mix(in srgb, var(--surface-strong) 94%, #0c0d10); }
+.toolkit-assembly-shell { stroke: var(--border); }
+.toolkit-assembly-edge {
+  stroke: #41434b;
+  opacity: var(--assembly-edge-opacity);
+}
+.toolkit-assembly-corner {
+  stroke: var(--toolkit-accent);
+  opacity: calc(.77 * var(--assembly-edge-opacity));
+}
+
+.toolkit-primary[data-assembly-building],
+.toolkit-primary[data-assembly-building] .logoloop__content { pointer-events: none; }
+
 .toolkit-domain { position: relative; min-width: 0; }
 .toolkit-primary {
   margin-top: clamp(28px, 4vw, 44px);

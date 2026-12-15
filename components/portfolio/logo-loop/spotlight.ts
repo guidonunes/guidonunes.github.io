@@ -19,6 +19,7 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t 
 
 export function createSpotlight(root: HTMLElement, rail: HTMLElement, onActive: (index: number) => void) {
   const items = Array.from(rail.querySelectorAll<HTMLElement>(".logoloop__item"));
+  const panel = root.closest(".toolkit-primary");
   const count = items.length;
   const lensFocus = clamp(spotlight.focus, 0, 1) * 0.9;
   const listeners = new AbortController();
@@ -62,7 +63,8 @@ export function createSpotlight(root: HTMLElement, rail: HTMLElement, onActive: 
   }
 
   const onScreen = () => visible && !document.hidden;
-  const canPlay = () => onScreen() && !reduced && !paused && !held && !hovered && !keyboard && !gesture;
+  const canPlay = () => onScreen() && !panel?.hasAttribute("data-assembling") &&
+    !reduced && !paused && !held && !hovered && !keyboard && !gesture;
 
   function sync() {
     window.clearTimeout(timer);
@@ -142,6 +144,7 @@ export function createSpotlight(root: HTMLElement, rail: HTMLElement, onActive: 
     sync();
   }, { threshold: 0.25 });
   view?.observe(rail);
+  panel?.addEventListener("toolkitassemblychange", sync, { signal });
   document.addEventListener("visibilitychange", sync, { signal });
   root.addEventListener("pointerenter", (event) => {
     if (event.pointerType !== "mouse") return;
