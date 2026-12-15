@@ -1,5 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 import type { Locale, ProjectKey } from "@/lib/portfolio/content";
+import { createModularAssembly } from "./modular-assembly";
 import { createProjectStack } from "./project-stack";
 import { addSectionHandoffs, type AddTrack, type Layout, type ScrollTrack } from "./section-handoffs";
 import { usePreferences } from "./preferences";
@@ -22,11 +23,14 @@ export function useHomeHandoffs(main: RefObject<HTMLElement | null>, lang: Local
     const allowMotion = !reduced && !matchMedia("(prefers-reduced-motion: reduce)").matches;
     const motion = allowMotion && typeof KeyframeEffect !== "undefined";
     const tracks: ScrollTrack[] = [];
+    const toolkit = page.querySelector<HTMLElement>("#toolkit");
+    const toolkitPanel = toolkit?.querySelector<HTMLElement>(".toolkit-primary");
     const controller = new AbortController();
     const { signal } = controller;
     let frame = 0;
     let compactTracks: boolean | undefined;
     let needsMeasure = true;
+    let assembly: ReturnType<typeof createModularAssembly> = null;
 
     const addTrack: AddTrack = (target, keyframes, measure) => {
       tracks.push({ target, keyframes, measure, range: { start: 0, end: 0 } });
@@ -40,7 +44,10 @@ export function useHomeHandoffs(main: RefObject<HTMLElement | null>, lang: Local
       if (scroll <= 0 && compactTracks === undefined) return;
       if (compactTracks !== compact.matches) {
         compactTracks = compact.matches;
-        if (motion) configure(compactTracks);
+        if (motion) {
+          if (!paused && toolkit && toolkitPanel) assembly ??= createModularAssembly(toolkit, toolkitPanel, schedule, signal);
+          configure(compactTracks);
+        }
         needsMeasure = true;
       }
 
@@ -55,10 +62,12 @@ export function useHomeHandoffs(main: RefObject<HTMLElement | null>, lang: Local
           heroHeight: Math.max(1, bounds.height),
         };
         stack?.measure(scroll, viewport, layout.anchorOffset, compactTracks);
+        assembly?.measure(scroll, layout, compactTracks);
         for (const track of tracks) track.range = track.measure(layout);
         needsMeasure = false;
       }
       stack?.render(scroll);
+      assembly?.render(scroll);
 
       for (const track of tracks) {
         const { start, end, holdFrom = start, holdUntil = end } = track.range;
@@ -116,7 +125,8 @@ export function useHomeHandoffs(main: RefObject<HTMLElement | null>, lang: Local
             { opacity: 1, transform: "none", clipPath: "inset(-.12em)" },
           ], true);
       }
-      addSectionHandoffs(page, work, light, addTrack, !paused);
+      const modularAssembly = assembly;
+      addSectionHandoffs(page, work, light, addTrack, !paused, modularAssembly && (() => modularAssembly.start));
     };
 
     const schedule = () => {
@@ -129,6 +139,7 @@ export function useHomeHandoffs(main: RefObject<HTMLElement | null>, lang: Local
     const stack = createProjectStack(work, { lang, motion: allowMotion && !paused, seen: seenProjects.current, schedule, invalidate: measure, signal });
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
     for (const section of page.children) observer?.observe(section);
+    if (toolkitPanel) observer?.observe(toolkitPanel);
     stack?.cards.forEach((card) => observer?.observe(card));
     observer?.observe(page);
     compact.addEventListener("change", schedule, { signal });
@@ -149,6 +160,7 @@ export function useHomeHandoffs(main: RefObject<HTMLElement | null>, lang: Local
       observer?.disconnect();
       cancelAnimationFrame(frame);
       stack?.dispose();
+      assembly?.dispose();
       tracks.forEach(({ animation }) => animation?.cancel());
     };
   }, [main, lang, reduced, paused]);
