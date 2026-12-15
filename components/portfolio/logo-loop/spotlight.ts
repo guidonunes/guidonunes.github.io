@@ -17,9 +17,9 @@ const erf = (x: number) => {
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-export function createSpotlight(root: HTMLElement, rail: HTMLElement, onActive: (index: number) => void) {
+export function createSpotlight(rail: HTMLElement, onActive: (index: number) => void) {
   const items = Array.from(rail.querySelectorAll<HTMLElement>(".logoloop__item"));
-  const panel = root.closest(".toolkit-primary");
+  const panel = rail.closest(".toolkit-primary");
   const count = items.length;
   const lensFocus = clamp(spotlight.focus, 0, 1) * 0.9;
   const listeners = new AbortController();
@@ -29,7 +29,7 @@ export function createSpotlight(root: HTMLElement, rail: HTMLElement, onActive: 
   let offset = 0;
   let active = 0;
   let visible = typeof IntersectionObserver === "undefined";
-  let hovered = root.matches(":hover");
+  let hovered = rail.matches(":hover");
   let keyboard = false;
   let paused = false;
   let reduced = false;
@@ -146,22 +146,23 @@ export function createSpotlight(root: HTMLElement, rail: HTMLElement, onActive: 
   view?.observe(rail);
   panel?.addEventListener("toolkitassemblychange", sync, { signal });
   document.addEventListener("visibilitychange", sync, { signal });
-  root.addEventListener("pointerenter", (event) => {
+  // Pause for users exploring the logos while allowing Play to work under hover or focus.
+  rail.addEventListener("pointerenter", (event) => {
     if (event.pointerType !== "mouse") return;
     hovered = true;
     sync();
   }, { signal });
-  root.addEventListener("pointerleave", () => { hovered = false; sync(); }, { signal });
-  root.addEventListener("focusin", (event) => {
+  rail.addEventListener("pointerleave", () => { hovered = false; sync(); }, { signal });
+  rail.addEventListener("focusin", (event) => {
     keyboard = (event.target as HTMLElement).matches(":focus-visible");
     sync();
   }, { signal });
-  root.addEventListener("focusout", (event) => {
-    if (root.contains(event.relatedTarget as Node | null)) return;
+  rail.addEventListener("focusout", (event) => {
+    if (rail.contains(event.relatedTarget as Node | null)) return;
     keyboard = false;
     sync();
   }, { signal });
-  root.addEventListener("keydown", () => { keyboard = true; sync(); }, { signal });
+  rail.addEventListener("keydown", () => { keyboard = true; sync(); }, { signal });
 
   rail.addEventListener("pointerdown", (event) => {
     if (!event.isPrimary || event.button !== 0) return;
@@ -202,7 +203,10 @@ export function createSpotlight(root: HTMLElement, rail: HTMLElement, onActive: 
   }
   window.addEventListener("pointerup", endGesture, { signal });
   window.addEventListener("pointercancel", endGesture, { signal });
-  rail.addEventListener("lostpointercapture", endGesture, { signal });
+  rail.addEventListener("lostpointercapture", (event) => {
+    // A touch on a logo transfers its implicit capture to the rail when swiping starts.
+    if (event.target === rail) endGesture(event);
+  }, { signal });
   rail.addEventListener("click", (event) => {
     if (!suppressClick || !event.detail) return;
     suppressClick = false;

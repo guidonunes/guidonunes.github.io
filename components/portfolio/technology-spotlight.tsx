@@ -105,8 +105,6 @@ export function TechnologySpotlight({ lang, panelRef, paused }: {
         heading={<h3 id="toolkit-backend"><Server size={23} strokeWidth={1.65} aria-hidden="true" />{t("Backend Engineering")}</h3>}
         labels={{
           region: t("Backend technologies"),
-          previous: t("Previous technology"),
-          next: t("Next technology"),
           pause: t("Pause technology spotlight"),
           resume: t("Resume technology spotlight"),
         }}

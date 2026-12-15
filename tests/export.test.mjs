@@ -159,7 +159,10 @@ for (const [path, document] of documents)
       ]);
       assert.equal(backend.querySelector(".logoloop__tip").textContent, "Java");
       assert.equal(backend.querySelectorAll('.logoloop__list button[tabindex="0"]').length, 1);
-      assert(backend.querySelector(`button[aria-label="${pt ? "Próxima tecnologia" : "Next technology"}"]`));
+      const caption = backend.querySelector(".toolkit-spotlight-caption");
+      assert.equal(caption.textContent, "Java");
+      assert.equal(caption.querySelector("button"), null);
+      assert.equal(caption.querySelectorAll(".toolkit-spotlight-segment").length, logos.length);
       assert(backend.querySelector(`button[aria-label="${pt ? "Pausar rotação de tecnologias" : "Pause technology spotlight"}"]`));
       for (const [index, technology] of backendTechnologies.entries()) {
         const logo = logos[index];

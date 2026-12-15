@@ -6,6 +6,7 @@ import { JSDOM } from "jsdom";
 import { Shell } from "../components/portfolio/shell.tsx";
 import { Home } from "../components/portfolio/home.tsx";
 import { CaseChapters } from "../components/portfolio/case-chapters.tsx";
+import { spotlight } from "../components/portfolio/logo-loop/spotlight.ts";
 import { projects, siteOrigin } from "../lib/portfolio/content.ts";
 import { backendTechnologies } from "../lib/portfolio/toolkit.ts";
 import { createProjectStack } from "../components/portfolio/project-stack.ts";
@@ -365,6 +366,66 @@ test("the stack reverses, exposes covered links to keyboard focus, and unpins on
   } finally {
     controller.abort();
     stack.dispose();
+    await app.unmount();
+  }
+});
+
+test("Spotlight resumes while the play button is hovered or has keyboard focus", async (t) => {
+  const app = await mount();
+  try {
+    const root = document.querySelector(".toolkit-spotlight");
+    const toggle = root.querySelector(".toolkit-spotlight-control");
+    const setTimeout = t.mock.method(window, "setTimeout", () => 0);
+    const scheduledPlayback = () => setTimeout.mock.calls.some(({ arguments: [, delay] }) => delay === spotlight.hold);
+
+    const enter = new MouseEvent("pointerenter");
+    Object.defineProperty(enter, "pointerType", { value: "mouse" });
+    root.dispatchEvent(enter);
+    await app.click(toggle);
+    assert.equal(toggle.getAttribute("aria-label"), "Resume technology spotlight");
+    setTimeout.mock.resetCalls();
+    await app.click(toggle);
+    assert(scheduledPlayback(), "Play resumes with the mouse inside the Spotlight");
+
+    root.dispatchEvent(new MouseEvent("pointerleave"));
+    await app.click(toggle);
+    await act(async () => {
+      toggle.focus();
+      toggle.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    });
+    setTimeout.mock.resetCalls();
+    await app.click(toggle);
+    assert(scheduledPlayback(), "Play resumes with keyboard focus on the control");
+  } finally {
+    await app.unmount();
+  }
+});
+
+test("swiping from a technology logo advances the Spotlight after pointer capture transfers", async () => {
+  const app = await mount({ reduced: true });
+  try {
+    const rail = document.querySelector(".logoloop__list");
+    const logo = rail.querySelector(".logoloop__content");
+    const label = document.querySelector(".logoloop__tip");
+    rail.setPointerCapture = () => {};
+    const dispatchPointer = (target, type, clientX) => {
+      const event = new MouseEvent(type, { bubbles: true, clientX });
+      Object.assign(event, { isPrimary: true, pointerId: 1, pointerType: "touch" });
+      target.dispatchEvent(event);
+    };
+    assert.equal(label.textContent, "Java");
+    await act(async () => {
+      dispatchPointer(logo, "pointerdown", 100);
+      dispatchPointer(logo, "pointermove", 84);
+      dispatchPointer(logo, "lostpointercapture", 68);
+      dispatchPointer(rail, "pointerup", 52);
+    });
+    assert.equal(label.textContent, "Spring Boot");
+    const segments = [...document.querySelectorAll(".toolkit-spotlight-segment")];
+    assert.equal(segments.length, backendTechnologies.length);
+    assert.deepEqual(segments.map((segment) => segment.hasAttribute("data-active")),
+      [false, true, false, false, false, false, false]);
+  } finally {
     await app.unmount();
   }
 });
